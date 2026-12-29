@@ -67,12 +67,12 @@ RSpec.describe "Marks on the browser sent with a message" do
 
   def hold(tab: "tab-1")
     freeze.hold(freeze::Held.new(tab: tab, generation: 1, chat: chat_id, epoch: Monadic::Workspace::Chats.epoch(chat_id),
-                                 instance: 1, stream: 3, n: 12, jpeg: Base64.strict_encode64(jpeg),
+                                 instance: 1, stream: 3, n: 12, ask: 7, jpeg: Base64.strict_encode64(jpeg),
                                  url: "https://example.com/a", title: "Example"))
   end
 
   def marks(extra = {})
-    { "browser" => 1, "stream" => 3, "n" => 12,
+    { "browser" => 1, "stream" => 3, "n" => 12, "ask" => 7,
       "marks" => [{ "shape" => "rect", "x" => 0.1, "y" => 0.2, "w" => 0.3, "h" => 0.4, "color" => "orange" }] }.merge(extra)
   end
 
@@ -115,6 +115,25 @@ RSpec.describe "Marks on the browser sent with a message" do
     expect(seen.last).to be_empty
     expect(message).not_to have_key("workbench_pictures")
     expect(freeze.take("tab-1")).to be_nil
+  end
+
+  it "counts the page the browser shows as outside text, for the reply that is under way" do
+    outside = Monadic::History::OutsideText
+    outside.clear!
+    order = []
+    allow(host).to(receive(:common_ground_begins).and_wrap_original { |original, *args, **options| order << :begins; original.call(*args, **options) })
+    allow(outside).to(receive(:note).and_wrap_original { |original, *args| order << :outside; original.call(*args) })
+    hold
+    expect(outside.read?(send_message("workbench_browser_marks" => marks)["request_id"])).to be(true)
+    expect(order).to eq(%i[begins outside])
+    expect(outside.read?(send_message["request_id"])).to be(false)
+  end
+
+  it "notes the application the reply may change as it begins" do
+    noted = []
+    allow(Monadic::WorkScreen::AppVersions).to receive(:begins) { |_, *args| noted << args }
+    request_id = send_message["request_id"]
+    expect(noted).to eq([[chat_id, request_id]])
   end
 
   it "lets go of the frame with a message that sends no marks" do

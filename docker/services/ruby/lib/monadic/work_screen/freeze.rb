@@ -15,9 +15,12 @@ module Monadic
     # title as the browser said them when it was frozen (the agent is told
     # them only as Look::Browser shapes them). window, shown: the one frozen
     # (BrowserOwner.view); app: the application it is (AppPage), or nil.
+    # components: those of an application the frame shows (Components), or
+    # nil. ask: the page's number for the freeze, which every message about
+    # it carries: one frame may be frozen again, and its still is another.
     module Freeze
       Held = Struct.new(:tab, :generation, :chat, :epoch, :instance, :stream, :n, :jpeg, :url, :title,
-                        :window, :shown, :app, keyword_init: true)
+                        :window, :shown, :app, :components, :ask, keyword_init: true)
 
       @held = {}
       @lock = Mutex.new

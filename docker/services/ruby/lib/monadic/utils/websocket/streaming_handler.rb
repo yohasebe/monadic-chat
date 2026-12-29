@@ -571,6 +571,8 @@ module WebSocketHelper
       session[:messages] << user_message_data
       turn_settings = common_ground_begins(session, turn_settings, request_id, chat_at_start, user_message_data,
                                            extras: [pictures, obj["images"], attachment_refs].any? { |list| !Array(list).empty? } || !selection.nil?)
+      # What the browser shows is a page's text, not the user's.
+      Monadic::History::OutsideText.note(request_id) if pictures.any? { |picture| picture.kind == "browser" }
       sync_session_state!
       # The model this request is sent with, for the notes kept after its
       # reply (Monadic::TurnState::Keeper).
@@ -625,6 +627,7 @@ module WebSocketHelper
     # operate the chat's browser: an operation is ended, and what was
     # pressed is let go before any tool of the reply acts.
     MonadicSharedTools::BrowserOperator.reply_begins(chat_at_start, request_id)
+    Monadic::WorkScreen::AppVersions.begins(session, chat_at_start, request_id)
     # No frame of the chat's browser stays frozen while a reply runs.
     Monadic::WorkScreen::Freeze.clear_chat(chat_at_start)
     reply_running(request_id, ws_session_id)

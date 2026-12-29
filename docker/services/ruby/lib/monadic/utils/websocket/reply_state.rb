@@ -126,7 +126,8 @@ module WebSocketHelper
                  Array(rack[:messages]).reverse_each.find { |msg| msg.is_a?(Hash) && msg["reply_to"] == request_id }
                end
       Monadic::WorkScreen::AppVersions.follow(rack, tab: handle.tab, generation: handle.generation,
-                                                    request_id: request_id, made: answer&.dig("workbench_made"))
+                                                    request_id: request_id, done: !answer.nil?,
+                                                    made: answer&.dig("workbench_made"))
     end
     # A page may take back a failed prompt as soon as it sees this notice.
     handle&.end!

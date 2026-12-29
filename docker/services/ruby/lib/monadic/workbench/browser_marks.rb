@@ -9,6 +9,7 @@ require_relative 'pointing'
 require_relative 'image_check'
 require_relative 'look'
 require_relative 'desk'
+require_relative '../work_screen/components'
 require_relative '../work_screen/freeze'
 require_relative '../workspace/chats'
 
@@ -18,11 +19,14 @@ module Monadic
     # sent with a message: the picture that goes with it is the frame the
     # tab froze (WorkScreen::Freeze), the server's own, with the marks drawn
     # on it here. The page sends numbers only: which frame (browser, stream,
-    # n) and the marks (rectangles or ellipses, as fractions of the frame, in a color of
+    # n, and ask, the page's number for the freeze) and the marks (rectangles or ellipses, as fractions of the frame, in a color of
     # the page's palette, at most Picture::MARKS_LIMIT). Never a picture,
     # and no text.
     module BrowserMarks
-      FIELDS = %w[browser stream n marks].freeze
+      FIELDS = %w[browser stream n ask marks].freeze
+      # What the user was shown of the components under the marks, by its
+      # name (WorkScreen::Components::Told#digest); only an application has any.
+      SHOWN = 'components'
       MARK_FIELDS = %w[shape x y w h color].freeze
       COUNT_LIMIT = 2**31
 
@@ -46,16 +50,29 @@ module Monadic
         raise Refused, 'desk_off' unless Desk.allows?(desk, item)
 
         attachable!(held)
-        picture_of(held, item, marks, chat_id: chat_id, request_id: request_id, position: position, render: render)
+        picture_of(held, item, marks, chat_id: chat_id, request_id: request_id, position: position, render: render,
+                                      components: components_of(held, marks, data[SHOWN]))
       end
 
       # The marks data names: each { 'shape' (Pointing::SHAPES), 'color', 'x', 'y',
       # 'w', 'h' } (Pointing.mark_of), 1 to Picture::MARKS_LIMIT of them;
       # Refused ('bad_mark') for anything else, or anything more.
       def marks_of!(data)
-        raise Refused, 'bad_mark' unless exactly?(data, FIELDS)
+        raise Refused, 'bad_mark' unless data.is_a?(Hash) && exactly?(data.except(SHOWN), FIELDS)
 
-        list = data['marks']
+        marks_list!(data['marks'])
+      end
+
+      # The components under marks as the model is given them, when they are
+      # what the user was shown (digest); nil otherwise, or without any.
+      def components_of(held, marks, digest)
+        return nil unless held.components && digest.is_a?(String)
+
+        told = WorkScreen::Components.under(held.components, marks)
+        told.json if !told.empty? && told.digest == digest
+      end
+
+      def marks_list!(list)
         raise Refused, 'bad_mark' unless list.is_a?(Array) && list.size.between?(1, Picture::MARKS_LIMIT)
 
         list.map do |entry|
@@ -81,9 +98,9 @@ module Monadic
       # browser shows.
       def same_frame?(held, data, chat_id, generation)
         held.chat == chat_id && held.generation == generation && held.epoch == Workspace::Chats.epoch(chat_id) &&
-          held.instance == data['browser'] && held.stream == data['stream'] && held.n == data['n'] &&
+          held.instance == data['browser'] && held.stream == data['stream'] && held.n == data['n'] && held.ask == data['ask'] &&
           held.shown == MonadicSharedTools::BrowserOwner.view(chat_id)&.shown &&
-          [data['stream'], data['n']].all? { |v| v.is_a?(Integer) && v.between?(0, COUNT_LIMIT) }
+          data.values_at('stream', 'n', 'ask').all? { |v| v.is_a?(Integer) && v.between?(0, COUNT_LIMIT) }
       end
 
       # The board's browser item of held's browser, as the tab sees the
@@ -114,7 +131,7 @@ module Monadic
 
       # The frame with the marks drawn on it, as a picture of the message,
       # with the page's address and title as a look tells them.
-      def picture_of(held, item, marks, chat_id:, request_id:, position:, render:)
+      def picture_of(held, item, marks, chat_id:, request_id:, position:, render:, components: nil)
         jpeg = Base64.strict_decode64(held.jpeg)
         image = ImageCheck.check!(jpeg)
         raise Refused, 'bad_image' unless image[:content_type] == 'image/jpeg'
@@ -125,7 +142,7 @@ module Monadic
                     version: item[:version], kind: 'browser', page: nil, pages: nil, mark: marks.first, bytes: png,
                     name: Look::Browser.title(held.app ? held.app.name : held.title),
                     address: held.app&.path || Look::Browser.address(held.url),
-                    mark_id: list.first['id'], mark_rev: 1, position: position, marks: list)
+                    mark_id: list.first['id'], mark_rev: 1, position: position, marks: list, components: components)
       rescue ArgumentError, ImageCheck::Refused, Render::Failed
         raise Refused, 'bad_image'
       end

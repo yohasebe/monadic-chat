@@ -139,6 +139,7 @@
     - A reply is drawn with its headings, lists, tables, code and formulas while it is being written
     - Chat keeps what you ask for from now on, and the chat's purpose, for the rest of the chat, with `Undo` under the reply and a `Common Ground` list in the `Information` tab
     - A web application made with Auto Forge runs in the browser on the work screen, without a network: it opens when the reply ends, and `Run in the browser` on its file opens it again. A changed one is loaded again, or offers the new version when you have used it
+    - A mark on a web application made with Auto Forge tells the AI which button, field or text it is on, listed below the picture before you send it
     - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`
     - Voice Chat, Voice Interpreter, Translate, Mail Composer, Novel Writer, Math Tutor, Research Assistant, Code Interpreter, Coding Assistant, Mermaid Grapher, DrawIO Grapher, Music Tutor and Jupyter Notebook run on Meta. The voices come from another provider or the browser
     - In Chat on Meta, the AI makes and changes images and makes videos. Meta keeps a video for 30 days

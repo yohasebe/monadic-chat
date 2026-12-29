@@ -757,7 +757,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
       watching do
         frame = first_frame
         socket.say(type: 'frame-consumed', stream: frame['stream'], n: frame['n'])
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('frozen').any? }
         held = freeze.take('tab-1')
         freeze.hold(held)
@@ -769,11 +769,91 @@ RSpec.describe Monadic::WorkScreen::Stream do
       end
     end
 
+    # An application's own still and components.
+    describe 'of an application' do
+      let(:parts) { Monadic::WorkScreen::Components }
+      let(:component) { parts::Component.new(kind: 'button', text: 'Start', disabled: false, x: 0.1, y: 0.1, w: 0.1, h: 0.1, px: [0, 0, 1, 1]) }
+
+      before do
+        app = Struct.new(:window, :name, :path, :newer) do
+          attr_writer :in_front
+
+          def alive? = true
+          def on_end = nil
+          def stop = nil
+        end.new('W1', 'Timer', 'x/index.html', false)
+        owner.show_app('chat-1', 'wd-1', app)
+      end
+
+      def frozen
+        frame = first_frame
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
+        wait_until { answers('frozen').any? }
+        [frame, answers('frozen').first]
+      end
+
+      it 'is a still taken between the two reads of its components, which the page is told of mark by mark' do
+        allow(parts).to receive(:around) { |*, &still| [still.call.first && 'STILL', [component]] }
+        watching do
+          frame, answer = frozen
+          expect(answer).to include('still' => 'STILL', 'components' => true)
+          mark = { shape: 'rect', x: 0.05, y: 0.05, w: 0.2, h: 0.2, color: 'cyan' }
+          socket.say(type: 'components', stream: frame['stream'], ask: 7, n: 1, marks: [mark, mark.merge(x: 0.7)])
+          wait_until { socket.of('components').any? }
+          told = parts.under([component], [mark, mark.merge(x: 0.7)].map { |m| m.transform_keys(&:to_s) })
+          expect(socket.of('components').first)
+            .to include('n' => 1, 'digest' => told.digest,
+                        'marks' => [{ 'items' => [{ 'kind' => 'button', 'text' => 'Start', 'disabled' => false }], 'more' => 0 },
+                                    { 'items' => [], 'more' => 0 }])
+          socket.say(type: 'components', stream: frame['stream'], ask: 7, n: 2, marks: [{ shape: 'text' }])
+          sleep 0.1
+          expect(freeze.take('tab-1')).to have_attributes(jpeg: 'STILL', components: [component])
+          expect(socket.of('components').size).to eq(1)
+        end
+      end
+
+      it 'is another one each time the same frame is frozen, told apart by the number the page gave' do
+        stills = %w[ONE TWO]
+        mark = { shape: 'rect', x: 0.05, y: 0.05, w: 0.2, h: 0.2, color: 'cyan' }
+        allow(parts).to receive(:around) { [stills.shift, [component]] }
+        watching do
+          frame, = frozen
+          socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 8)
+          wait_until { answers('frozen').size == 2 }
+          expect(answers('frozen').map { |m| m.values_at('ask', 'still') }).to eq([[7, 'ONE'], [8, 'TWO']])
+          [7, 8].each { |ask| socket.say(type: 'components', stream: frame['stream'], ask: ask, n: ask, marks: [mark]) }
+          wait_until { socket.of('components').any? }
+          expect(socket.of('components').map { |m| m.values_at('ask', 'n') }).to eq([[8, 8]])
+          freeze.take('tab-1')
+          wait_until { answers('resumed').any? }
+          expect(answers('resumed').first).to include('ask' => 8)
+        end
+      end
+
+      it 'is the frame drawn, without components, when no still can be taken' do
+        allow(parts).to receive(:around).and_return([nil, []])
+        watching do
+          _, answer = frozen
+          expect(answer).to include('still' => nil, 'components' => false)
+          expect(freeze.take('tab-1')).to have_attributes(jpeg: 'FIRST', components: nil)
+        end
+      end
+    end
+
+    it 'reads no components of a page that is no application' do
+      expect(Monadic::WorkScreen::Components).not_to receive(:around)
+      watching do
+        frame = first_frame
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
+        wait_until { answers('frozen').any? }
+      end
+    end
+
     it 'sends frames again once the page goes back to live, and lets go of the frame' do
       watching do
         frame = first_frame
         socket.say(type: 'frame-consumed', stream: frame['stream'], n: frame['n'])
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('frozen').any? }
         socket.say(type: 'resume', stream: frame['stream'])
         wait_until { freeze.take('tab-1').nil? }
@@ -788,7 +868,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
         socket.say(type: 'subscribe', browser: 1)
         wait_until { socket.of('state').any? { |s| s['state'] == 'live' } }
         live = socket.of('state').find { |s| s['state'] == 'live' }
-        socket.say(type: 'freeze', stream: live['stream'], n: 999)
+        socket.say(type: 'freeze', stream: live['stream'], n: 999, ask: 7)
         wait_until { answers('refused').any? }
       end
       expect(answers('refused').first['reason']).to eq('no_frame')
@@ -799,7 +879,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
       allow(MonadicSharedTools::BrowserOperator).to receive(:replying?).and_return(true)
       watching do
         frame = first_frame
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('refused').any? }
       end
       expect(answers('refused').first['reason']).to eq('replying')
@@ -814,7 +894,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
         frame = first_frame
         cdps.first.event({ 'method' => 'Page.frameStartedLoading', 'sessionId' => 'S-W1', 'params' => { 'frameId' => 'W1' } })
         wait_until { socket.of('loading').any? }
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('refused').any? }
       end
       expect(answers('refused').first['reason']).to eq('loading')
@@ -832,7 +912,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
         local = true
         wait_until { socket.of('local').any? }
         expect(socket.of('local').last).to include('stream' => frame['stream'], 'local' => true)
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('refused').any? }
         local = false
         wait_until { socket.of('local').size == 2 }
@@ -848,7 +928,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
       operator.enabled = true
       watching do
         frame = first_frame
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('frozen').any? }
         socket.say(type: 'mouse', stream: frame['stream'], n: frame['n'], action: 'down', x: 0.5, y: 0.5, clicks: 1,
                    modifiers: 0, buttons: 1)
@@ -863,7 +943,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
     it 'takes no picture from the page: a freeze that carries one is no message of the page\'s' do
       watching do
         frame = first_frame
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], data: 'PAGE')
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7, data: 'PAGE')
         sleep 0.3
       end
       expect(freeze.take('tab-1')).to be_nil
@@ -874,7 +954,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
       watching do
         frame = first_frame
         socket.say(type: 'frame-consumed', stream: frame['stream'], n: frame['n'])
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('frozen').any? }
         freeze.clear_chat('chat-1')
         wait_until { answers('resumed').any? }
@@ -891,7 +971,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
         cdps.first.frame('SECOND')
         wait_until { socket.of('frame').size == 2 }
         on_its_way = socket.of('frame').last
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('frozen').any? }
         socket.say(type: 'frame-consumed', stream: on_its_way['stream'], n: on_its_way['n'])
         sleep 0.4
@@ -907,7 +987,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
     it 'lets go of the frame when the stream stops' do
       watching do
         frame = first_frame
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('frozen').any? }
         socket.say(type: 'unsubscribe')
         wait_until { socket.of('state').last&.dig('state') == 'idle' }
@@ -918,7 +998,7 @@ RSpec.describe Monadic::WorkScreen::Stream do
     it 'lets go of the frame when the socket closes' do
       watching do
         frame = first_frame
-        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'])
+        socket.say(type: 'freeze', stream: frame['stream'], n: frame['n'], ask: 7)
         wait_until { answers('frozen').any? }
       end
       expect(freeze.take('tab-1')).to be_nil

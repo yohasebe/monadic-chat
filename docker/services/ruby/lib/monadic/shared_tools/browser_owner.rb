@@ -93,6 +93,13 @@ module MonadicSharedTools
     @shown = 0
     # Chat id => the number of the user's newest request (app_asked).
     @asked = {}
+    # An application whose browser was closed for being unused: that browser
+    # and its file.
+    Left = Struct.new(:epoch, :instance, :path)
+    # Chat id => the Left of the application its browser showed when it was
+    # closed for being unused, until the chat has a browser again or the user
+    # asks for something else.
+    @idle = {}
     @asks = 0
     @queue = Queue.new
     @worker = nil
@@ -239,6 +246,7 @@ module MonadicSharedTools
         @revision += 1
         next false if session_id.nil? || !live?(chat, epoch)
 
+        @idle.delete(chat)
         @browsers[chat] = Browser.new(session_id, clock, @instances += 1, epoch, window, nil, false, @shown += 1)
         true
       end
@@ -328,11 +336,33 @@ module MonadicSharedTools
       'changed' if request.shown && browser&.shown != request.shown
     end
 
+    # The application chat's browser shows is remembered as it is closed for
+    # being unused (holding @lock).
+    def keep_idle(chat)
+      browser = @browsers[chat]
+      app = front_app(browser)
+      return unless app && live?(chat, browser.epoch)
+
+      @idle[chat] = Left.new(browser.epoch, browser.instance, app.path)
+    end
+
+    # The application the chat's browser showed when it was closed for being
+    # unused (Left), or nil.
+    def left_idle(chat)
+      @lock.synchronize do
+        held = @idle[chat]
+        held if held && !@browsers[chat] && live?(chat, held.epoch)
+      end
+    end
+
     # The number of the user's newest request for the chat's browser (an
     # application, or an address): an application asked for before it is not
     # opened any more.
     def app_asked(chat)
-      @lock.synchronize { @asked[chat] = (@asks += 1) }
+      @lock.synchronize do
+        @idle.delete(chat)
+        @asked[chat] = (@asks += 1)
+      end
     end
 
     # That number now, or nil when there was none.
@@ -606,6 +636,7 @@ module MonadicSharedTools
       browser = @lock.synchronize do
         @revision += 1
         @asked.delete(chat)
+        @idle.delete(chat)
         let_go(chat)
       end
       return unless browser
@@ -641,7 +672,10 @@ module MonadicSharedTools
           now - browser.used_at >= IDLE_LIMIT && !@op_locks[chat]&.locked?
         end.keys
         @revision += 1 unless chats.empty?
-        chats.to_h { |chat| [chat, let_go(chat).session] }
+        chats.to_h do |chat|
+          keep_idle(chat)
+          [chat, let_go(chat).session]
+        end
       end
       idle.each do |chat, session_id|
         closed(chat)

@@ -343,8 +343,8 @@ RSpec.describe "An application of the chat run in its browser" do
       MonadicSharedTools::BrowserOperator.reset!
     end
 
-    def follow(made: [], request_id: "r1")
-      versions.follow(session, tab: "t1", generation: 1, request_id: request_id, made: made)
+    def follow(made: [], request_id: "r1", done: !request_id.nil?)
+      versions.follow(session, tab: "t1", generation: 1, request_id: request_id, done: done, made: made)
     end
 
     def next_reply
@@ -372,8 +372,9 @@ RSpec.describe "An application of the chat run in its browser" do
       socket.send(:finish_reply, "end-left", "done", "t1", handle: handle.new("another chat", "t1", 1, false), rack: session)
       # The page is told after, so that what the user asks then is later.
       expect(given.map { |entry| entry == :told }).to eq([false, true, false, true, false, true, true])
-      expect(given.grep(Array).map { |rack, options| [rack.equal?(session), options.values_at(:request_id, :tab, :generation, :made)] })
-        .to eq([[true, ["end-done", "t1", 3, ["done"]]], [true, ["end-stopped", "t1", 3, nil]], [true, ["end-none", "t1", 3, nil]]])
+      expect(given.grep(Array).map { |rack, options| [rack.equal?(session), options.values_at(:request_id, :tab, :generation, :done, :made)] })
+        .to eq([[true, ["end-done", "t1", 3, true, ["done"]]], [true, ["end-stopped", "t1", 3, false, nil]],
+                [true, ["end-none", "t1", 3, false, nil]]])
     end
 
     it "opens the web application the reply made last and brings the browser forward" do
@@ -413,6 +414,121 @@ RSpec.describe "An application of the chat run in its browser" do
       expect(opened.size).to eq(1)
       expect(opened.first).to have_attributes(html: "two", loads: 2, newer: false)
       expect(focus).to eq("browser")
+    end
+
+    describe "whose browser was closed for being unused" do
+      let(:path) { file("Timer", "one") }
+
+      def unused = owner.reap(now: owner.clock + owner::IDLE_LIMIT + 1)
+
+      before { run(path) }
+
+      # A reply from its beginning to its end; the block is what it does.
+      def reply(done: true, id: "r1")
+        versions.begins(session, chat, id)
+        yield if block_given?
+        follow(request_id: id, done: done)
+      end
+
+      it "is opened again by the reply that changed it" do
+        unused
+        reply
+        expect(owner.view(chat)).to be_nil
+        reply { file("Timer", "two") }
+        expect(owner.view(chat).app).to have_attributes(path: path, html: "two")
+        expect(focus).to eq("browser")
+      end
+
+      it "is not by a reply after that change, when it came with a deletion or a reply that was stopped" do
+        unused
+        file("Timer", "deleted")
+        follow(request_id: nil)
+        reply
+        reply(done: false) { file("Timer", "stopped") }
+        reply
+        expect(owner.view(chat)).to be_nil
+      end
+
+      it "is not by a reply that changed nothing, when a newer version was offered before" do
+        owner.view(chat).app.used!
+        reply { file("Timer", "two") }
+        expect(opened.first.newer).to be(true)
+        unused
+        reply
+        expect(owner.view(chat)).to be_nil
+      end
+
+      it "is not by a reply that changed nothing, when its file could not be read once" do
+        unused
+        [0, 1].each do |failing|
+          reads = 0
+          allow(Monadic::WorkScreen::ProjectPage).to(receive(:read).and_wrap_original do |reader, *args|
+            raise Monadic::WorkScreen::ProjectPage::Refused, "gone" if (reads += 1) == failing + 1
+
+            reader.call(*args)
+          end)
+          reply
+          expect(reads).to eq(failing + 1)
+          expect(owner.view(chat)).to be_nil
+        end
+      end
+
+      it "is by the reply that changed it alone, however late the works before it run" do
+        unused
+        works = []
+        versions.spawn = ->(&work) { works << work }
+        file("Timer", "deleted")
+        follow(request_id: nil)
+        reply(id: "r2")
+        Thread.new(&works.shift).join(10) while works.any?
+        expect(owner.view(chat)).to be_nil
+
+        file("Timer", "deleted again")
+        follow(request_id: nil)
+        reply(id: "r3") { file("Timer", "three") }
+        Thread.new(&works.shift).join(10) while works.any?
+        expect(owner.view(chat).app.html).to eq("three")
+        expect(opened.size).to eq(2)
+      end
+
+      it "is when its browser is closed during the reply that changed it, or as that is followed" do
+        reply { unused; file("Timer", "two") }
+        expect(owner.view(chat).app.html).to eq("two")
+
+        owner.view(chat).app.used!
+        app = owner.view(chat).app
+        allow(owner).to(receive(:view).and_wrap_original do |view, *args|
+          unused if app.alive?
+          view.call(*args)
+        end)
+        versions.begins(session, chat, "r1")
+        file("Timer", "three")
+        follow
+        expect(owner.view(chat).app.html).to eq("three")
+      end
+
+      it "is not once the user asked for something else or put the browser away" do
+        unused
+        allow_any_instance_of(board_class).to receive(:browser_put_away?).and_return(true)
+        reply { file("Timer", "two") }
+        expect(owner.view(chat)).to be_nil
+        allow_any_instance_of(board_class).to receive(:browser_put_away?).and_return(false)
+        reply do
+          owner.app_asked(chat)
+          file("Timer", "three")
+        end
+        expect(owner.view(chat)).to be_nil
+      end
+    end
+
+    it "opens nothing after the user closed the application, however the browser was closed then" do
+      run(file("Timer", "one"))
+      owner.close_app(chat)
+      owner.reap(now: owner.clock + owner::IDLE_LIMIT + 1)
+      versions.begins(session, chat, "r1")
+      file("Timer", "two")
+      follow
+      expect(owner.view(chat)).to be_nil
     end
 
     it "leaves one the user acted on as it is, says there is a newer one, and stops saying so when it is as it was" do

@@ -2,6 +2,7 @@
 
 require_relative '../../workspace'
 require_relative '../../own_instructions'
+require_relative '../../common_ground'
 require_relative '../privacy/outbound'
 require_relative '../../second_opinion'
 require_relative '../../browser_press'
@@ -26,6 +27,19 @@ require_relative '../tts_marker_vocabulary'
 require_relative '../tts_instruction_extractor'
 
 module WebSocketHelper
+  # The reply to the user's message begins with what the chat agreed on,
+  # in an app that keeps it: turn_settings with it, or as they are.
+  def common_ground_begins(session, turn_settings, request_id, chat_id, message, extras:)
+    return turn_settings unless Monadic::CommonGround.kept_in?(message["app_name"])
+
+    shown = Monadic::CommonGround::Prompt.shown(session[:messages], words_hidden_in(session))
+    Monadic::CommonGround::Reply.begin!(request_id, chat_id: chat_id, message: message, shown: shown.map(&:entry),
+                                                    messages: session[:messages], extras: extras)
+    # A proposal the user did not answer ends with this message.
+    send_common_ground(session, Thread.current[:websocket_session_id])
+    turn_settings.with(common_ground: shown)
+  end
+
   # Background thread for token counting using native tokenizer.
   # @param text [String] Text to count tokens for
   # @param encoding_name [String] Encoding name (default: o200k_base)
@@ -449,6 +463,8 @@ module WebSocketHelper
     Monadic::Workbench::Terminal::KEYS.each { |key| obj.delete(key) }
     obj.delete("workbench_revisions")
     obj.delete("state_changes")
+    obj.delete("ground_changes")
+    obj.delete("text_rev")
     # The second opinion the user agreed to by pressing Ask on the reply
     # (second_opinion_accept, an offer's id): read here only, for this
     # message, and never kept with the chat's parameters.
@@ -490,6 +506,12 @@ module WebSocketHelper
     # The settings the message was sent with, read before they are merged
     # into the session's parameters.
     turn_settings = Monadic::TurnSettings.accepted(obj, session[:parameters])
+
+    # A chat read from the history or a file, and one a new connection goes
+    # on with, says its language only with its messages.
+    language = Monadic::Utils::LanguageConfig.settled(obj, session[:parameters])
+    (session[:runtime_settings] ||= {})[:language] = language
+    obj["conversation_language"] = language
 
     answered_in = Monadic::OwnInstructions.app_of(obj, session[:parameters])
     session[:parameters].merge!(Monadic::OwnInstructions.settings_of(obj, answered_in))
@@ -547,6 +569,8 @@ module WebSocketHelper
       code_run_received(session, chat_at_start, code_run_accept, request_id, user_message_data)
       history_received(session, chat_at_start, history_accept, request_id, user_message_data)
       session[:messages] << user_message_data
+      turn_settings = common_ground_begins(session, turn_settings, request_id, chat_at_start, user_message_data,
+                                           extras: [pictures, obj["images"], attachment_refs].any? { |list| !Array(list).empty? } || !selection.nil?)
       sync_session_state!
       # The model this request is sent with, for the notes kept after its
       # reply (Monadic::TurnState::Keeper).

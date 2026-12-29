@@ -14,8 +14,8 @@ RSpec.describe "AutoForge, built on Chat" do
         MonadicDSL.tool_entries(state.settings[:tools]).map { |tool| MonadicDSL.tool_name_of(tool) }
       end
 
-      it "has the tools of Chat but those of a behavior, and those that build" do
-        expect(tools(state)).to include(*(tools(chat) - ["write_section"]), "generate_application", "list_projects",
+      it "has the tools of Chat but those of a behavior and of what a chat agreed on, and those that build" do
+        expect(tools(state)).to include(*(tools(chat) - %w[write_section update_common_ground]), "generate_application", "list_projects",
                                         "add_project_file", "debug_application")
       end
 

@@ -42,6 +42,7 @@ module WebSocketHelper
     app_creation: :not_in_voice,
     audio_transcription: :not_in_voice,
     browser: :not_in_voice,
+    common_ground: :not_in_voice,
     documents: :not_in_voice,
     file_reading: :not_in_voice,
     image_analysis: :not_in_voice,

@@ -87,6 +87,11 @@ RSpec.describe 'A tainted chat at each way out' do
         it 'writes a clean chat' do
           expect(Monadic::History.record(with_message(chat), store: store)).to eq(1)
         end
+
+        it 'says when the store did not take it' do
+          allow(store).to receive(:save).and_return(nil)
+          expect(Monadic::History.record(with_message(chat), store: store)).to eq(:taken)
+        end
       end
 
       describe 'the chat folder' do

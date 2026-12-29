@@ -950,6 +950,50 @@ module MonadicSharedTools
         default_hint: "Call dispatch_parallel_tasks when you have 2-5 independent research or analysis tasks to run simultaneously."
       },
 
+      common_ground: {
+        module_name: 'MonadicSharedTools::CommonGround::Tools',
+        tools: [
+          {
+            name: "update_common_ground",
+            description: "Change what the user has agreed on for the rest of this chat: standing wishes about how to answer, " \
+                         "and the chat's purpose. Call it only when the user's latest message itself asks for something to " \
+                         "hold from now on, corrects or takes back such a wish, or says what the chat is for; not for a " \
+                         "request about this answer alone, a fact, praise, or a guess of yours. Every change quotes the " \
+                         "message word for word. Call it once in a reply, with all the changes, and do what the message asks as well.",
+            parameters: [
+              {
+                name: :changes,
+                type: "array",
+                description: "One to four changes.",
+                required: true,
+                items: {
+                  type: "object",
+                  properties: {
+                    action: {
+                      type: "string",
+                      enum: %w[add replace remove set_purpose clear_purpose propose permission],
+                      description: "add: keep the quoted wish. replace: keep it in place of the wish target. remove: take the wish " \
+                                   "target away, when nothing of it is to hold any more. set_purpose, clear_purpose: the chat's purpose. propose: ask them about text, when " \
+                                   "they take back only a part of the wish target and the rest still holds, or when what would hold is " \
+                                   "not in their words. permission: they approve in advance an action the app would ask them about; it " \
+                                   "is not kept, and the app still asks. How to word, format or draft something is a wish, also when " \
+                                   "they say not to ask."
+                    },
+                    quote: { type: "string", description: "The words of the user's latest message that say it, copied exactly, with any condition they depend on." },
+                    target: { type: "integer", description: "The number of the wish, for replace and remove, and for propose when it is about one." },
+                    text: { type: "string", description: "For propose only: the wish in the user's language. For a part taken back: " \
+                                                             "the wish as it stands without that part, with every condition the user did not take back." }
+                  },
+                  required: %w[action quote]
+                }
+              }
+            ]
+          }
+        ],
+        default_hint: "Call when the user says how you should answer from now on.",
+        visibility: "always"
+      },
+
       past_chats: {
         module_name: 'MonadicSharedTools::PastChats::Tools',
         tools: [

@@ -64,6 +64,7 @@
     - Sending a message while the work screen shows an earlier turn returns it to the present
     - `Show new items in the work screen` is removed; what the AI shows comes forward unless you are typing or have moved to another tab
     - The text of the app is drawn in Inter, with the system's font for each other script
+    - A chosen `Conversation Language` is followed also when you write in another language, and in a chat opened from the history or a file
     - A table in a message is as wide as its content
     - The status, the progress of the AI's work and `Cancel` are in a bar at the foot of the page, in place of the box at the top right and the spinner over the page
     - A notice stays in the status bar until you close it, and waits behind a button while the AI is working
@@ -134,6 +135,7 @@
     - While a tab of the work screen has marks not yet sent, the other tabs open only after you send your message or remove the marks
     - `Start` is about 10 seconds shorter when Ollama is not running
   - New
+    - Chat keeps what you ask for from now on, and the chat's purpose, for the rest of the chat, with `Undo` under the reply and a `Common Ground` list in the `Information` tab
     - A web application made with Auto Forge runs in the browser on the work screen, without a network: press `Run in the browser` on its file
     - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`
     - Voice Chat, Voice Interpreter, Translate, Mail Composer, Novel Writer, Math Tutor, Research Assistant, Code Interpreter, Coding Assistant, Mermaid Grapher, DrawIO Grapher, Music Tutor and Jupyter Notebook run on Meta. The voices come from another provider or the browser

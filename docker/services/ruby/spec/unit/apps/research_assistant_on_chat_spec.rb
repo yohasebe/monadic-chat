@@ -20,8 +20,8 @@ RSpec.describe "Research Assistant, built on Chat" do
         MonadicDSL.tool_entries(state.settings[:tools]).map { |tool| MonadicDSL.tool_name_of(tool) }
       end
 
-      it "has the tools of Chat but those of a behavior, and what research adds" do
-        expect(tools(state)).to include(*(tools(chat) - ["write_section"]), "run_code", "propose_plan",
+      it "has the tools of Chat but those of a behavior and of what a chat agreed on, and what research adds" do
+        expect(tools(state)).to include(*(tools(chat) - %w[write_section update_common_ground]), "run_code", "propose_plan",
                                         "dispatch_parallel_tasks", "fetch_text_from_pdf")
         expect(tools(state)).not_to include("write_section")
       end

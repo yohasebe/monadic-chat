@@ -17,7 +17,7 @@ RSpec.describe Monadic::TurnSettings do
                             max_completion_tokens: 256,
                             temperature: 0.7, presence_penalty: 0.2, frequency_penalty: 0.0, max_tokens: 512,
                             context_size: 20, max_input_tokens: 8000, behavior: "iteration",
-                            own_instructions: nil)
+                            own_instructions: nil, common_ground: nil)
   end
 
   it "leaves a setting the message does not name unset, apart from one it names as off or zero" do

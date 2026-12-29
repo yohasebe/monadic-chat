@@ -564,4 +564,57 @@ RSpec.describe Monadic::Workspace::TurnRange do
       expect(socket.send(:privacy_clean_messages, [user]).first).not_to have_key("edited_at")
     end
   end
+
+  describe "what the chat agreed on" do
+    let(:user) { card("u", "user", request_id: "one", text: "From now on, be brief.") }
+    let(:answer) { card("a", "assistant", reply_to: "one", ground_changes: [wish("c1", user)]) }
+    let(:last) { card("z", "user", request_id: "two", text: "From now on, be thorough.") }
+    let(:reply) { card("y", "assistant", reply_to: "two", ground_changes: [wish("c2", last, "replaces" => "c1")]) }
+    let(:cards) { [user, answer, last, reply] }
+
+    def wish(cid, message, more = {})
+      { "op" => "put", "cid" => cid, "id" => cid, "slot" => "item",
+        "ref" => Monadic::CommonGround.locate(message, message["text"]).first }.merge(more)
+    end
+
+    def agreed
+      Monadic::CommonGround.active(cards).map(&:text)
+    end
+
+    it "is told before a deletion brings earlier words back" do
+      options = dispatch(request("z"))["options"].to_h { |o| [[o[:action], o[:scope]], o[:revived]] }
+      expect(options).to include(["delete", "turn"] => ["From now on, be brief."], ["erase", "message"] => nil)
+      dispatch(apply("z", "turn"))
+      expect(agreed).to eq(["From now on, be brief."])
+    end
+
+    it "asks again when it changed while the dialog was open" do
+      asked = apply("z", "turn")
+      Monadic::CommonGround.add!(cards.last, Monadic::CommonGround.answer(cards, "undo", "c2"))
+      expect(dispatch(asked)).to include("ok" => false, "reason" => "changed")
+    end
+
+    it "goes with the text it was read in, and stays without the text of the reply" do
+      dispatch(apply("y", "message", action: "erase"))
+      expect(agreed).to eq(["From now on, be thorough."])
+      dispatch(apply("z", "message", action: "erase"))
+      expect(agreed).to eq([])
+      expect(cards.to_json).not_to include("thorough")
+      expect(reply["ground_changes"][0]["ref"].keys).to contain_exactly("mid", "whole")
+    end
+
+    it "is not on the cards the page is given" do
+      last["text_rev"] = "r1"
+      page = described_class
+      given = [page.history(cards), page.html(rack, reply), page.page(cards)]
+      expect(given.to_json).not_to match(/ground_changes|text_rev/)
+      expect(reply).to have_key("ground_changes")
+    end
+
+    it "waits once its message is edited" do
+      allow(socket).to receive(:update_message_status_after_edit)
+      socket.handle_edit_message(nil, { "mid" => "z", "content" => "From now on, be thorough. Not really." })
+      expect(Monadic::CommonGround.state(cards)[:entries].map(&:status)).to eq(["edited"])
+    end
+  end
 end

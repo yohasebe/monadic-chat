@@ -168,6 +168,17 @@ RSpec.describe Monadic::Utils::Privacy::Words do
       end
     end
 
+    it "gives update_common_ground its quotes and text with the chat's words, and nothing else of the call" do
+      table = described_class.start!(new_chat)
+      table.confirm!('Ada', 'PERSON')
+      described_class.request do
+        described_class.sent_with(table.snapshot)
+        change = { 'action' => 'propose', 'quote' => 'write to <<PERSON_1>>', 'text' => 'Write to <<PERSON_1>>.', 'target' => 1 }
+        expect(described_class.tool_arguments('update_common_ground', { 'changes' => [change] }))
+          .to eq('changes' => [change.merge('quote' => 'write to Ada', 'text' => 'Write to Ada.')])
+      end
+    end
+
     it 'notes a reply returned on its own, not in an Array' do
       table = described_class.start!(new_chat)
       table.confirm!('Ada', 'PERSON')

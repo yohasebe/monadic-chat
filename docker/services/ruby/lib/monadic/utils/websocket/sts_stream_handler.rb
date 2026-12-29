@@ -1363,7 +1363,7 @@ module WebSocketHelper
     workbench = Monadic::Workbench
     readings = Monadic::Library::Readings
     { "workbench_shown" => workbench::Shown, "workbench_made" => workbench::Made, workbench::Draw::KEY => workbench::Draw,
-      readings::KEY => readings }.each do |key, keeper|
+      readings::KEY => readings, Monadic::CommonGround::KEY => Monadic::CommonGround }.each do |key, keeper|
       kept = keeper.clean(Array(into[key]) + Array(from[key])) if from[key].is_a?(Array)
       into[key] = kept if kept
     end

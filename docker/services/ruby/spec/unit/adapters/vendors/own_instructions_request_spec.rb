@@ -3,6 +3,7 @@
 require "spec_helper"
 require_relative "../../../support/turn_settings_turn"
 require_relative "../../../../lib/monadic/own_instructions"
+require_relative "../../../../lib/monadic/common_ground"
 %w[openai claude gemini grok meta mistral cohere deepseek ollama].each do |name|
   require_relative "../../../../lib/monadic/adapters/vendors/#{name}_helper"
 end
@@ -73,6 +74,18 @@ RSpec.describe "The requests of a message sent with own instructions" do
         sent = requests(name, message: { own::KEY => "Call me Ada Lovelace." }, hidden: ["Ada Lovelace"]).join
         expect(sent).not_to include("Ada Lovelace")
         expect(sent.scan("Call me <<PERSON_1>>.").size).to eq(2)
+      end
+
+      it "has what the chat agreed on when the reply began once in each request, without where it is kept" do
+        said = { "mid" => "u_said", "role" => "user", "text" => "From now on, write to Ada Lovelace in verse.", "app_name" => "SpecApp" }
+        words = Monadic::CommonGround
+        put = { "op" => "put", "cid" => "c_put", "id" => "i_kept", "slot" => "item", "ref" => words.locate(said, said["text"]).first }
+        agreed = words::Prompt.shown([said, { "mid" => "a_said", "role" => "assistant", "text" => "Yes.", "ground_changes" => [put] }])
+        sent = requests(name, ground: agreed, hidden: ["Ada Lovelace"])
+        expect(sent.map { |body| body.scan("From now on, write to <<PERSON_1>> in verse.").size }).to eq([1, 1])
+        expect(sent.map { |body| body.scan(words::Prompt::HEADING).size }).to eq([1, 1])
+        expect(sent.join).not_to match(/Ada Lovelace|u_said|i_kept|c_put|ground_changes/)
+        expect(requests(name).join).not_to include(words::Prompt::HEADING)
       end
 
       it "has none when the request is made for a message of another chat" do

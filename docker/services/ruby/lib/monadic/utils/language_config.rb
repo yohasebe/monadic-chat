@@ -92,6 +92,17 @@ module Monadic
           end
         end
 
+        # Whether code can be a chat's language.
+        def chosen?(code)
+          code == "auto" || LANGUAGES.key?(code)
+        end
+
+        # The language a message is answered in: the one it was sent with,
+        # else the one its chat keeps, else "auto".
+        def settled(message, kept)
+          [message, kept].filter_map { |given| given && given["conversation_language"] }.find { |code| chosen?(code) } || "auto"
+        end
+
         # Generate system prompt addition for language preference
         # @param interface [String, nil] the code of the interface's language:
         #   what "auto" begins in, before the user has said anything

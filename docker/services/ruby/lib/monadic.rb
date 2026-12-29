@@ -510,26 +510,13 @@ def init_apps
       RSUFFIX
     end
 
-
-    # the blank line at the beginning is important!
-    prompt_suffix = <<~PSUFFIX
-
-      Return your response in the same language as the prompt. If you need to switch to another language, please inform the user.
-    PSUFFIX
-
-    if !system_prompt_suffix.empty? || !prompt_suffix.empty? || !response_suffix.empty?
+    if !system_prompt_suffix.empty? || !response_suffix.empty?
       system_prompt_suffix = "\n\n" + system_prompt_suffix.strip unless system_prompt_suffix.empty?
-      prompt_suffix = "\n\n" + prompt_suffix.strip unless prompt_suffix.empty?
       response_suffix = "\n\n" + response_suffix.strip unless response_suffix.empty?
 
       new_settings = app.settings.dup
-      new_settings.merge!(
-        {
-          "initial_prompt" => "#{new_settings["initial_prompt"]}#{system_prompt_suffix}".strip,
-          "prompt_suffix" => "#{new_settings["prompt_suffix"]}#{prompt_suffix}".strip,
-          "response_suffix" => "#{new_settings["response_suffix"]}#{response_suffix}".strip
-        }
-      )
+      new_settings["initial_prompt"] = "#{new_settings["initial_prompt"]}#{system_prompt_suffix}".strip
+      new_settings["response_suffix"] = "#{new_settings["response_suffix"]}#{response_suffix}".strip
       app.settings = new_settings
     end
 

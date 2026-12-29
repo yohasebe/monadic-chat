@@ -77,6 +77,7 @@ module WebSocketHelper
       sync_session_state!
     end
     send_word_table(connection, session)
+    send_common_ground(session, Thread.current[:websocket_session_id])
     send_to_client(connection, reply.merge("success" => true))
   rescue Monadic::Utils::Privacy::WordTable::Invalid, Monadic::Utils::Privacy::Outbound::Refused => e
     send_to_client(connection, reply.merge("success" => false, "error" => "words_refused", "detail" => e.message))

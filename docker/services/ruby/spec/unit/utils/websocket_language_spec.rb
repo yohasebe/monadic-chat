@@ -74,7 +74,7 @@ RSpec.describe "WebSocket Language Handling" do
         expect(session[:runtime_settings][:language_updated_at]).not_to be_nil
         expect(sent).to eq([{ "type" => "language_updated", "language" => code, "language_name" => name,
                               "text_direction" => direction }])
-        expect(session[:parameters]).to eq("ui_language" => "ja")
+        expect(session[:parameters]).to eq("ui_language" => "ja", "conversation_language" => code)
       end
     end
 

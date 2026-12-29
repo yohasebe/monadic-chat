@@ -393,7 +393,9 @@ module Monadic
           return text unless defined?(Monadic::Utils::Privacy::Words)
 
           table = Monadic::Utils::Privacy::Words.table(session)
-          table ? table.snapshot.raw(text.to_s) : text
+          snapshot = table&.snapshot
+          Monadic::Utils::Privacy::Words.prompt_with(snapshot)
+          snapshot ? snapshot.raw(text.to_s) : text
         end
 
         # The prompt's list of the files the chat has made (Outputs.in_chat),
@@ -548,17 +550,32 @@ module Monadic
         end
 
         # base_prompt with the user's own instructions for the message being
-        # answered after it (Monadic::OwnInstructions), before anything the
+        # answered after it (Monadic::OwnInstructions), and what the chat
+        # agreed on (Monadic::CommonGround), before anything the
         # server adds; as it is when the message has none, and for a request
         # that is not a message's answer. A word that cannot be replaced in a
         # chat that hides words stops the request.
         def with_own_instructions(base_prompt, session, separator)
           params = session.respond_to?(:[]) ? session[:parameters] : nil
-          own = params.is_a?(Hash) ? Monadic::TurnSettings.current(params).own_instructions : nil
-          return base_prompt unless own
+          turn = params.is_a?(Hash) ? Monadic::TurnSettings.current(params) : nil
+          return base_prompt unless turn&.own_instructions || turn&.common_ground
 
-          part = Monadic::OwnInstructions.part(own, ->(text) { text_as_sent(session, text) })
-          [base_prompt.to_s, part].reject(&:empty?).join(separator)
+          hide = ->(text) { text_as_sent(session, text) }
+          own = Monadic::OwnInstructions.part(turn.own_instructions, hide) if turn.own_instructions
+          ground = common_ground_part(turn.common_ground, hide) if turn.common_ground
+          return base_prompt unless own || ground
+
+          [base_prompt, own, ground].map(&:to_s).reject(&:empty?).join(separator)
+        end
+
+        # What the chat agreed on, for one request of a reply. When it is not
+        # all there any more (a word hidden since the reply began), the
+        # numbers the model names may not be what it was given: the reply
+        # changes nothing then.
+        def common_ground_part(shown, hide)
+          text, whole = Monadic::CommonGround::Prompt.part(shown, hide)
+          Monadic::CommonGround::Reply.void!(Monadic::Workspace::RequestContext.current&.request_id) unless whole
+          text
         end
 
         # Convenience method specifically for user messages

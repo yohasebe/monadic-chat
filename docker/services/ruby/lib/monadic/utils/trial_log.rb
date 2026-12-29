@@ -35,7 +35,7 @@ module Monadic
           function = call["function"] || {}
           write({ "event" => "tool_requested", "app" => app.to_s, "depth" => depth.to_i,
                   "tool" => function["name"].to_s, "call_id" => call["id"].to_s,
-                  "arguments_digest" => digest(function["arguments"]) }, env: env)
+                  "arguments_digest" => (digest(function["arguments"]) unless function["name"].to_s == "update_common_ground") }.compact, env: env)
         end
       end
 

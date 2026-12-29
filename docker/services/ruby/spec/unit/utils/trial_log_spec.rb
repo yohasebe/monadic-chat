@@ -36,6 +36,12 @@ RSpec.describe Monadic::Utils::TrialLog do
     expect(events.map { |e| e["arguments_digest"] }.uniq.size).to eq(1)
   end
 
+  it "keeps no digest of what the user agreed on: it would tell the words of a short one" do
+    call = { "id" => "call_3", "function" => { "name" => "update_common_ground", "arguments" => '{"changes":[]}' } }
+    described_class.tool_calls([call], app: "A", depth: 0, env: env)
+    expect(events.map { |e| [e["tool"], e.key?("arguments_digest")] }).to eq([["update_common_ground", false]])
+  end
+
   it "makes the file the owner's only" do
     described_class.usage({ "input_tokens" => 1 }, app: "A", env: env)
     expect(File.stat(File.join(@dir, described_class::FILE_NAME)).mode & 0o777).to eq(0o600)

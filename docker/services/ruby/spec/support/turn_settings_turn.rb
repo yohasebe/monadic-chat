@@ -53,9 +53,11 @@ module TurnSettingsTurn
   # taken for, when not the session's. selection: text the user selected in
   # the work screen to send with the message (Workbench::Selection). hidden:
   # words the chat hides (its word table). result: what the tool returns.
+  # ground: what the chat agreed on when the message was accepted
+  # (CommonGround::Prompt.shown).
   def turn_bodies(helper_module, format:, kind:, key:, message:, kept: {}, change: {}, history: [], models: [],
                   answering: nil, messages: nil, failing: 0, answers: nil, picture: nil, picture_chat: nil,
-                  selection: nil, hidden: [], result: "done")
+                  selection: nil, hidden: [], result: "done", ground: nil)
     helper = Class.new(MonadicApp) { include helper_module }.new
     allow(helper).to receive(:sleep)
     # Whether the message may search is the server's (the setting and the
@@ -128,7 +130,7 @@ module TurnSettingsTurn
                                                        settings: Monadic::TurnSettings.of(answering))
               else
                 Monadic::Workspace::RequestContext.new(chat_id: chat, parameters: session[:parameters],
-                                                       settings: Monadic::TurnSettings.accepted(message, kept),
+                                                       settings: Monadic::TurnSettings.accepted(message, kept).with(common_ground: ground),
                                                        **pointed)
               end
     Monadic::Workspace::RequestContext.with(context) { @turn_results = helper.api_request("user", session) { |_| } }

@@ -244,8 +244,10 @@ RSpec.describe 'A button offered in a Live Conversation' do
 
       # Folded into the reply before it when the conversation stops.
       into = { 'role' => 'assistant', 'text' => 'Look above the browser.' }
+      cards.first['ground_changes'] = [{ 'op' => 'drop', 'cid' => 'c1', 'id' => 'i1' }]
       host.send(:sts_fold_records, into, cards.first, host.session)
       expect(into['browser_press']).to eq(record)
+      expect(into['ground_changes'].size).to eq(1)
     end
 
     it 'asks for no reply when the button was set aside or the question ran out' do

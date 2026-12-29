@@ -21,8 +21,8 @@ RSpec.describe "Voice Chat, built on Chat" do
                                           show_thinking: false, anonymize: false)
       end
 
-      it "has the tools of Chat but those of a behavior, and works by none" do
-        expect(tools(state)).to match_array(tools(chat) - ["write_section"])
+      it "has the tools of Chat but those of a behavior and of what a chat agreed on, and works by none" do
+        expect(tools(state)).to match_array(tools(chat) - %w[write_section update_common_ground])
         expect(state.features.keys).not_to include(:behavior, :behaviors)
       end
 

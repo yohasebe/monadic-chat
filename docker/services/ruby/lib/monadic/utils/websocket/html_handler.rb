@@ -252,6 +252,10 @@ module WebSocketHelper
     # message takes those shapes off.
     drawn = request_id && Monadic::Workbench::Draw.clean(Monadic::Workbench::Draw.seal(request_id))
     new_data[Monadic::Workbench::Draw::KEY] = drawn if drawn
+    # What it asks to change of what the chat agreed on, settled here
+    # (Monadic::CommonGround::Reply). A reply the user stopped changes nothing.
+    ground_changes = request_id && !stopped && Monadic::CommonGround::Reply.seal(request_id, session[:messages])
+    new_data[Monadic::CommonGround::KEY] = ground_changes if ground_changes
     # What it changed in its app's state (Monadic::TurnState): deleting
     # this message takes the changes back.
     state_changes = request_id && Monadic::TurnState.seal(request_id, session)
@@ -361,12 +365,13 @@ module WebSocketHelper
 
     # Send status updates
     if past_messages_data[:changed]
-      status_message = { "type" => "change_status", "content" => Monadic::Workbench::Terminal.page(messages) }.to_json
+      status_message = { "type" => "change_status", "content" => Monadic::Workspace::TurnRange.page(messages) }.to_json
       send_or_broadcast(status_message, ws_session_id)
     end
 
     info_message = { "type" => "info", "content" => past_messages_data }.to_json
     send_or_broadcast(info_message, ws_session_id)
+    send_common_ground(session, ws_session_id)
   end
 
   # SecondOpinion.reply_kept for the reply new_data of request_id; a failure

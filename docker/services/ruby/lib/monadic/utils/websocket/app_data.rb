@@ -52,6 +52,7 @@ module WebSocketHelper
     update_message_status(connection, filtered_messages)
 
     sync_session_state!
+    send_common_ground(session, Thread.current[:websocket_session_id], fresh: true)
   end
   
   # Prepare apps data with settings
@@ -297,7 +298,7 @@ module WebSocketHelper
 
     # Send change_status if changed
     if past_messages_data[:changed]
-      status_message = { "type" => "change_status", "content" => Monadic::Workbench::Terminal.page(filtered_messages) }.to_json
+      status_message = { "type" => "change_status", "content" => Monadic::Workspace::TurnRange.page(filtered_messages) }.to_json
       send_or_broadcast(status_message, ws_session_id)
     end
 

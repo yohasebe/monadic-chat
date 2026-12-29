@@ -5062,7 +5062,8 @@ body.chat-tainted .func-play { display: none !important; }
    asked to be allowed (code-run-consent.js) -------------------------------- */
 .second-opinion-bar,
 .browser-press-bar,
-.code-run-bar {
+.code-run-bar,
+.common-ground-bar {
   margin-top: 0.5rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--border-light);
@@ -5075,6 +5076,25 @@ body.chat-tainted .func-play { display: none !important; }
 .browser-press-detail,
 .code-run-detail { line-height: 1.5; }
 .offer-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* --- What the chat agreed on (common-ground.js) ---------------------------- */
+.common-ground-line,
+.common-ground-item { display: flex; align-items: baseline; gap: 0.6rem; width: 100%; }
+.common-ground-what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.common-ground-words { font-weight: 600; white-space: pre-line; }
+.common-ground-item .common-ground-words { font-weight: inherit; }
+.common-ground-was,
+.common-ground-note,
+.common-ground-line > i { color: var(--text-secondary); }
+.common-ground-was { white-space: pre-line; }
+.common-ground-ask { display: flex; flex-direction: column; align-items: flex-start; row-gap: var(--spacing-md); width: 100%; }
+.common-ground-group { color: var(--text-secondary); font-size: inherit; margin: 1rem 0 0.25rem; }
+.common-ground-group:first-child { margin-top: 0; }
+.common-ground-item { padding: 0.5rem 0; border-top: 1px solid var(--border-light); }
+.common-ground-group + .common-ground-item { border-top: 0; }
+.common-ground-item .offer-choices { margin-top: 0.5rem; }
+.common-ground-own { white-space: pre-line; max-height: 12rem; overflow-y: auto; }
+#common-ground-list > .common-ground-note:not(:first-child) { margin-top: 0.75rem; }
 .second-opinion-result {
   margin-top: 0.5rem;
   border: 1px solid var(--border-color);

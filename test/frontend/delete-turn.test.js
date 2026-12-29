@@ -57,6 +57,26 @@ describe('deleting messages from the dialog', () => {
     jest.useRealTimers();
   });
 
+  test('says what comes back into use, as text, and asks even where it would not ask otherwise', () => {
+    const words = 'Answer <b>in English</b>.';
+    const last = { action: 'delete', scope: 'message', count: 1, from: 'u3', prompt: 'u3', drawn: false, installed: false };
+    const list = document.getElementById('deleteRevivedList');
+    window.CardDeletion.open('u2');
+    reply({ plan: 'p', options: [{ ...turn, revived: [words] }, below] });
+    expect([list.textContent, list.querySelector('b')]).toEqual([words, null]);
+    expect(document.getElementById('deleteRevived').hidden).toBe(false);
+    window.CardDeletion.cancel();
+    const done = jest.fn();
+    window.CardDeletion.open('u3', done);
+    reply({ plan: 'q', options: [{ ...last, revived: [words] }] });
+    expect(sent.filter((payload) => payload.message === 'DELETE_APPLY')).toEqual([]);
+    expect(document.getElementById('deleteConfirmation').open).toBe(true);
+    document.getElementById('deleteConfirmButton').click();
+    expect(sent[sent.length - 1]).toMatchObject({ message: 'DELETE_APPLY', plan: 'q', scope: 'message' });
+    reply({ mids: ['u3'] });
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
   test('gives the work screen the numbers of the remaining messages', () => {
     const updateTurnNumber = jest.fn();
     window.Workbench = { updateTurnNumber };

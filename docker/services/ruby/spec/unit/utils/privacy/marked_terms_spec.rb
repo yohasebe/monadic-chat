@@ -152,6 +152,41 @@ RSpec.describe 'Words a chat hides' do
       expect(body['messages'].map { |m| m['content'] }).to eq(['You help people.', '<<PERSON_1>> wrote back', 'Ask <<PERSON_1>>'])
     end
 
+    it 'sends nothing when a word was hidden after the prompt was made' do
+      prompt = -> { Monadic::Utils::SystemPromptInjector.text_as_sent(session, 'Ask Bob and Ann') }
+      send = -> { helper.hide_words_in_request!({ 'messages' => [{ 'role' => 'user', 'content' => 'Ann' }] }, session) }
+      Monadic::Utils::Privacy::Words.request do
+        prompt.call
+        expect(send.call).not_to be_nil
+        hide_in(session, 'Ann')
+        expect { send.call }.to raise_error(Monadic::Utils::Privacy::Outbound::Refused)
+        []
+      end
+      Monadic::Utils::Privacy::Words.request do
+        prompt.call
+        expect(send.call).not_to be_nil
+        []
+      end
+    end
+
+    it 'sends nothing when the first word was hidden after the prompt was made, or the words went' do
+      plain = real_session(parameters: {})
+      send = ->(chat) { helper.hide_words_in_request!({ 'messages' => [{ 'role' => 'user', 'content' => 'Ann' }] }, chat) }
+      prompt = ->(chat) { Monadic::Utils::SystemPromptInjector.text_as_sent(chat, 'Ask Ann') }
+      Monadic::Utils::Privacy::Words.request do
+        prompt.call(plain)
+        expect(send.call(plain)).to be_nil
+        hide_in(plain, 'Ann')
+        expect { send.call(plain) }.to raise_error(Monadic::Utils::Privacy::Outbound::Refused)
+        []
+      end
+      Monadic::Utils::Privacy::Words.request do
+        prompt.call(session)
+        expect { send.call(real_session(parameters: {})) }.to raise_error(Monadic::Utils::Privacy::Outbound::Refused)
+        []
+      end
+    end
+
     it 'refuses a missing or unreadable session, and lets a caller that acts for no chat through' do
       outbound = Monadic::Utils::Privacy::Outbound
       expect { outbound.chat_session!(nil) }.to raise_error(outbound::Refused)

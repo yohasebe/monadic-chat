@@ -64,7 +64,17 @@ RSpec.describe "A chat file read with own instructions" do
                "secret" => JSON.generate(staged[:messages].drop(1)).include?("secret") }
     refused = load_file.call(taking, [marked.merge("role" => "system", "mid" => "s"), { "role" => "user", "mid" => "u", "text" => "Hi" }])
     erased["refused"] = [refused["success"], refused["messages"]]
-    puts "PROBE " + JSON.generate("erased" => erased, "taking" => load_file.call(taking), "other" => load_file.call(other),
+    # What the file's chat agreed on, and says was confirmed.
+    words = "From now on, be brief."
+    load_file.call(taking, [
+      { "role" => "system", "mid" => "s", "text" => "You are an assistant." }, { "role" => "user", "mid" => "u", "text" => words },
+      { "role" => "assistant", "mid" => "a", "text" => "Yes.", "ground_changes" => [
+        { "op" => "put", "cid" => "c1", "id" => "i1", "slot" => "item", "held" => true, "ref" => { "mid" => "u", "start" => 0, "length" => words.length } },
+        { "op" => "confirm", "cid" => "c2", "id" => "i1" }
+      ] }
+    ])
+    agreed = Monadic::CommonGround.state(staged[:messages])[:entries].map { |entry| [entry.text, entry.status] }
+    puts "PROBE " + JSON.generate("erased" => erased, "agreed" => agreed, "taking" => load_file.call(taking), "other" => load_file.call(other),
                                   "distinct" => taking != other)
     RUBY
   end
@@ -77,6 +87,7 @@ RSpec.describe "A chat file read with own instructions" do
                                    "edited" => [["u1", "2026-01-01T00:00:00Z"]])
     expect(result["other"]).to eq("status" => 200, "success" => true, "parameters" => nil,
                                   "messages" => [nil] * 7, "edited" => [["u1", "2026-01-01T00:00:00Z"]])
+    expect(result["agreed"]).to eq([["From now on, be brief.", "file"]])
     gone = "[Message text removed.]"
     expect(result["erased"]).to eq("status" => 200, "secret" => false, "refused" => [false, nil],
                                    "turns" => { "u1" => 1, "a1" => 1, "b1" => 2, "u2" => 3 }, "ids" => [true, true, nil],

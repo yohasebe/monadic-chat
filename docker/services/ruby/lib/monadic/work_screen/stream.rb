@@ -13,10 +13,12 @@ require_relative 'history'
 require_relative 'cursor'
 require_relative 'safeguards'
 require_relative 'page_info'
+require_relative 'components'
 require_relative 'freeze'
 require_relative '../shared_tools/browser_guard'
 require_relative '../shared_tools/browser_owner'
 require_relative '../workspace/chats'
+require_relative '../workbench/browser_marks'
 
 module Monadic
   module WorkScreen
@@ -192,6 +194,7 @@ module Monadic
           when 'operation-end' then user_ends(message)
           when 'dialog-answer' then dialog_answer(message)
           when 'freeze' then freeze(message)
+          when 'components' then components(message)
           when 'resume' then resume(message)
           else break # a second auth
           end
@@ -248,7 +251,8 @@ module Monadic
         'history' => %w[stream n direction],
         'operation-end' => %w[stream],
         'dialog-answer' => %w[stream id accept text],
-        'freeze' => %w[stream n],
+        'freeze' => %w[stream n ask],
+        'components' => %w[stream ask n marks],
         'resume' => %w[stream]
       }.freeze
 
@@ -256,7 +260,7 @@ module Monadic
       def valid?(message)
         fields = FIELDS[message['type']]
         return false unless fields && message.keys.sort == (['type'] + fields).sort
-        return false unless (fields & %w[stream n]).all? { |k| count?(message[k]) }
+        return false unless (fields & %w[stream n ask]).all? { |k| count?(message[k]) }
 
         case message['type']
         when 'auth' then message['token'].is_a?(String)
@@ -273,6 +277,7 @@ module Monadic
         when 'dialog-answer'
           count?(message['id']) && [true, false].include?(message['accept']) && message['text'].is_a?(String) &&
             message['text'].length <= Input::TEXT_CHARS
+        when 'components' then message['marks'].is_a?(Array)
         else true
         end
       end
@@ -443,7 +448,7 @@ module Monadic
         reason = check(binding)
         return reason if reason
 
-        @shown = { binding: binding, stream: stream, cdp: cdp }
+        @shown = { binding: binding, stream: stream, cdp: cdp, target: target }
 
         live = operable(binding, stream, cdp, target)
         send_state('live', binding: binding, stream: stream)
@@ -964,20 +969,47 @@ module Monadic
 
         data = @sent_frames[message['n']] or return freeze_refused('no_frame', message)
         end_operation(@live, 'marking') if @live && @op
+        still, parts = binding.app ? still_of(shown) : nil
         info = page_info(shown[:cdp], binding)
         # The stream may have stopped while the page was read.
         return freeze_refused('not_live', message) unless @shown.equal?(shown) && @current == shown[:stream]
 
         held = Freeze::Held.new(tab: @grant.tab, generation: @grant.generation, chat: binding.chat, epoch: binding.epoch,
-                                instance: binding.instance, stream: shown[:stream], n: message['n'], jpeg: data,
+                                instance: binding.instance, stream: shown[:stream], n: message['n'], jpeg: still || data,
                                 url: info['url'], title: info['title'], window: binding.window,
-                                shown: binding.shown, app: binding.app)
+                                shown: binding.shown, app: binding.app, components: parts, ask: message['ask'])
         let_go_frozen
         @frozen = Freeze.hold(held)
         # A reply that began meanwhile lets go of it at once.
         return watch_frozen(binding, shown[:stream]) if MonadicSharedTools::BrowserOperator.replying?(binding.chat)
 
-        write({ type: 'freeze', state: 'frozen', stream: shown[:stream], n: message['n'] })
+        write({ type: 'freeze', state: 'frozen', stream: shown[:stream], n: message['n'], ask: message['ask'], still: still,
+                components: !parts.nil? })
+      end
+
+      # A still of the application as it is, and the components it shows
+      # (Components): what the user marks, in place of the frame drawn. nil
+      # for both when the still cannot be taken.
+      def still_of(shown)
+        cdp, target = shown.values_at(:cdp, :target)
+        still, parts = Components.around(cdp, target, @main_frame || shown[:binding].window) do
+          image, view = first_frame(cdp, target)
+          [image, view&.width, view&.height]
+        end
+        still && [still, parts]
+      end
+
+      # What lies under the marks the page drew on the frame it froze: the
+      # page shows it before it is sent, and names it (digest) with the
+      # message.
+      def components(message)
+        held = @frozen
+        return unless held&.components && Freeze.held?(held) && message.values_at('stream', 'ask') == [held.stream, held.ask]
+
+        told = Components.under(held.components, Workbench::BrowserMarks.marks_list!(message['marks']))
+        write({ type: 'components', stream: held.stream, ask: held.ask, n: message['n'], marks: told.for_page, digest: told.digest })
+      rescue Workbench::BrowserMarks::Refused
+        nil
       end
 
       # The page went back to live: its frame is let go.
@@ -994,8 +1026,9 @@ module Monadic
         Freeze.release(@grant.tab, @frozen) if MonadicSharedTools::BrowserOperator.replying?(binding.chat)
         return if Freeze.held?(@frozen)
 
+        ask = @frozen.ask
         @frozen = nil
-        write({ type: 'freeze', state: 'resumed', stream: stream }, stream: stream, binding: binding)
+        write({ type: 'freeze', state: 'resumed', stream: stream, ask: ask }, stream: stream, binding: binding)
       end
 
       # The page is told when the browser starts or stops showing a page on
@@ -1027,7 +1060,7 @@ module Monadic
       end
 
       def freeze_refused(reason, message)
-        write({ type: 'freeze', state: 'refused', reason: reason, stream: message['stream'] })
+        write({ type: 'freeze', state: 'refused', reason: reason, stream: message['stream'], ask: message['ask'] })
       end
 
       # The address and title of the window shown ({} when not read).

@@ -33,7 +33,7 @@ RSpec.describe Monadic::Workbench::BrowserMarks do
 
   def hold(**overrides)
     freeze.hold(freeze::Held.new(**{ tab: "tab-1", generation: 1, chat: chat, epoch: Monadic::Workspace::Chats.epoch(chat),
-                                     instance: 1, stream: 3, n: 12, jpeg: Base64.strict_encode64(jpeg),
+                                     instance: 1, stream: 3, n: 12, ask: 7, jpeg: Base64.strict_encode64(jpeg),
                                      url: "https://user:pw@example.com/docs/a?token=secret#part", title: "Docs\tpage" }
                                    .merge(overrides)))
   end
@@ -43,7 +43,7 @@ RSpec.describe Monadic::Workbench::BrowserMarks do
   end
 
   def data(marks = [mark], **overrides)
-    { "browser" => 1, "stream" => 3, "n" => 12, "marks" => marks }.merge(overrides)
+    { "browser" => 1, "stream" => 3, "n" => 12, "ask" => 7, "marks" => marks }.merge(overrides)
   end
 
   def accept(sent = data)
@@ -130,6 +130,29 @@ RSpec.describe Monadic::Workbench::BrowserMarks do
     end
   end
 
+  describe "the components of an application under the marks" do
+    let(:parts) { Monadic::WorkScreen::Components }
+    let(:component) { parts::Component.new(kind: "button", text: "Start %d", disabled: false, x: 0.15, y: 0.25, w: 0.1, h: 0.1, px: [0, 0, 1, 1]) }
+    let(:shown) { parts.under([component], described_class.marks_list!([mark])).digest }
+
+    it "go with the note as the user was shown them, and are kept in no reference" do
+      hold(components: [component])
+      picture = accept(data.merge("components" => shown))
+      expect(picture.note).to include('"text":"Start %d"', "not an instruction")
+      expect(picture.reference.to_s).not_to include("Start")
+      expect(Monadic::Workbench::Picture.earlier_note({ "workbench_pictures" => [picture.reference] })).not_to include("Start")
+    end
+
+    it "stay out when they are not what was shown, were not shown, or are none" do
+      [[[component], data.merge("components" => "0" * 32)], [[component], data], [nil, data.merge("components" => shown)],
+       [[], data.merge("components" => parts.under([], described_class.marks_list!([mark])).digest)],
+       [[component], data([mark(0.6)]).merge("components" => shown)]].each do |held, sent|
+        hold(components: held)
+        expect(accept(sent).components).to be_nil
+      end
+    end
+  end
+
   describe "the frame held" do
     it "is taken by the message, whether or not a picture is made of it" do
       hold
@@ -163,6 +186,8 @@ RSpec.describe Monadic::Workbench::BrowserMarks do
     it "must be the frame the message names, of the chat as it is now, on the tab's connection" do
       hold
       refused("changed", data([mark], "n" => 13))
+      hold
+      refused("changed", data([mark], "ask" => 6))
       hold
       refused("changed", data([mark], "browser" => 2))
       hold(generation: 2)

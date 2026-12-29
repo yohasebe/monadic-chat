@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'digest'
 require_relative '../shared_tools/browser_owner'
 require_relative '../shared_tools/browser_guard'
 require_relative '../workspace/chats'
@@ -19,6 +20,11 @@ module Monadic
     #   the user loads. The newer one runs nowhere until then.
     # - One whose file is gone is closed.
     #
+    # One whose browser was closed for being unused is opened again when a
+    # reply that left its message changed it (BrowserOwner.left_idle): its
+    # file is another version as the reply ends than as it began (begins).
+    # Not one the user put away.
+    #
     # An application the reply made is opened, unless the user has acted on
     # the one that runs. This is work of a reply that ended: it takes
     # nothing from the user who operates the browser or asked for something
@@ -36,22 +42,39 @@ module Monadic
       # how many there are, and the lock they run under.
       @lanes = {}
       @count = 0
+      # Per chat: the reply that began last, the application the chat's browser
+      # had then, and its version (begins).
+      @starts = {}
+      Start = Struct.new(:request_id, :path, :version)
       Lane = Struct.new(:newest, :waiting, :lock)
 
       class << self
         attr_accessor :spawn
 
+        # The reply request_id begins: what it may change is noted.
+        def begins(session, chat, request_id)
+          owner = MonadicSharedTools::BrowserOwner
+          path = (owner.app_of(chat) || owner.left_idle(chat))&.path
+          start = Start.new(request_id, path, version(path, session)) if path
+          @lock.synchronize { start ? @starts[chat] = start : @starts.delete(chat) }
+        rescue StandardError => e
+          Monadic::Utils::ExtraLogger.log { "[WorkScreen] Application not noted: #{e.class}" }
+        end
+
         # tab, generation: the connection the reply or the deletion was asked
         # for on. request_id: the reply that ended, or nil after a deletion;
-        # made: what it made (Workbench::Made).
-        def follow(session, tab:, generation:, request_id: nil, made: [])
+        # done: whether it left its message (not one the user stopped); made:
+        # what it made (Workbench::Made).
+        def follow(session, tab:, generation:, request_id: nil, done: false, made: [])
           chat = session && session[Monadic::Workspace::Chats::SESSION_KEY]
           return unless chat
 
           page = made_page(made)
-          runs = MonadicSharedTools::BrowserOwner.app_of(chat)
+          changed = changed_by(request_id, chat, session)
+          owner = MonadicSharedTools::BrowserOwner
+          runs = owner.app_of(chat) || owner.left_idle(chat)
           number, lock = enter(chat, always: page || runs) || return
-          work = Work.new(session, chat, tab, generation, request_id,
+          work = Work.new(session, chat, tab, generation, request_id, (changed if done),
                           MonadicSharedTools::BrowserOwner.last_ask(chat), number)
           spawn.call do
             lock.synchronize { run(work, page) if newest?(chat, number) }
@@ -106,6 +129,23 @@ module Monadic
           end
         end
 
+        # The application request_id changed since it began, as its file is
+        # now, or nil (also when either version cannot be read).
+        def changed_by(request_id, chat, session)
+          start = @lock.synchronize { @starts.delete(chat) if request_id && @starts[chat]&.request_id == request_id }
+          return unless start&.version
+
+          now = version(start.path, session)
+          start.path if now && now != start.version
+        end
+
+        # The version saved at path, or nil when it cannot be read.
+        def version(path, session)
+          Digest::SHA256.digest(ProjectPage.read(path, session).html)
+        rescue ProjectPage::Refused
+          nil
+        end
+
         def run(work, page)
           Thread.current[:websocket_session_id] = work.tab
           Thread.current[:rack_session] = work.session
@@ -129,12 +169,14 @@ module Monadic
         end
       end
 
-      Work = Struct.new(:session, :chat, :tab, :generation, :request_id, :asked, :number) do
+      Work = Struct.new(:session, :chat, :tab, :generation, :request_id, :changed, :asked, :number) do
         def run(made)
           running = owner.app_of(chat)
           return if made && open_made(made, running)
 
           compare(running) if running && owner.app_of(chat).equal?(running)
+          # Its browser may have been closed for being unused meanwhile.
+          reopen unless owner.app_of(chat)
         end
 
         private
@@ -156,6 +198,7 @@ module Monadic
           owner::Request.new(view&.shown, -> { wanted? && !running&.used? })
         end
 
+        # path: the page of an application the reply made or changed.
         def open_made(path, running)
           view = owner.view(chat)
           return if !wanted? || (view && (local? || put_away?(view)))
@@ -166,6 +209,13 @@ module Monadic
           shown
         rescue ProjectPage::Refused
           nil
+        end
+
+        # The application of a browser closed for being unused, when the reply
+        # changed it.
+        def reopen
+          left = owner.left_idle(chat)
+          open_made(left.path, nil) if left && left.path == changed && !put_away?(left)
         end
 
         def compare(running)

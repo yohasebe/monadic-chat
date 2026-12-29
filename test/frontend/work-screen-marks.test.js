@@ -125,18 +125,21 @@ describe('marking the browser on the work screen', () => {
   const layer = () => root().querySelector('.workbench-pointer-layer');
   const marksShown = () => root().querySelectorAll('.workbench-pointer[data-mark]:not([data-mark="draft"])');
 
-  function watching(streamNo = 1) {
+  // The number of the newest freeze the page asked for.
+  const asked = (socket) => (socket.of('freeze').pop() || {}).ask;
+
+  function watching(streamNo = 1, more = {}) {
     LC.setPane('work');
     WS.onPass('a'.repeat(32));
     const socket = FakeSocket.all[FakeSocket.all.length - 1];
     socket.open();
-    socket.receive({ type: 'state', state: 'live', browser: 1, stream: streamNo });
+    socket.receive({ type: 'state', state: 'live', browser: 1, stream: streamNo, ...more });
     return socket;
   }
 
   // A frame drawn: the image 800 x 600 shown 400 x 300 at (100, 50).
-  async function drawn(socket, { n = 4, streamNo = 1 } = {}) {
-    socket.receive({ type: 'frame', browser: 1, stream: streamNo, n: n, data: 'QUJD' });
+  async function drawn(socket, { n = 4, streamNo = 1, browser = 1 } = {}) {
+    socket.receive({ type: 'frame', browser: browser, stream: streamNo, n: n, data: 'QUJD' });
     FakeImage.pending[FakeImage.pending.length - 1].finish();
     await flush();
     const img = image();
@@ -165,7 +168,7 @@ describe('marking the browser on the work screen', () => {
   async function frozenWithMark(socket) {
     await drawn(socket);
     point().click();
-    socket.receive({ type: 'freeze', state: 'frozen', stream: 1, n: 4 });
+    socket.receive({ type: 'freeze', state: 'frozen', stream: 1, n: 4, ask: asked(socket) });
     drag(0.1, 0.2, 0.4, 0.6);
   }
 
@@ -225,9 +228,148 @@ describe('marking the browser on the work screen', () => {
       const socket = FakeSocket.all[FakeSocket.all.length - 1];
       root().querySelector('.workbench-pointer-look-shape[data-shape="ellipse"]').click();
       point().click();
-      socket.receive({ type: 'freeze', state: 'frozen', stream: 1, n: 4 });
+      socket.receive({ type: 'freeze', state: 'frozen', stream: 1, n: 4, ask: asked(socket) });
       drag(0.1, 0.2, 0.4, 0.6);
       expect(WS.marksNow().data.marks[0].shape).toBe('ellipse');
+    });
+  });
+
+  describe('the components of an application under the marks', () => {
+    const APP = { app: { shown: true, name: 'Timer' } };
+    const names = () => Array.from(root().querySelectorAll('.work-screen-mark-name')).map((n) => Array.from(n.lastElementChild.children).map((c) => c.textContent));
+    const frozenWith = (socket, ask, still = 'U1RJTEw=') =>
+      socket.receive({ type: 'freeze', state: 'frozen', stream: 1, n: 4, ask: ask, still: still, components: true });
+    const decoded = () => { FakeImage.pending[FakeImage.pending.length - 1].finish(); return flush(); };
+
+    async function frozenApp(socket) {
+      await drawn(socket);
+      point().click();
+      frozenWith(socket, asked(socket));
+      await decoded();
+    }
+    const told = (n, ...marks) => ({ type: 'components', stream: 1, ask: asked(FakeSocket.all[FakeSocket.all.length - 1]), n: n, digest: 'd'.repeat(32), marks: marks });
+    const START = { items: [{ kind: 'button', text: 'Start', disabled: false }], more: 0 };
+
+    test('are asked for once the still is drawn, listed in full below the picture, and named with the message', async () => {
+      const socket = watching(1, APP);
+      await frozenApp(socket);
+      expect(image().src).toContain('U1RJTEw=');
+      drag(0.1, 0.2, 0.4, 0.6);
+      const question = socket.of('components').pop();
+      expect(question).toMatchObject({ ask: asked(socket), marks: [expect.anything()] });
+      expect(WS.marksNow().data).not.toHaveProperty('components');
+      const long = 'x'.repeat(80);
+      socket.receive(told(question.n, { items: [{ kind: 'button', text: '<b>Start</b>', disabled: true }, { kind: 'text', text: long, disabled: false }], more: 3 }));
+      expect(names()).toEqual([['Button "<b>Start</b>" (disabled)', `Text "${long}"`, 'and 3 more']]);
+      expect(root().querySelector('.workbench-sizable').contains(root().querySelector('.work-screen-mark-names'))).toBe(false);
+      expect(WS.marksNow().data).toMatchObject({ components: 'd'.repeat(32), marks: question.marks });
+    });
+
+    test('of several marks are listed with the numbers of the marks, those with none left out', async () => {
+      const socket = watching(1, APP);
+      await frozenApp(socket);
+      drag(0.1, 0.1, 0.2, 0.2);
+      point().click();
+      drag(0.3, 0.3, 0.4, 0.4);
+      point().click();
+      drag(0.6, 0.6, 0.8, 0.8);
+      socket.receive(told(socket.of('components').pop().n, START, { items: [], more: 0 }, START));
+      expect(Array.from(root().querySelectorAll('.work-screen-mark-number')).map((n) => n.textContent)).toEqual(['1', '3']);
+    });
+
+    test('of an answer to marks that changed since are neither shown nor sent', async () => {
+      const socket = watching(1, APP);
+      await frozenApp(socket);
+      drag(0.1, 0.2, 0.4, 0.6);
+      const first = socket.of('components').pop();
+      socket.receive(told(first.n, START));
+      root().querySelector('.workbench-pointer-look-shape[data-shape="ellipse"]').click();
+      expect(names()).toEqual([]);
+      socket.receive(told(first.n, START));
+      expect(names()).toEqual([]);
+      expect(WS.marksNow().data).not.toHaveProperty('components');
+    });
+
+    test('lie on the still of the newest freeze only, when the same frame is frozen again', async () => {
+      const socket = watching(1, APP);
+      await drawn(socket);
+      point().click();
+      const first = asked(socket);
+      expect(surface().hidden).toBe(true);
+      backToLive().click();
+      point().click();
+      expect(asked(socket)).not.toBe(first);
+      const pending = FakeImage.pending.length;
+      frozenWith(socket, first, 'T0xE');
+      expect(FakeImage.pending.length).toBe(pending);
+      socket.receive({ type: 'freeze', state: 'refused', reason: 'no_frame', stream: 1, ask: first });
+      expect(backToLive().hidden).toBe(false);
+      frozenWith(socket, asked(socket), 'TkVX');
+      expect(surface().hidden).toBe(true);
+      await decoded();
+      expect(surface().hidden).toBe(false);
+      expect(image().src).toContain('TkVX');
+    });
+
+    test('are not drawn when a reply begins, or the user goes back to live, while the still is decoded', async () => {
+      const socket = watching(1, APP);
+      await drawn(socket);
+      for (const end of [() => backToLive().click(), () => { replying = true; WS.refresh(); }]) {
+        point().click();
+        frozenWith(socket, asked(socket));
+        end();
+        await decoded();
+        expect(surface().hidden).toBe(true);
+        expect(image().src).not.toContain('U1RJTEw=');
+      }
+    });
+
+    test('stay while the list below the picture is read, and go once both are out of sight', async () => {
+      const seen = [];
+      global.IntersectionObserver = class {
+        constructor(told) { this.told = told; seen.push(this); }
+        observe(node) { this.nodes = (this.nodes || []).concat(node); }
+      };
+      try {
+        const body = document.querySelector('.workbench-body');
+        window.Workbench.shownBrowser = () => 2;
+        body.replaceChildren(WS.view(2));
+        const observer = seen[seen.length - 1];
+        const frame = root().querySelector('.work-screen-live-frame');
+        const list = root().querySelector('.work-screen-mark-names');
+        expect(observer.nodes).toEqual([frame, list]);
+        const sight = (...entries) => observer.told(entries.map(([target, isIntersecting]) => ({ target, isIntersecting })));
+        sight([frame, true], [list, false]);
+        LC.setPane('work');
+        WS.onPass('a'.repeat(32));
+        const socket = FakeSocket.all[FakeSocket.all.length - 1];
+        socket.open();
+        socket.receive({ type: 'state', state: 'live', browser: 2, stream: 1, ...APP });
+        await drawn(socket, { browser: 2 });
+        point().click();
+        frozenWith(socket, asked(socket));
+        await decoded();
+        drag(0.1, 0.2, 0.4, 0.6);
+        socket.receive(told(socket.of('components').pop().n, START));
+        jest.useFakeTimers();
+        sight([list, true]);
+        sight([frame, false]);
+        jest.advanceTimersByTime(60000);
+        expect(WS.marksNow().data).toHaveProperty('components');
+        sight([list, false]);
+        jest.advanceTimersByTime(60000);
+        expect(WS.marksNow()).toBeNull();
+      } finally {
+        jest.useRealTimers();
+        delete global.IntersectionObserver;
+      }
+    });
+
+    test('are not asked for on a page that is no application', async () => {
+      const socket = watching();
+      await frozenWithMark(socket);
+      expect(socket.of('components')).toEqual([]);
+      expect(WS.marksNow().data).not.toHaveProperty('components');
     });
   });
 
@@ -236,7 +378,7 @@ describe('marking the browser on the work screen', () => {
       const socket = watching();
       await drawn(socket);
       point().click();
-      expect(socket.of('freeze')).toEqual([{ type: 'freeze', stream: 1, n: 4 }]);
+      expect(socket.of('freeze')).toEqual([{ type: 'freeze', stream: 1, n: 4, ask: expect.any(Number) }]);
       expect(root().classList.contains('is-frozen')).toBe(true);
       expect(surface().hidden).toBe(false);
       expect(backToLive().hidden).toBe(false);
@@ -299,10 +441,10 @@ describe('marking the browser on the work screen', () => {
       const socket = watching();
       await drawn(socket);
       point().click();
-      socket.receive({ type: 'freeze', state: 'refused', reason: 'no_frame', stream: 1 });
+      socket.receive({ type: 'freeze', state: 'refused', reason: 'no_frame', stream: 1, ask: asked(socket) });
       expect(root().classList.contains('is-frozen')).toBe(false);
       await frozenWithMark(socket);
-      socket.receive({ type: 'freeze', state: 'resumed', stream: 1 });
+      socket.receive({ type: 'freeze', state: 'resumed', stream: 1, ask: asked(socket) });
       expect(marksShown().length).toBe(0);
       expect(WS.marksNow()).toBeNull();
     });
@@ -368,8 +510,8 @@ describe('marking the browser on the work screen', () => {
       const socket = watching();
       await frozenWithMark(socket);
       const going = WS.marksNow();
-      expect(Object.keys(going.data).sort()).toEqual(['browser', 'marks', 'n', 'stream']);
-      expect(going.data).toMatchObject({ browser: 1, stream: 1, n: 4 });
+      expect(Object.keys(going.data).sort()).toEqual(['ask', 'browser', 'marks', 'n', 'stream']);
+      expect(going.data).toMatchObject({ browser: 1, stream: 1, n: 4, ask: asked(socket) });
       expect(going.data.marks).toHaveLength(1);
       const m = going.data.marks[0];
       expect(Object.keys(m).sort()).toEqual(['color', 'h', 'shape', 'w', 'x', 'y']);

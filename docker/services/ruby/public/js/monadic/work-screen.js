@@ -168,6 +168,9 @@
   // The frame frozen for marking: { v, stream, n, confirmed } (confirmed
   // once the server holds it), or null.
   var frozen = null;
+  // The number of the newest freeze, and of the newest question what is
+  // under the marks: one frame may be frozen again, with another still.
+  var asks = 0;
 
   function t(key, fallback) {
     return typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : fallback;
@@ -266,9 +269,14 @@
     v.bar.append(v.back, v.forward, v.address, v.running.root, v.loading);
     v.markSurface = el('div', 'work-screen-mark-surface');
     v.markSurface.hidden = true;
+    v.names = el('ul', 'work-screen-mark-names');
+    v.names.setAttribute('aria-label', t('ui.workbench.componentsLabel', 'What the AI is told is under the marks'));
+    v.names.setAttribute('aria-live', 'polite');
+    v.names.hidden = true;
     if (window.WorkbenchPointer) {
       v.pointing = window.WorkbenchPointer.attach({
         surface: v.markSurface, where: function() { return 1; },
+        changed: function() { askComponents(v); },
         drawingChanged: function(on) { drawingChanged(v, on); }
       });
       v.pointing.setPointable(true);
@@ -328,7 +336,7 @@
     v.chip.setAttribute('aria-hidden', 'true');
     v.chip.hidden = true;
     v.frame.append(v.image, v.note, v.chip, v.scrollbar, v.keys, v.markSurface);
-    v.root.append(v.bar, v.newer.root, v.dialog, v.ask, v.frame);
+    v.root.append(v.bar, v.newer.root, v.dialog, v.ask, v.frame, v.names);
     views.set(instance, v);
     if (asked && asked.browser === instance) showAsk(v, asked);
     wireView(v);
@@ -546,13 +554,15 @@
     else if (!on && frozenIn(v) && v.pointing.marks().length === 0) unfreeze(true);
   }
 
+  // An application's marks are drawn on the still the server takes of it,
+  // so not before it came.
   function freezeView(v) {
     if (!frameDrawn() || v.instance !== subscribed) return;
     endOperation();
-    frozen = { v: v, stream: drawnFrame.stream, n: drawnFrame.n, confirmed: false };
+    frozen = { v: v, stream: drawnFrame.stream, n: drawnFrame.n, ask: (asks += 1), confirmed: false };
     placeMarkSurface(v);
-    v.markSurface.hidden = false;
-    send({ type: 'freeze', stream: frozen.stream, n: frozen.n });
+    v.markSurface.hidden = !!(v.app && v.app.shown);
+    send({ type: 'freeze', stream: frozen.stream, n: frozen.n, ask: frozen.ask });
     drawNav();
   }
 
@@ -564,6 +574,7 @@
     frozen = null;
     if (tell && stream === f.stream) send({ type: 'resume', stream: f.stream });
     f.v.markSurface.hidden = true;
+    drawNames(f.v, []);
     if (f.v.pointing) f.v.pointing.clear();
     drawNav();
     var wb = workbench();
@@ -593,13 +604,91 @@
 
   // The server's answer to a freeze, or its letting go of the frame.
   function onFreeze(message) {
-    if (!frozen || message.stream !== frozen.stream) return;
+    if (!frozen || message.stream !== frozen.stream || message.ask !== frozen.ask) return;
     if (message.state === 'frozen') {
-      if (message.n === frozen.n) frozen.confirmed = true;
+      confirmFrozen(message);
       return;
     }
     unfreeze(false);
     if (message.state === 'refused') tell(NOTICES[message.reason] ? message.reason : 'freeze_refused');
+  }
+
+  // The frame is held: with a still, that is what is marked, and drawn.
+  function confirmFrozen(message) {
+    var f = frozen;
+    function ready() {
+      if (frozen !== f) return;
+      f.confirmed = true;
+      f.components = message.components === true;
+      placeMarkSurface(f.v);
+      f.v.markSurface.hidden = false;
+      askComponents(f.v);
+    }
+    if (typeof message.still !== 'string') return ready();
+    var decoded = new Image();
+    decoded.src = 'data:image/jpeg;base64,' + message.still;
+    decoded.decode().then(function() {
+      if (frozen !== f) return;
+      f.v.image.src = decoded.src;
+      ready();
+    }).catch(function() { if (frozen === f) unfreeze(true); });
+  }
+
+  function markOf(m) {
+    return { shape: m.shape, x: m.x, y: m.y, w: m.w, h: m.h, color: m.color };
+  }
+
+  // What is under the marks, asked of the server each time they change
+  // (asked: the newest question; only its answer is drawn and sent).
+  function askComponents(v) {
+    if (!frozenIn(v) || !frozen.confirmed || !frozen.components) return;
+    var marks = v.pointing.marks();
+    frozen.asked = (asks += 1);
+    frozen.digest = null;
+    drawNames(v, []);
+    if (marks.length > 0) {
+      send({ type: 'components', stream: frozen.stream, ask: frozen.ask, n: frozen.asked, marks: marks.map(markOf) });
+    }
+  }
+
+  // The name of a component as it is sent: its kind and all of its text.
+  var KIND_NAMES = {
+    button: ['Button', 'Button'], link: ['Link', 'Link'], input: ['Input', 'Field'], checkbox: ['Checkbox', 'Checkbox'],
+    select: ['Select', 'Selection'], heading: ['Heading', 'Heading'], text: ['Words', 'Text'], image: ['Image', 'Image'],
+    canvas: ['Canvas', 'Drawing area']
+  };
+  function componentName(c) {
+    var name = t('ui.workbench.component' + KIND_NAMES[c.kind][0], KIND_NAMES[c.kind][1]);
+    if (c.text) name += t('ui.workbench.componentText', ' "{text}"').replace('{text}', function() { return c.text; });
+    if (c.disabled) name += ' ' + t('ui.workbench.componentDisabled', '(disabled)');
+    return name;
+  }
+
+  function onComponents(message) {
+    var f = frozen;
+    if (!f || message.stream !== f.stream || message.ask !== f.ask || message.n !== f.asked || !Array.isArray(message.marks)) return;
+    if (f.v.pointing.marks().length !== message.marks.length) return;
+    drawNames(f.v, message.marks);
+    f.digest = message.digest;
+  }
+
+  // Below the picture, where none covers another: for each mark, by its
+  // number when there are several, all that the AI is told is there.
+  function drawNames(v, marks) {
+    v.names.replaceChildren();
+    marks.forEach(function(told, i) {
+      if (told.items.length === 0) return;
+      var row = el('li', 'work-screen-mark-name');
+      if (marks.length > 1) row.append(el('span', 'work-screen-mark-number', String(i + 1)));
+      var list = el('div');
+      told.items.forEach(function(c) { list.append(el('div', null, componentName(c))); });
+      if (told.more > 0) {
+        list.append(el('div', null, t('ui.workbench.componentsMore', 'and {n} more').replace('{n}', told.more)));
+      }
+      row.append(list);
+      v.names.append(row);
+    });
+    v.names.hidden = v.names.childElementCount === 0;
   }
 
   // The marks on the frame frozen, to go with the message being sent:
@@ -612,11 +701,11 @@
     if (wb && typeof wb.takesImages === 'function' && !wb.takesImages()) return null;
     var marks = f.v.pointing.marks();
     if (marks.length === 0) return null;
+    var data = { browser: f.v.instance, stream: f.stream, n: f.n, ask: f.ask, marks: marks.map(markOf) };
+    // What is under them goes only as the user was shown it.
+    if (f.digest) data.components = f.digest;
     return {
-      data: {
-        browser: f.v.instance, stream: f.stream, n: f.n,
-        marks: marks.map(function(m) { return { shape: m.shape, x: m.x, y: m.y, w: m.w, h: m.h, color: m.color }; })
-      },
+      data: data,
       // The server took the frame with the message: back to live.
       sent: function() { if (frozen === f) unfreeze(false); }
     };
@@ -1368,6 +1457,7 @@
       else if (message.type === 'cursor') onCursor(message);
       else if (message.type === 'address') onAddress(message);
       else if (message.type === 'freeze') onFreeze(message);
+      else if (message.type === 'components') onComponents(message);
       else if (message.type === 'local') onLocal(message);
       else if (message.type === 'newer') onNewer(message);
     };
@@ -1748,13 +1838,18 @@
   function wireView(v) {
     var img = v.image;
     if (typeof IntersectionObserver === 'function') {
+      // The picture, or the list below it, which is read with the picture
+      // scrolled away.
+      var inSight = new Map();
       v.observer = new IntersectionObserver(function(entries) {
-        var seen = entries.some(function(entry) { return entry.isIntersecting; });
+        entries.forEach(function(entry) { inSight.set(entry.target, entry.isIntersecting); });
+        var seen = Array.from(inSight.values()).some(Boolean);
         if (seen === v.intersecting) return;
         v.intersecting = seen;
         refresh();
       });
       v.observer.observe(v.frame);
+      v.observer.observe(v.names);
     }
     // A drag is let go when the image moves or changes its size.
     if (typeof ResizeObserver === 'function') {

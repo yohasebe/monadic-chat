@@ -7634,6 +7634,27 @@ body.side-pane-resizing {
   position: absolute;
   z-index: 3;
 }
+/* What the AI is told is under each mark, below the picture. */
+.work-screen-mark-names {
+  margin: var(--spacing-xs) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+.work-screen-mark-names[hidden] {
+  display: none;
+}
+.work-screen-mark-name {
+  display: flex;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) 0;
+  overflow-wrap: anywhere;
+}
+.work-screen-mark-number {
+  flex: none;
+  min-width: 1.4rem;
+}
 .work-screen-live.is-frozen .work-screen-image {
   cursor: default;
 }

@@ -37,7 +37,9 @@ A new application normally opens in the **Browser** tab when the reply that made
 - When a reply that changed the application ends, the new version is loaded if the application is in front and you have not used it. Once you have clicked, typed or scrolled in it, or answered its dialog, it stays as it is, also after you stop operating it. So does an application behind a web page. **There is a new version** is then shown above the application: press **Load it** to switch. What was on the page is lost whenever a version is loaded. An application that loads itself again stays at the version it was opened with.
 - When deleting a message puts back the file of the application, the version before is loaded or offered in the same way. When it removes the file, the application is closed.
 - A new application does not open by itself when you have used the one that runs, when you stopped the reply, while the browser shows a page on a local or private network, or after you took the browser off the work screen.
-- The AI sees the application when it looks at the browser, and you can mark a part of it for the AI. Only you operate it.
+- The AI sees the application when it looks at the browser. Only you operate it.
+- When you [mark a part of it](../basic-usage/web-interface.md#work-screen-browser), what the AI is told is there (a button, a field, a heading, with its visible text) is listed below the picture, up to 8 for a message. What you typed or chose in the application is not added as text, but the picture shows it. When nothing is listed, only the picture and the place of the mark are sent.
+- When the browser closed because it was not used, and a reply then changes the application, the new version opens when the reply ends (not when you stopped the reply).
 
 To use an application that needs a network, open its file in your own browser.
 

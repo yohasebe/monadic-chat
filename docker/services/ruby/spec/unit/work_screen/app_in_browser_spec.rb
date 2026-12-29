@@ -9,7 +9,7 @@ RSpec.describe "An application beside the page of a chat's browser" do
   let(:chat) { "chat-of-this-spec" }
   let(:app_class) do
     Struct.new(:window, :closed) do
-      attr_accessor :in_front
+      attr_accessor :in_front, :path
 
       def alive? = !closed
       def on_end(&block) = @on_end = block

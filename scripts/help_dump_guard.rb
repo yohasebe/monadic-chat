@@ -4,6 +4,7 @@ require 'json'
 require 'open3'
 require 'pathname'
 require 'set'
+require_relative '../docker/services/ruby/lib/monadic/help/validated_dump'
 
 # Decides whether a help database dump is safe to ship.
 #
@@ -39,7 +40,17 @@ module HelpDumpGuard
     shape = shape_problems(collections)
     return shape unless shape.empty?
 
-    internal_problems(collections) + stale_problems(collections, root)
+    found = internal_problems(collections) + stale_problems(collections, root)
+    found.empty? ? load_problems(dump) : found
+  end
+
+  # The app reads the dump with ValidatedDump before it installs it, so that
+  # class is asked: a dump the app would refuse does not ship.
+  def load_problems(dump)
+    Monadic::Help::ValidatedDump.new(dump.to_s)
+    []
+  rescue Monadic::Help::ValidatedDump::Invalid => e
+    ["the app would refuse the help dump: #{e.message}"]
   end
 
   # An empty or truncated dump passes every content check by having no content

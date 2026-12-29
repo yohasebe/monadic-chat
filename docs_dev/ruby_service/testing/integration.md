@@ -28,21 +28,6 @@ DEBUG=true PROVIDERS=openai RUN_API=true bundle exec rspec spec/integration/prov
 | Web search | `native_websearch_integration_spec.rb`, `parallel_dispatch_websearch_spec.rb`, `tavily_api_missing_spec.rb`, `xai_websearch_parameters_spec.rb` |
 | Tokenizer | `tokenizer_spec.rb` |
 
-## `Monadic::Utils::ResponseEvaluator`
-
-A separate evaluator in `lib/monadic/utils/response_evaluator.rb` asks an OpenAI model whether a reply meets an expectation.
-
-```ruby
-result = Monadic::Utils::ResponseEvaluator.evaluate(
-  response: reply, expectation: "The AI greeted the user", prompt: "Say hello."
-)
-result.match       # true / false
-result.confidence  # 0.0–1.0
-result.success?    # match and confidence >= 0.7
-```
-
-`batch_evaluate(response:, expectations:)` checks several expectations, and `matches?(…, threshold: 0.7)` returns a boolean.
-
 ## Environment Variables
 
 | Variable | Effect |

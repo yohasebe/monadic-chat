@@ -22,17 +22,16 @@ RSpec.describe "Tools that show what they made in the work screen" do
   end
 
   describe "AutoForge's debug" do
-    let(:output) { "#{JSON.generate(success: true, screenshot: 'debug.png', checked_errors: true, javascript_errors: [{ message: 'x is not defined' }], warnings: [], functionality_tests: [], performance: { loadTime: 12 })}\n" }
-    let(:tool) do
-      Class.new { include AutoForgeTools }.new.tap { |own| allow(own).to receive(:send_command).and_return(output) }
-    end
+    let(:found) { { loaded: true, load_ms: 12, javascript_errors: [{ "message" => "x is not defined" }], screenshot: "debug.png" } }
+    let(:check) { instance_double(AutoForge::PageCheck) }
+    let(:tool) { Class.new { include AutoForgeTools }.new }
     let(:page) { AutoForge::Projects::Project.new(name: "App_20260101_000000", path: "/data/App_20260101_000000", main: "index.html") }
 
     before do
       allow(AutoForge::Projects).to receive(:find).and_return(page)
-      allow(Monadic::Utils::SharedPathGuard).to receive(:command_path).and_return("/monadic/data/index.html")
-      allow_any_instance_of(AutoForge::PageCheck).to receive(:check_selenium_or_error).and_return(nil)
-      allow(MonadicSharedTools::BrowserOwner).to receive(:with_job).and_yield
+      allow(AutoForge::Projects).to receive_messages(current_chat: { id: "chat" }, relative: "App/index.html", made: nil)
+      allow(AutoForge::PageCheck).to receive(:new).and_return(check)
+      allow(check).to receive(:call).with("App/index.html", chat: "chat") { found.dup }
     end
 
     it "shows the screenshot in the work screen, and gives what the page did" do
@@ -47,16 +46,14 @@ RSpec.describe "Tools that show what they made in the work screen" do
       expect(JSON.parse(tool.debug_application(name: "App"))["screenshot"]).to start_with("❌ The file was not shown")
     end
 
-    it "does not give an empty list of errors when they could not be read" do
-      allow(tool).to receive(:send_command).and_return(JSON.generate(success: true, checked_errors: false, javascript_errors: []))
+    it "leaves out what was not looked at" do
+      found.delete(:javascript_errors)
       expect(JSON.parse(tool.debug_application(name: "App"))).not_to have_key("javascript_errors")
     end
 
-    it "says that the page was not checked when the browser is not there or gives nothing" do
-      allow(tool).to receive(:send_command).and_return("Error")
-      expect(tool.debug_application(name: "App")).to start_with("❌ The page was not checked")
-      allow_any_instance_of(AutoForge::PageCheck).to receive(:check_selenium_or_error).and_return({ error: "No browser.", suggestion: "Start it." })
-      expect(tool.debug_application(name: "App")).to include("No browser. Start it.")
+    it "says that the page was not checked when it could not be" do
+      allow(check).to receive(:call).and_raise(AutoForge::PageCheck::Unavailable, "No browser.")
+      expect(tool.debug_application(name: "App")).to eq("❌ The page was not checked: No browser. The application itself is saved.")
     end
   end
 end

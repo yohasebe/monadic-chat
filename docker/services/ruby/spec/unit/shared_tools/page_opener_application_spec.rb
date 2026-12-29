@@ -586,7 +586,9 @@ RSpec.describe "An application of the chat run in its browser" do
 
       owner.bring_app(chat, true)
       operator = MonadicSharedTools::BrowserOperator
+      allow(operator).to receive(:enabled?).and_return(true)
       operation = operator.claim(chat, owner.view(chat).instance, Object.new)
+      expect(operation).to be_an(Integer)
       follow
       expect(opened.first).to have_attributes(loads: 1, newer: true)
       expect(operator.accept?(chat, operation)).to be(true)

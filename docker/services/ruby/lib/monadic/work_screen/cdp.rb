@@ -112,6 +112,12 @@ module Monadic
         nil
       end
 
+      # Puts mark (a Symbol) after the events received until now: whoever
+      # reads it from next_event has read all of those.
+      def mark(mark)
+        @events.enqueue(mark) unless @closed
+      end
+
       # An event already received, without waiting, or nil.
       def pending_event
         @events.empty? ? nil : @events.dequeue

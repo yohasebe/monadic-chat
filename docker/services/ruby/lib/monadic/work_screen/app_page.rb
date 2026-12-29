@@ -1,56 +1,19 @@
 # frozen_string_literal: true
 
-require 'base64'
 require 'digest'
-require 'securerandom'
 require_relative 'cdp'
-require_relative 'page_info'
+require_relative 'sealed_page'
 
 module Monadic
   module WorkScreen
     # A web application the AI made, running in a chat's browser without a
-    # network: a page in a browser context of its own (its storage and its
-    # proxy are apart from the chat's other page), given the HTML the server
-    # read at an address that exists nowhere.
-    #
-    # What keeps it off the network, each for the whole life of the page:
-    #
-    # - the context's proxy, which is not there (every request and socket);
-    # - every request is paused (Fetch): only the page's own document is
-    #   answered, for a load the server began or the page loading itself
-    #   again (with what the server gave it last); the rest fail;
-    # - the policy the document is given (POLICY), which also keeps it from
-    #   opening windows and downloading;
-    # - WebRTC, which none of these stop: the browser is started with
-    #   WEBRTC_POLICY (browser_args.py), which it is asked about here, and
-    #   its names are taken from the page before a script of it runs.
-    #
-    # The page lives as long as this connection: the browser drops the
-    # context when it ends (disposeOnDetach). A page for which any of this
-    # could not be set up is not opened.
+    # network (SealedPage), for as long as this connection lasts.
     class AppPage
-      PROXY = 'http://127.0.0.1:9'
-      # Requests to this machine go to the proxy too.
-      BYPASS = '<-loopback>'
-      POLICY = [
-        "default-src 'none'", "script-src 'unsafe-inline' 'unsafe-eval' blob:", "style-src 'unsafe-inline'",
-        'img-src data: blob:', 'media-src data: blob:', 'font-src data:', 'connect-src data: blob:',
-        'worker-src blob:', "form-action 'none'", "base-uri 'none'",
-        'sandbox allow-scripts allow-same-origin allow-forms allow-modals'
-      ].join('; ').freeze
-      WEBRTC_POLICY = '--webrtc-ip-handling-policy=disable_non_proxied_udp'
-      WITHOUT_WEBRTC = <<~JS.freeze
-        for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel', 'WebTransport'])
-          delete globalThis[name];
-      JS
-      HTML_LIMIT = 5 * 1024 * 1024
+      POLICY, WEBRTC_POLICY, HTML_LIMIT, AGAIN_LIMIT =
+        SealedPage::POLICY, SealedPage::WEBRTC_POLICY, SealedPage::HTML_LIMIT, SealedPage::AGAIN_LIMIT
       SETUP_LIMIT = 10
       LOAD_LIMIT = 20
       EVENT_LIMIT = 4096
-      # The page may load itself again this many times in a row, each within
-      # AGAIN_GAP seconds of the one before.
-      AGAIN_LIMIT = 5
-      AGAIN_GAP = 1
       TICK = 0.05
 
       # The page was not opened, or could not be loaded.
@@ -66,7 +29,7 @@ module Monadic
       attr_accessor :newer
 
       # name, path: the application's and its file's (ProjectPage).
-      attr_reader :window, :context, :address, :name, :path
+      attr_reader :address, :name, :path
 
       # A page of session's browser showing html; raises Failed.
       def self.open(session, html, name: nil, path: nil, connector: ->(url) { Cdp.open(url, event_limit: EVENT_LIMIT) })
@@ -78,14 +41,16 @@ module Monadic
         @path = path
         @session = session
         @connector = connector
-        @address = "https://#{SecureRandom.hex(8)}#{PageInfo::APP_DOMAIN}/"
+        @address = SealedPage.new_address
         @calls = Thread::Queue.new
-        @loading = nil
         @stop = false
         @alive = false
         @end_lock = Mutex.new
         @ended = false
       end
+
+      def window = @sealed&.window
+      def context = @sealed&.context
 
       def start(html)
         ready = Thread::Queue.new
@@ -99,11 +64,6 @@ module Monadic
         raise
       end
 
-      # One load of the page: given, once the browser took the document for
-      # it; shown, once that document is the page's; given_up, when it took
-      # too long and what comes of it is not waited for.
-      Load = Struct.new(:html, :reply, :given, :shown, :given_up)
-
       # Loads html in the page, in place of what it shows. Its storage
       # stays; the state of its scripts does not. One that fails leaves the
       # page running (alive?) with what it shows then.
@@ -111,7 +71,7 @@ module Monadic
         raise Failed, 'The application is too large to open.' if html.bytesize > HTML_LIMIT
         raise Failed, 'The application is closed.' unless alive?
 
-        load = Load.new(html, Thread::Queue.new)
+        load = SealedPage::Load.new(html, Thread::Queue.new)
         # Until it is loaded, what the page shows is not known.
         @shown = nil
         @calls << load
@@ -170,13 +130,14 @@ module Monadic
       def run(ready)
         Sync do
           @cdp = @connector.call(WorkScreen.cdp_url(@session))
-          setup
+          @sealed = SealedPage.new(@cdp, @address)
+          @sealed.prepare
           @alive = true
           ready << true
           until @stop || @cdp.closed?
-            give_up if @loading&.given_up
-            close_dialog if @dialog && (@loading || !@in_front)
-            load_next if @loading.nil? && !@calls.empty?
+            @sealed.give_up if @sealed.loading&.given_up
+            close_dialog if @dialog && (@sealed.loading || !@in_front)
+            load_next if @sealed.loading.nil? && !@calls.empty?
             event = @cdp.next_event(TICK)
             handle(event) if event.is_a?(Hash)
           end
@@ -196,134 +157,39 @@ module Monadic
         block&.call
       end
 
-      def setup
-        switches = @cdp.command('Browser.getBrowserCommandLine')['arguments']
-        raise Failed unless Array(switches).include?(WEBRTC_POLICY)
-
-        @context = @cdp.command('Target.createBrowserContext',
-                                { disposeOnDetach: true, proxyServer: PROXY, proxyBypassList: BYPASS })
-                       .fetch('browserContextId')
-        @cdp.command('Browser.setDownloadBehavior', { behavior: 'deny', browserContextId: @context })
-        @window = @cdp.command('Target.createTarget', { url: 'about:blank', browserContextId: @context })
-                      .fetch('targetId')
-        @page = @cdp.command('Target.attachToTarget', { targetId: @window, flatten: true }).fetch('sessionId')
-        page('Page.enable')
-        page('Fetch.enable', patterns: [{ urlPattern: '*' }])
-        page('Page.addScriptToEvaluateOnNewDocument', source: WITHOUT_WEBRTC)
-        @cdp.command('Target.setDiscoverTargets', { discover: true })
-      end
-
-      def page(method, **params)
-        @cdp.command(method, params, session_id: @page)
-      end
-
       def load_next
         load = @calls.pop
-        return if load.given_up
-
-        @loading = load
-        @again = 0
-        @cdp.notify('Page.navigate', { url: @address }, session_id: @page)
-      end
-
-      def give_up
-        @cdp.notify('Page.stopLoading', {}, session_id: @page)
-        @loading = nil
+        @sealed.load(load) unless load.given_up
       end
 
       def loaded(done)
-        @loading&.reply&.push(done)
-        @loading = nil
+        @sealed&.finish&.reply&.push(done)
       end
 
       def handle(event)
-        params = event['params'].is_a?(Hash) ? event['params'] : {}
-        case event['method']
-        when 'Target.targetCreated' then other_window(params['targetInfo'])
-        when 'Target.targetDestroyed' then @stop = true if params['targetId'] == @window
-        when 'Fetch.requestPaused' then answer(params) if event['sessionId'] == @page
-        when 'Page.javascriptDialogOpening' then @dialog = params['type'].to_s if event['sessionId'] == @page
-        when 'Page.javascriptDialogClosed' then @dialog = false if event['sessionId'] == @page
-        when 'Page.frameNavigated' then navigated(params['frame']) if event['sessionId'] == @page
-        when 'Page.loadEventFired' then loaded(true) if event['sessionId'] == @page && @loading&.shown
+        dialog(event) if @sealed.own_event?(event)
+        case @sealed.handle(event)
+        when :loaded then loaded(true)
+        when :not_given then loaded(false)
+        when :closed then @stop = true
+        when :left
+          @shown = nil
+          loaded(false)
         end
       end
 
-      # The page became the document given, or an error page in its place.
-      def navigated(frame)
-        return unless frame.is_a?(Hash) && frame['id'] == @window
-
-        if frame['unreachableUrl'] || frame['url'] != @address
-          @shown = nil
-          return loaded(false)
+      def dialog(event)
+        case event['method']
+        when 'Page.javascriptDialogOpening' then @dialog = event.dig('params', 'type').to_s
+        when 'Page.javascriptDialogClosed' then @dialog = false
         end
-        return unless @loading&.given
-
-        @loading.shown = true
-        @html = @loading.html
       end
 
       def close_dialog
         # One that asks whether to leave the page: the load begun here goes on.
-        leave = @dialog == 'beforeunload' && !@loading.nil?
+        leave = @dialog == 'beforeunload' && !@sealed.loading.nil?
         @dialog = false
-        @cdp.notify('Page.handleJavaScriptDialog', { accept: leave }, session_id: @page)
-      end
-
-      # The application has one page: another it managed to open is closed.
-      def other_window(info)
-        return unless info.is_a?(Hash) && info['type'] == 'page' && info['browserContextId'] == @context
-        return if info['targetId'] == @window
-
-        @cdp.notify('Target.closeTarget', { targetId: info['targetId'] })
-      end
-
-      # The document of a load begun here is given once, and again to the
-      # page loading itself; nothing else is.
-      def answer(params)
-        if !own?(params) then refuse(params)
-        elsif @loading && !@loading.given && !@loading.given_up
-          @loading.given = true
-          give(params['requestId'], @loading.html)
-        elsif again?
-          give(params['requestId'], @html)
-        else
-          refuse(params)
-        end
-      end
-
-      def refuse(params)
-        @cdp.notify('Fetch.failRequest', { requestId: params['requestId'], errorReason: 'BlockedByClient' },
-                    session_id: @page)
-      end
-
-      def give(request, html)
-        @given_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-        page('Fetch.fulfillRequest', requestId: request, responseCode: 200, responseHeaders: headers,
-                                     body: Base64.strict_encode64(html))
-      rescue Cdp::Error
-        loaded(false)
-      end
-
-      # Whether the page may load itself again now (it has been shown, and is
-      # not doing so over and over).
-      def again?
-        return false unless @html && !(@loading && !@loading.shown)
-
-        @again = Process.clock_gettime(Process::CLOCK_MONOTONIC) - @given_at < AGAIN_GAP ? @again + 1 : 1
-        @again <= AGAIN_LIMIT
-      end
-
-      # A request of the page itself for its own address.
-      def own?(params)
-        params['resourceType'] == 'Document' && params['frameId'] == @window &&
-          params.dig('request', 'method') == 'GET' && params.dig('request', 'url') == @address
-      end
-
-      def headers
-        [{ name: 'Content-Type', value: 'text/html; charset=utf-8' },
-         { name: 'Content-Security-Policy', value: POLICY },
-         { name: 'Referrer-Policy', value: 'no-referrer' }]
+        @sealed.notify('Page.handleJavaScriptDialog', accept: leave)
       end
     end
   end

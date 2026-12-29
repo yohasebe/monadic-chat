@@ -13,7 +13,7 @@ import time
 
 import requests
 
-from browser_args import LOCAL_NETWORK_CHECKS, WEBRTC_POLICY
+from browser_args import LOCAL_NETWORK_CHECKS, NO_NETWORK, WEBRTC_POLICY
 
 
 # Import trim utility (available alongside this script in cli_tools/)
@@ -191,7 +191,7 @@ def action_start(args):
                 # Opening an address returns once the page has loaded.
                 "pageLoadStrategy": "normal",
                 "goog:chromeOptions": {
-                    "args": CHROME_ARGS
+                    "args": CHROME_ARGS + (NO_NETWORK if args.sealed else [])
                 }
             }
         }
@@ -500,6 +500,8 @@ def parse_args(argv=None):
                         help="Characters of text at most (page_text)")
     parser.add_argument("--managed", action="store_true",
                         help="Sessions are named by the caller; the session file is not used")
+    parser.add_argument("--sealed", action="store_true",
+                        help="The browser started has no network")
     return parser.parse_args(argv)
 
 

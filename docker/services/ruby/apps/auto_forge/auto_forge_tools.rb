@@ -76,8 +76,7 @@ module AutoForgeTools
     return "❌ #{forge_none(name)}" unless project
     return '❌ Only web applications are opened in the browser. Run a script with the code tools.' unless project.web?
 
-    found = AutoForge::PageCheck.new { |command| send_command(command: command, container: 'python', success: '', success_with_output: '', log: false) }
-                                .call(project.file)
+    found = AutoForge::PageCheck.new.call(AutoForge::Projects.relative(project.file), chat: AutoForge::Projects.current_chat[:id])
     picture = found.delete(:screenshot)
     AutoForge::Projects.made(picture) if picture
     shown = picture && MonadicSharedTools::WorkbenchTools.show_file(picture.to_s, workbench)

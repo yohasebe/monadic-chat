@@ -40,6 +40,7 @@ module AutoForge
     - When the page could not be checked, say so. That is no fault of the page: do not have it written again for it
     - Look at the picture with `look_at_workbench` when the look of the page matters
     - When the page itself has an error, have it corrected and check again, twice at most; then say what is left
+    - The check runs the page as the work screen does, but apart from what the user has open there, and with nothing saved in it yet
     - The check presses no buttons and fills in no forms: do not say that you tried them
 
     A command-line tool is saved, not tried. Say so, or run it with the code tools when the user has allowed them.

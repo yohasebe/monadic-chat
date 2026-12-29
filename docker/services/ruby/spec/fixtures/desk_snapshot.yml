@@ -147,7 +147,7 @@ AutoForgeClaude:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 499c047805bc283e0806a58646c76f2b0f81207abfbd244885dd0135dcd71973
+  system_prompt: c40d5c18f1bc589e9e0d87314be54711c59e700d2a8b358679f57883d9735a5b
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -463,7 +463,7 @@ AutoForgeGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 31ae3a08db3f21556db063b4e612db36c7dbd466167966285d5a16fa95950b65
+  system_prompt: a89d22243057fc7573208f6a6c26c73000da814c5d829dd730feb3551d60a4cc
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -789,7 +789,7 @@ AutoForgeOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 8e28651ad2d36443bc79b42e9427a7bd5d85a4a0972169b573da26f812f68d53
+  system_prompt: a9e9f619f997d6f03ddb05074360b20a11e62a5dc4a0d23ee26acf201bcdb82d
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:

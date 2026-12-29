@@ -524,24 +524,5 @@ RSpec.describe 'Tool input boundaries' do
       end
       expect(seen).not_to be_empty
     end
-
-    it "gives the page check's command its arguments one each" do
-      seen = []
-      check = AutoForge::PageCheck.new { |command| seen << command and '{"success":true}' }
-      allow(check).to receive(:check_selenium_or_error).and_return(nil)
-      allow(MonadicSharedTools::BrowserOwner).to receive(:with_job).and_yield
-      (shell_names('.html') + ['日本語 folder/space name.html']).each do |name|
-        expect(check.call(fixture(name))[:loaded]).to be(true)
-        expect(seen.last).to eq(['debug_html.py', '--json', '/monadic/data/' + name])
-      end
-    end
-
-    it 'opens no page outside the shared folder, and starts no container for it' do
-      check = AutoForge::PageCheck.new { raise 'a command was run' }
-      expect(check).not_to receive(:check_selenium_or_error)
-      outside_inputs('.html').each do |path|
-        expect { check.call(path) }.to raise_error(AutoForge::PageCheck::Unavailable)
-      end
-    end
   end
 end

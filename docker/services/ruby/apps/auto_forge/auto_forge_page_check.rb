@@ -1,57 +1,74 @@
 # frozen_string_literal: true
 
-require 'json'
 require_relative '../../lib/monadic/utils/shared_path_guard'
 require_relative '../../lib/monadic/utils/selenium_helper'
 require_relative '../../lib/monadic/shared_tools/browser_owner'
+require_relative '../../lib/monadic/work_screen'
+require_relative '../../lib/monadic/work_screen/app_check'
+require_relative '../../lib/monadic/work_screen/project_page'
 
 module AutoForge
-  # Opens a page in the browser container and says what came of it.
+  # Opens a project's page as the work screen runs it, in a browser session
+  # of its own, and says what came of it (WorkScreen::AppCheck). The chat's
+  # own browser, and an application running in it, are not touched.
   class PageCheck
     include Monadic::Utils::SeleniumHelper
 
     class Unavailable < StandardError; end
 
-    LIMIT = 20
+    REFUSED = { 'too_large' => 'The page is too large to open.' }.freeze
+    PICTURE = 'autoforge_debug_%s.png'
 
-    # run: runs a command (an array) in the Python container and gives its output.
-    def initialize(&run)
-      @run = run
-    end
+    # path: the page's, from the shared folder. AppCheck's result, with
+    # screenshot (a path as path is) in place of its picture.
+    def call(path, chat:)
+      raise Unavailable, 'The browser is reached only when Monadic Chat runs in its container.' unless Monadic::WorkScreen.available?
 
-    # { loaded:, errors:, javascript_errors: and requests_outside:
-    # (nil when they could not be read), warnings:, elements:, load_ms:, screenshot: }
-    def call(file)
-      path = Monadic::Utils::SharedPathGuard.command_path(file, container: 'python')
-      raise Unavailable, 'The page is not in the shared folder.' unless path
-
+      page = Monadic::WorkScreen::ProjectPage.read(path, { Monadic::Workspace::Chats::SESSION_KEY => chat })
       missing = check_selenium_or_error
       raise Unavailable, missing.values_at(:error, :suggestion).compact.join(' ') if missing
 
-      # The check opens a browser session of its own: it takes a slot.
-      output = MonadicSharedTools::BrowserOwner.with_job { @run.call(['debug_html.py', '--json', path]) }.to_s
-      told(JSON.parse(output[/^\{.*\}/m].to_s))
-    rescue MonadicSharedTools::BrowserOwner::Refused => e
+      found = in_session { |session| Monadic::WorkScreen::AppCheck.run(session, page.html) }
+      picture = found.delete(:picture)
+      picture ? with_picture(found, picture, path) : found
+    rescue Monadic::WorkScreen::ProjectPage::Refused => e
+      raise Unavailable, REFUSED.fetch(e.reason, 'The page is not there, or is not a page of this chat.')
+    rescue MonadicSharedTools::BrowserOwner::Refused, Monadic::WorkScreen::AppCheck::Unavailable => e
       raise Unavailable, e.message
-    rescue JSON::ParserError
-      raise Unavailable, 'The check gave no result.'
     end
 
     private
 
-    def told(result)
-      { loaded: result['success'] == true,
-        errors: list(result['errors']),
-        javascript_errors: result['checked_errors'] ? list(result['javascript_errors']) : nil,
-        requests_outside: result['checked_errors'] ? list(result['requests_outside']) : nil,
-        warnings: list(result['warnings']),
-        elements: list(result['functionality_tests']),
-        load_ms: result.dig('performance', 'loadTime'),
-        screenshot: result['screenshot'] }
+    # Yields a browser session started for this check, in a slot of its own,
+    # and closes it however the check ends.
+    def in_session
+      owner = MonadicSharedTools::BrowserOwner
+      owner.with_job do |name_session|
+        started = owner.result_of(owner.navigator(['--action', 'start', '--managed', '--sealed'], capture: false)) || {}
+        session = started['session_id'] or raise Unavailable, started['error'] || 'The browser did not start.'
+        begin
+          name_session.call(session)
+          yield(session)
+        ensure
+          owner.close_quietly(session)
+        end
+      end
     end
 
-    def list(items)
-      Array(items).first(LIMIT)
+    # What was found is told also when its picture could not be saved.
+    def with_picture(found, picture, path)
+      found.merge(screenshot: saved(picture, path))
+    rescue Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError
+      found.merge(errors: found[:errors] + ['The picture of the page could not be saved. That is no fault of the page.'])
+    end
+
+    # The picture as a new file beside the page.
+    def saved(picture, path)
+      stamp = Time.now.strftime('%Y%m%d_%H%M%S_%L')
+      beside = File.join(File.dirname(path), format(PICTURE, stamp))
+      Monadic::Utils::SharedPathGuard.write_file!(File.join(Monadic::Utils::Environment.data_path, beside), picture,
+                                                  mode: 'wb', replace: false, strict: true)
+      beside
     end
   end
 end

@@ -24,7 +24,9 @@ All in `apps/auto_forge/`:
 | `add_project_file` | Has a text file written that goes with a command-line tool |
 | `debug_application` | Opens the page of a web project and gives errors, warnings and the loading time; the screenshot goes on the work screen |
 
-The check (`debug_html.py` in the Python container) opens the page from a `data:` address, so that it can show no other file, in a Chrome started without a network (`NO_NETWORK`) and reads Chrome's log for errors.
+The check (`AutoForge::PageCheck`) opens the page as the work screen runs it: both use `WorkScreen::SealedPage`, which holds everything that keeps a page off the network. The check has a browser session of its own, started with `--sealed` in a slot of its own (`BrowserOwner.with_job`) and closed however the check ends, so it touches neither the chat's browser nor the data of an application running there. It needs the server to run in its container, as the work screen does.
+
+`WorkScreen::AppCheck` reads the browser's events in one task and takes its steps in another, each with a time limit: a page may never end a script, open dialogs without end, load itself again, or go elsewhere. `CheckFindings` says from which event each finding is taken. What could not be looked at is left out of the result; an empty list means that nothing was found.
 
 `debug_application` is one of the tool names that make `ContainerDependencies` start the Selenium container.
 
@@ -49,7 +51,7 @@ A project is a folder `<chat folder>/auto_forge/<name>_<YYYYMMDD_HHMMSS>/`. `Pro
 `WORKBENCH_APP` (`workbench_handler.rb`) runs a project's page in the chat's browser:
 
 - `WorkScreen::ProjectPage` reads the page: only `index.html` of a project of the session's chat.
-- `WorkScreen::AppPage` is the page it runs in: a browser context of its own with no network. It gives the browser the HTML itself; the address it uses exists nowhere and `PageInfo` tells it to nobody. The class comment lists what keeps it off the network.
+- `WorkScreen::AppPage` is the page it runs in: a `SealedPage`, a browser context of its own with no network. It gives the browser the HTML itself; the address it uses exists nowhere and `PageInfo` tells it to nobody. The comment of `SealedPage` lists what keeps it off the network.
 - `WorkScreen::AppVersions` runs when a reply ended or a deletion moved or put back files: it compares the saved page with the one shown, and opens, loads again, marks as newer (`AppPage#newer`, the band above the page) or closes the application. `AppPage#used?` says that the user acted on the version shown; it holds until the page is loaded again. The works of a chat run one after another and only the newest one changes anything.
 - `BrowserOwner` keeps the application beside the page of the chat's browser. `view.window` is the one shown, and `view.app` is set while that is the application. `view.shown` is a number that changes each time what is shown does, also when the same application is loaded again. The stream, frozen frames, looks, turn pictures and the page's own requests (`WORKBENCH_APP`) compare it, so none of them acts on something else than what it was about.
 - The user's requests are numbered as they arrive (`BrowserOwner.app_asked`), and only the newest one is carried out. Whether it still holds (`BrowserOwner::Request`) and that no reply runs is checked under the same lock as the switch.
@@ -66,4 +68,5 @@ What shows or looks at the browser (the stream, `look_at_workbench`, the picture
 - `spec/unit/apps/auto_forge_promises_spec.rb`: from the tools to the files, for each provider
 - `spec/unit/apps/auto_forge_on_chat_spec.rb`: what the apps share with Chat
 - `spec/unit/utils/text_edits_spec.rb`, `spec/unit/utils/code_reply_spec.rb`
-- `spec/integration/apps/auto_forge_debug_integration_spec.rb`: the page check with the Selenium container
+- `spec/unit/work_screen/app_check_spec.rb`, `spec/unit/apps/auto_forge_page_check_spec.rb`: the check of a page
+- `spec/integration/app_check_spec.rb`: the check in the Chrome of the Selenium container, and that no packet leaves it

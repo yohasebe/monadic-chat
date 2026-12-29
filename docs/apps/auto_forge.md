@@ -52,7 +52,7 @@ After it makes or changes a web application, Auto Forge opens it in Chrome in th
 - The loading time
 - A screenshot of the page, shown in the [work screen](../basic-usage/web-interface.md#work-screen), where the AI can look at it
 
-When something is wrong, Auto Forge has it corrected and checks again. The check does not press buttons or fill in forms: try the application yourself.
+When something is wrong, Auto Forge has it corrected and checks again. The check runs the application the way the work screen does, in a browser of its own with no saved data; one you have open is not touched. It does not press buttons or fill in forms: try the application yourself.
 
 ## Where Projects Are Saved
 

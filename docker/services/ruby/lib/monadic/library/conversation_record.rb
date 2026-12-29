@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'time'
+require_relative '../workspace/erased_text'
 
 module Monadic
   module Library
@@ -19,7 +20,7 @@ module Monadic
       # said anything yet.
       def of(messages, app_name: nil, model: nil, at: Time.now)
         turns = Array(messages).select { |m| m.is_a?(Hash) && ROLES.key?(m['role']) && !m['text'].to_s.strip.empty? }
-        return nil if turns.empty?
+        return nil if turns.all? { |m| Workspace::ErasedText.erased?(m) }
 
         title = title_of(turns)
         lines = ["# #{title}", '']
@@ -51,7 +52,8 @@ module Monadic
       end
 
       def title_of(turns)
-        first = turns.find { |m| m['role'] == 'user' } || turns.first
+        said = turns.reject { |m| Workspace::ErasedText.erased?(m) }
+        first = said.find { |m| m['role'] == 'user' } || said.first
         line = first['text'].to_s.strip.lines.first.to_s.strip.gsub(/\s+/, ' ')
         line = line.sub(/\A#+\s*/, '')
         line.length > TITLE_CHARS ? "#{line[0, TITLE_CHARS]}…" : line

@@ -48,7 +48,8 @@ describe('modal footers', () => {
     expect(cancel).toBeLessThan(reds[0]);
     expect(buttons.flatMap((b) => b.kinds)).toEqual([]);
     const body = erb.slice(erb.indexOf('id="deleteConfirmation"'), erb.indexOf('<div class="modal-footer', erb.indexOf('id="deleteConfirmation"')));
-    expect([...body.matchAll(/name="deleteScope" id="[^"]+" value="([a-z]+)"/g)].map((m) => m[1])).toEqual(['message', 'turn', 'below']);
+    expect([...body.matchAll(/name="deleteScope" id="[^"]+" value="([a-z:]+)"/g)].map((m) => m[1]))
+      .toEqual(['erase:message', 'erase:turn', 'delete:message', 'delete:turn', 'delete:below']);
   });
 });
 

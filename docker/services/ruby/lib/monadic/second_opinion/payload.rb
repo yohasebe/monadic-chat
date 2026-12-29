@@ -48,6 +48,8 @@ module Monadic
         raise Refused, 'the reply answers no message' unless question_index
 
         question = list[question_index]
+        raise Refused, 'its text was removed' if [question, reply].any? { |m| Workspace::ErasedText.erased?(m) }
+
         earlier = earlier_of(list, question_index, reply['app_name'])
         refuse_files!([reply, question, *earlier])
 

@@ -50,8 +50,8 @@ describe('deleting messages from the dialog', () => {
     window.CardDeletion.receive({ request, mid, type: message === 'DELETE_PLAN' ? 'delete_plan' : 'delete_result', ok: true, ...data });
   }
 
-  const turn = { scope: 'turn', count: 2, from: 'u2', drawn: true, installed: false };
-  const below = { scope: 'below', count: 4, from: 'u2', drawn: false, installed: true };
+  const turn = { action: 'delete', scope: 'turn', count: 2, from: 'u2', drawn: true, installed: false };
+  const below = { action: 'delete', scope: 'below', count: 4, from: 'u2', drawn: false, installed: true };
   afterEach(() => {
     window.CardDeletion.cancel();
     jest.useRealTimers();
@@ -97,7 +97,7 @@ describe('deleting messages from the dialog', () => {
 
   test('applies the server numbers after a single deletion even if another card shared the turn', () => {
     window.CardDeletion.open('u2', () => {});
-    reply({ options: [{ scope: 'message', prompt: 'u2' }], plan: 'p' });
+    reply({ options: [{ action: 'delete', scope: 'message', prompt: 'u2' }], plan: 'p' });
     reply({ mids: ['u2'], turn_numbers: { u1: 1, a1: 1, a2: 1, u3: 2, a3: 2 } });
     const badge = $id('a2').querySelector('.card-turn-badge');
     expect([$id('a2').dataset.turn, badge.dataset.turn, badge.title, badge.textContent]).toEqual(['1', '1', 'Turn 1', 'T1']);
@@ -116,7 +116,6 @@ describe('deleting messages from the dialog', () => {
     window.CardDeletion.open('a2');
     reply({ options: [below], plan: 'p', restricted: true });
     expect($id('messageToDelete').textContent).toBe('u2');
-    expect($id('deleteRestricted').hidden).toBe(false);
     expect($id('deleteScopeBelow').checked).toBe(true);
     $id('deleteConfirmButton').click();
     reply({ ok: false, reason: 'changed' });
@@ -128,6 +127,193 @@ describe('deleting messages from the dialog', () => {
     reply({ ok: false, reason: 'busy' });
     expect(setAlert).toHaveBeenCalled();
     expect(messages).toHaveLength(6);
+  });
+
+  describe('removing the text', () => {
+    const one = { action: 'erase', scope: 'message', from: 'a2', installed: false, mids: ['a2'] };
+    const both = { action: 'erase', scope: 'turn', from: 'u2', installed: false, mids: ['u2', 'a2'] };
+    const options = [one, both, below];
+    beforeEach(() => { window.markCardErased = jest.fn(); });
+    afterEach(() => { delete window.markCardErased; });
+
+    test('is chosen first before the end of the chat, and says what goes', () => {
+      window.CardDeletion.open('a2');
+      reply({ options, plan: 'p' });
+      expect($id('eraseMessage').checked).toBe(true);
+      expect([$id('eraseWhat').hidden, $id('deleteCount').hidden, $id('deleteConfirmWord').textContent]).toEqual([false, true, 'Remove text']);
+      expect($id('messageToDelete').textContent).toBe('a2');
+      $id('deleteScopeBelow').click();
+      expect([$id('eraseWhat').hidden, $id('deleteCount').hidden, $id('deleteConfirmWord').textContent]).toEqual([true, false, 'Delete']);
+    });
+
+    test('the last turn is deleted unless asked otherwise', () => {
+      window.CardDeletion.open('a3');
+      reply({ options: [one, both, turn], plan: 'p' });
+      expect($id('deleteScopeTurn').checked).toBe(true);
+    });
+
+    test('keeps the cards and leaves none of the words in what the page keeps', () => {
+      const save = jest.fn();
+      const kept = messages.map((m) => ({ ...m, thinking: 'secret' }));
+      window.SessionState = { conversation: { messages: kept }, save };
+      window.__cachedMessages = messages.map((m) => ({ ...m, images: ['secret'] }));
+      window.pendingEdits = { a2: 'secret', u3: 'kept' };
+      try {
+        window.CardDeletion.open('a2');
+        reply({ options, plan: 'p' });
+        $id('eraseTurn').click();
+        $id('deleteConfirmButton').click();
+        expect(sent[1]).toMatchObject({ message: 'DELETE_APPLY', action: 'erase', scope: 'turn', mid: 'a2' });
+        reply({ erased: ['u2', 'a2'].map((mid) => ({ mid, role: mid[0] === 'u' ? 'user' : 'assistant', text: 'gone', text_erased: true })) });
+        [messages, kept, window.__cachedMessages].forEach((list) => {
+          expect(list).toHaveLength(6);
+          expect(list.filter((m) => m.text_erased).map((m) => m.mid)).toEqual(['u2', 'a2']);
+          expect(JSON.stringify(list.slice(2, 4))).not.toMatch(/text u2|text a2|secret/);
+        });
+        expect(window.pendingEdits).toEqual({ u3: 'kept' });
+        expect(save).toHaveBeenCalled();
+        expect(window.markCardErased.mock.calls.map(([el]) => el.id)).toEqual(['u2', 'a2']);
+        expect($id('u3').querySelector('.card-turn-badge').textContent).toBe('T3');
+        expect(setAlert).not.toHaveBeenCalled();
+      } finally {
+        delete window.SessionState;
+        delete window.__cachedMessages;
+        delete window.pendingEdits;
+      }
+    });
+
+    test('says when the saved chat still holds the text', () => {
+      window.HistoryPanel = { refreshSoon: jest.fn() };
+      window.CardDeletion.open('a2');
+      reply({ options, plan: 'p' });
+      expect(window.HistoryPanel.refreshSoon).not.toHaveBeenCalled();
+      $id('deleteConfirmButton').click();
+      reply({ erased: [{ mid: 'a2', role: 'assistant', text: 'gone', text_erased: true }], unsaved: true });
+      expect(window.HistoryPanel.refreshSoon).toHaveBeenCalledTimes(1);
+      delete window.HistoryPanel;
+      expect(setAlert).toHaveBeenCalledWith(expect.stringContaining('may still have it'), 'warning');
+      expect(window.markCardErased).toHaveBeenCalled();
+    });
+
+    test('names what is left of a turn, where a text was removed before', () => {
+      window.CardDeletion.open('a2');
+      reply({ options: [{ ...both, from: 'a2', rest: true }, below], plan: 'p' });
+      expect($id('eraseTurnLabel').textContent).toBe('Remove the remaining text of this turn');
+      window.CardDeletion.cancel();
+      window.CardDeletion.open('a2');
+      reply({ options, plan: 'p' });
+      expect($id('eraseTurnLabel').textContent).toContain('your message and the reply');
+    });
+
+    test('asks for the chat as the server has it when no answer comes', () => {
+      jest.useFakeTimers();
+      window.CardDeletion.open('a2');
+      reply({ options, plan: 'p' });
+      $id('deleteConfirmButton').click();
+      jest.runOnlyPendingTimers();
+      expect(sent[2]).toEqual({ message: 'LOAD' });
+      window.CardDeletion.open('a2');
+      expect(sent).toHaveLength(3);
+      window.initialLoadComplete = true;
+      window.safeWsSend = () => ({ sent: false });
+      window.CardDeletion.cancel(true);
+      expect(window.initialLoadComplete).toBe(false);
+      delete window.initialLoadComplete;
+    });
+
+    test.each([['late', {}, 0], ['late, with the saved chat unchanged', { unsaved: true }, 1], ['never', null, 1]])('leaves no words once the chat is given anew: the answer comes %s', (_, late, warnings) => {
+      jest.useFakeTimers();
+      global.ttsStop = jest.fn();
+      window.__cachedMessages = [...messages.map((m) => ({ ...m })), { mid: 'later', text: 'secret' }];
+      try {
+        window.CardDeletion.open('a2');
+        reply({ options, plan: 'p' });
+        $id('deleteConfirmButton').click();
+        const { request } = sent[1];
+        jest.runOnlyPendingTimers();
+        setAlert.mockClear();
+        const card = { mid: 'a2', role: 'assistant', text: 'gone', text_erased: true };
+        if (late) window.CardDeletion.receive({ type: 'delete_result', request, mid: 'a2', ok: true, erased: [card], ...late });
+        const settle = window.CardDeletion.reloaded();
+        settle(messages.map((m) => (m.mid === 'a2' ? card : m)));
+        expect(window.__cachedMessages).toHaveLength(6);
+        expect(JSON.stringify([window.__cachedMessages, messages])).not.toMatch(/text a2|secret/);
+        expect(window.markCardErased).toHaveBeenCalledWith($id('a2'));
+        expect(ttsStop).toHaveBeenCalled();
+        expect(setAlert).toHaveBeenCalledTimes(warnings);
+        window.CardDeletion.open('a2');
+        expect(sent[sent.length - 1].message).toBe('DELETE_PLAN');
+      } finally {
+        delete window.__cachedMessages;
+        delete global.ttsStop;
+      }
+    });
+
+    test('does not say a text was removed because another one was before', () => {
+      jest.useFakeTimers();
+      window.CardDeletion.open('a2');
+      reply({ options, plan: 'p' });
+      $id('deleteConfirmButton').click();
+      jest.runOnlyPendingTimers();
+      setAlert.mockClear();
+      window.CardDeletion.reloaded()(messages.map((m) => (m.mid === 'u1' ? { mid: 'u1', role: 'user', text: 'gone', text_erased: true } : m)));
+      expect(setAlert).not.toHaveBeenCalled();
+      expect(messages.find((m) => m.mid === 'a2').text).toBe('text a2');
+    });
+
+    test.each([[['a2'], 0], [['u2', 'a2'], 1]])('says the texts of a turn were removed only when all are: %j', (erased, warnings) => {
+      jest.useFakeTimers();
+      window.CardDeletion.open('a2');
+      reply({ options, plan: 'p' });
+      $id('eraseTurn').click();
+      $id('deleteConfirmButton').click();
+      expect(sent[1]).toMatchObject({ action: 'erase', scope: 'turn' });
+      jest.runOnlyPendingTimers();
+      setAlert.mockClear();
+      window.CardDeletion.reloaded()(messages.map((m) => (erased.includes(m.mid) ? { ...m, text: 'gone', text_erased: true } : m)));
+      expect(setAlert).toHaveBeenCalledTimes(warnings);
+    });
+
+    test('takes back a failed message once, after the chat is given anew', () => {
+      jest.useFakeTimers();
+      window.CardDeletion.open('a2');
+      reply({ options, plan: 'p' });
+      $id('deleteConfirmButton').click();
+      jest.runOnlyPendingTimers();
+      window.CardDeletion.withdraw('u3', 'r3');
+      expect(sent).toHaveLength(3);
+      window.CardDeletion.reloaded()(messages.slice());
+      expect(sent).toHaveLength(4);
+      expect(sent[3]).toMatchObject({ message: 'DELETE_PLAN', mid: 'u3', withdraw: true, request_id: 'r3' });
+    });
+
+    test('waits for nothing when the request could not be sent', () => {
+      window.CardDeletion.open('a2');
+      reply({ options, plan: 'p' });
+      const connected = window.safeWsSend;
+      window.safeWsSend = () => ({ sent: false });
+      $id('deleteConfirmButton').click();
+      window.safeWsSend = connected;
+      expect(sent).toHaveLength(1);
+      window.CardDeletion.open('a2');
+      expect(sent[1].message).toBe('DELETE_PLAN');
+    });
+
+    test('a chat given anew with nothing asked before is left as it is', () => {
+      const before = JSON.stringify(messages);
+      window.CardDeletion.reloaded()([]);
+      expect(JSON.stringify(messages)).toBe(before);
+    });
+
+    test('puts no words into the input, even when the connection is lost', () => {
+      document.body.insertAdjacentHTML('beforeend', '<textarea id="message"></textarea>');
+      window.CardDeletion.open('a2');
+      reply({ options, plan: 'p' });
+      $id('eraseTurn').click();
+      $id('deleteConfirmButton').click();
+      window.CardDeletion.cancel(true);
+      expect($id('message').value).toBe('');
+    });
   });
 
   test('ignores a delayed plan after switching conversations or disconnecting', () => {
@@ -154,7 +340,7 @@ describe('deleting messages from the dialog', () => {
     reply({ ok: false, reason: 'changed' });
     expect(messages).toHaveLength(6);
     window.CardDeletion.open('a3');
-    reply({ options: [{ scope: 'message', count: 1, from: 'a3' }], plan: 'p' });
+    reply({ options: [{ action: 'delete', scope: 'message', count: 1, from: 'a3' }], plan: 'p' });
     $id('deleteConfirmButton').click();
     reply({ mids: ['a3'] });
     expect(messages.map((m) => m.mid)).toEqual(['u1', 'a1', 'u2', 'a2', 'u3']);
@@ -163,7 +349,7 @@ describe('deleting messages from the dialog', () => {
   });
 
   describe('putting the first message back into the input', () => {
-    const tail = { scope: 'below', count: 4, from: 'u2', own: ['u2', 'u3'], prompt: 'u2' };
+    const tail = { action: 'delete', scope: 'below', count: 4, from: 'u2', own: ['u2', 'u3'], prompt: 'u2' };
     const input = (value) => {
       document.body.insertAdjacentHTML('beforeend', '<textarea id="message"></textarea>');
       $id('message').value = value;
@@ -321,9 +507,9 @@ describe('deleting messages from the dialog', () => {
     prompt.innerHTML = '<button class="func-edit"></button><div class="card-text"><p>original</p></div>';
     window.attachEventListeners(prompt);
     prompt.querySelector('.func-edit').click();
-    reply({ options: [{ scope: 'message', installed, prompt: 'u3' }], plan: 'p' });
+    reply({ options: [{ action: 'delete', scope: 'message', installed, prompt: 'u3' }], plan: 'p' });
     expect(sent.map((data) => data.message)).toEqual(['DELETE_PLAN', 'DELETE_APPLY']);
-    expect(sent[1]).toMatchObject({ scope: 'message', mid: 'u3' });
+    expect(sent[1]).toMatchObject({ action: 'delete', scope: 'message', mid: 'u3' });
     expect($id('u3')).toBe(prompt);
     expect($id('message').value).toBe('draft');
     expect(setAlert).not.toHaveBeenCalled();
@@ -366,7 +552,7 @@ describe('deleting messages from the dialog', () => {
 
   test('does not take the last prompt back once a reply has come', () => {
     window.CardDeletion.open('u3', () => { throw new Error('taken back'); });
-    reply({ options: [{ scope: 'message', count: 1 }, { scope: 'turn', count: 2, prompt: 'u3' }], plan: 'p' });
+    reply({ options: [{ action: 'delete', scope: 'message', count: 1 }, { action: 'delete', scope: 'turn', count: 2, prompt: 'u3' }], plan: 'p' });
     expect(sent.map((data) => data.message)).toEqual(['DELETE_PLAN']);
     expect(messages).toHaveLength(6);
   });
@@ -398,7 +584,7 @@ describe('deleting messages from the dialog', () => {
       window.BackgroundReply.failedPrompt('q', 'u3');
       expect(sent).toHaveLength(1);
       expect(sent[0]).toMatchObject({ message: 'DELETE_PLAN', mid: 'u3', withdraw: true, request_id: 'q' });
-      reply({ options: [{ scope: 'message', count: 1, from: 'u3' }], plan: 'p' });
+      reply({ options: [{ action: 'delete', scope: 'message', count: 1, from: 'u3' }], plan: 'p' });
       expect(sent[1]).toMatchObject({ message: 'DELETE_APPLY', scope: 'message', mid: 'u3', withdraw: true, request_id: 'q' });
       reply({ mids: ['u3'] });
       expect($id('u3')).toBeNull();
@@ -410,7 +596,7 @@ describe('deleting messages from the dialog', () => {
       window.BackgroundReply.failedPrompt('q', 'u3');
       window.BackgroundReply.onReplyState(finish);
       window.BackgroundReply.failedPrompt('q', 'u3');
-      reply({ options: [{ scope: 'message', installed: true }], plan: 'p' });
+      reply({ options: [{ action: 'delete', scope: 'message', installed: true }], plan: 'p' });
       expect(sent[1]).toMatchObject({ message: 'DELETE_APPLY', mid: 'u3' });
       expect(window.StatusBar.addToError).not.toHaveBeenCalled();
       reply({ mids: ['u3'] });
@@ -424,7 +610,7 @@ describe('deleting messages from the dialog', () => {
     test('shows the installation warning by itself once the error was closed', () => {
       window.BackgroundReply.failedPrompt('q', 'u3');
       window.BackgroundReply.onReplyState(finish);
-      reply({ options: [{ scope: 'message', installed: true }], plan: 'p' });
+      reply({ options: [{ action: 'delete', scope: 'message', installed: true }], plan: 'p' });
       reply({ mids: ['u3'] });
       expect($id('card-notice').textContent).toContain('may still be in the environment');
     });
@@ -432,7 +618,7 @@ describe('deleting messages from the dialog', () => {
     test('leaves the error unchanged when withdrawing a failed prompt fails', () => {
       window.BackgroundReply.failedPrompt('q', 'u3');
       window.BackgroundReply.onReplyState(finish);
-      reply({ options: [{ scope: 'message', installed: true }], plan: 'p' });
+      reply({ options: [{ action: 'delete', scope: 'message', installed: true }], plan: 'p' });
       reply({ ok: false, reason: 'refused' });
       expect($id('u3')).not.toBeNull();
       expect(window.StatusBar.addToError).not.toHaveBeenCalled();
@@ -485,7 +671,7 @@ describe('deleting messages from the dialog', () => {
       window.BackgroundReply.failedPrompt('q', 'u3');
       window.BackgroundReply.onReplyState(finish);
       window.BackgroundReply.expectReply();
-      reply({ options: [{ scope: 'message', count: 1, from: 'u3' }], plan: 'p' });
+      reply({ options: [{ action: 'delete', scope: 'message', count: 1, from: 'u3' }], plan: 'p' });
       expect(sent).toHaveLength(1);
       expect($id('u3')).not.toBeNull();
     });

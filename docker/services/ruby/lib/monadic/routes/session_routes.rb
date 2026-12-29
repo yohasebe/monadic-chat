@@ -197,6 +197,13 @@ post "/load" do
           return error_json("Invalid format: missing parameters or messages")
         end
 
+        # The app's prompt instructs the model: it is never one whose text
+        # was removed.
+        opening = json_data["messages"].first
+        if opening.is_a?(Hash) && opening["role"] == "system" && Monadic::Workspace::ErasedText.erased?(opening)
+          return error_json("Invalid format: the first message has no text")
+        end
+
         # The conversation is built here and taken over by the tab it was
         # sent from, on its own WebSocket (IMPORT_APPLY): that connection
         # runs the tab's chat, so it stops what is running, starts a new
@@ -226,6 +233,14 @@ post "/load" do
         # and absent from older exports, so this is a no-op for those.
         if json_data["progressive_tools"].is_a?(Hash)
           Monadic::Utils::ProgressiveToolManager.import_unlocked(imported, json_data["progressive_tools"])
+        end
+
+        # A message whose text was removed holds nothing else of it, whatever
+        # the file says.
+        erased = Monadic::Workspace::ErasedText
+        exchanges = Hash.new { |ids, number| ids[number] = Monadic::Workspace::Ids.generate(:request) }
+        json_data["messages"] = json_data["messages"].map do |msg|
+          msg.is_a?(Hash) ? erased.clean(msg).merge(msg.slice("exchange")) : msg
         end
 
         # Check if the first message is a system message
@@ -295,6 +310,11 @@ post "/load" do
           # silently losing the badges on round-trip).
           message_obj["interrupted"] = true if msg["interrupted"]
           message_obj["tools_used"] = msg["tools_used"] if msg["tools_used"].is_a?(Array)
+          message_obj[erased::FLAG] = true if erased.erased?(msg)
+          # Which request a reply answers, by an id of this chat's own.
+          if msg["exchange"].is_a?(Integer) && %w[user assistant].include?(msg["role"])
+            message_obj[msg["role"] == "user" ? "request_id" : "reply_to"] = exchanges[msg["exchange"]]
+          end
           # A user message whose reply was stopped: true only.
           message_obj["reply_stopped"] = true if message_obj["role"] == "user" && msg["reply_stopped"] == true
           edited = Monadic::Workspace::TurnRange.edited_at(msg["edited_at"])

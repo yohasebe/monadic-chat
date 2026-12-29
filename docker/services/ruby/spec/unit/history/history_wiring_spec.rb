@@ -81,33 +81,39 @@ RSpec.describe 'What the handlers write to the history' do
     Dir.glob(File.join(dir, '*')).map { |f| File.binread(f) }.join
   end
 
-  it 'keeps a confirmed deletion through late terminal saves and history resume' do
-    generation = WebSocketHelper.claim_session_state(tab)
-    sess = chat_session('keep', generation: generation)
-    sess[:_history_write] = Mutex.new
-    sess[:messages].first['app_name'] = 'ChatOpenAI'
-    reply = { 'mid' => 'reply', 'role' => 'assistant', 'text' => marker, 'app_name' => 'ChatOpenAI' }
-    sess[:messages] << reply
-    WebSocketHelper.register_live_session(tab, sess, generation)
-    opened << [tab, generation]
-    sync(sess)
-    owner = WebSocketHelper.sts_caller(sess, tab: tab, request_id: SecureRandom.hex(12))
-    allow(host).to receive(:check_past_messages).and_return({})
-    allow(Monadic::Workbench::Channel).to receive(:changed)
-    host.handle_delete_message(nil, { 'message' => 'DELETE_PLAN', 'mid' => 'reply' })
-    obj = { 'message' => 'DELETE_APPLY', 'scope' => 'message', 'mid' => 'reply', 'plan' => host.sent.last.fetch('plan') }
-    allow(store).to receive(:owner).and_raise(IOError)
-    host.handle_delete_message(nil, obj)
-    expect(host.sent.last).to include('reason' => 'refused')
-    expect(store.get(sess[:chat_id])['payload']['messages'].last['text']).to eq(marker)
-    allow(store).to receive(:owner).and_call_original
-    host.handle_delete_message(nil, obj)
-    expect(host.sent.last).to include('ok' => true, 'mids' => ['reply'])
-    Monadic::Workbench::Terminal.on_late_run.call(owner)
-    expect(WebSocketHelper.fetch_session_state(tab)[:messages].size).to eq(1)
-    restored = {}
-    host.send(:put_history_chat, restored, sess[:chat_id], store.get(sess[:chat_id])['payload'])
-    expect(restored[:messages].map { |m| m['text'] }).to eq(['keep'])
+  { 'delete' => %w[mids], 'erase' => %w[erased] }.each do |action, (answer)|
+    it "keeps a confirmed #{action} through late terminal saves and history resume" do
+      generation = WebSocketHelper.claim_session_state(tab)
+      sess = chat_session('keep', generation: generation)
+      sess[:_history_write] = Mutex.new
+      sess[:messages].first['app_name'] = 'ChatOpenAI'
+      sess[:messages].first['request_id'] = 'one'
+      reply = { 'mid' => 'reply', 'role' => 'assistant', 'text' => marker, 'app_name' => 'ChatOpenAI', 'reply_to' => 'other' }
+      sess[:messages] << reply
+      WebSocketHelper.register_live_session(tab, sess, generation)
+      opened << [tab, generation]
+      sync(sess)
+      owner = WebSocketHelper.sts_caller(sess, tab: tab, request_id: SecureRandom.hex(12))
+      allow(host).to receive(:check_past_messages).and_return({})
+      allow(Monadic::Workbench::Channel).to receive(:changed)
+      host.handle_delete_message(nil, { 'message' => 'DELETE_PLAN', 'mid' => 'reply' })
+      obj = { 'message' => 'DELETE_APPLY', 'action' => action, 'scope' => 'message', 'mid' => 'reply', 'plan' => host.sent.last.fetch('plan') }
+      allow(store).to receive(:owner).and_raise(IOError)
+      host.handle_delete_message(nil, obj)
+      expect(host.sent.last).to include('reason' => 'refused')
+      expect(store.get(sess[:chat_id])['payload']['messages'].last['text']).to eq(marker)
+      allow(store).to receive(:owner).and_call_original
+      host.handle_delete_message(nil, obj)
+      expect(host.sent.last).to include('ok' => true)
+      expect(host.sent.last[answer].map { |m| m.is_a?(Hash) ? m['mid'] : m }).to eq(['reply'])
+      Monadic::Workbench::Terminal.on_late_run.call(owner)
+      left = action == 'erase' ? ['keep', Monadic::Workspace::ErasedText::TEXT] : ['keep']
+      expect(WebSocketHelper.fetch_session_state(tab)[:messages].map { |m| m['text'] }).to eq(left)
+      expect(store.get(sess[:chat_id]).to_json).not_to include(marker)
+      restored = {}
+      host.send(:put_history_chat, restored, sess[:chat_id], store.get(sess[:chat_id])['payload'])
+      expect(restored[:messages].map { |m| m['text'] }).to eq(left)
+    end
   end
 
   it 'does not let a connection that a newer one replaced write its older copy' do
@@ -516,7 +522,7 @@ RSpec.describe 'What the handlers write to the history' do
       expect(store.get(kept[:chat_id])['payload']['messages'].map { |m| m['text'] }).to eq([marker])
     end
 
-    it 'writes a deletion after a late terminal save that was under way' do
+    it 'writes a removed text after a late terminal save that was under way' do
       generation = WebSocketHelper.claim_session_state(tab)
       sess = chat_session('keep', generation: generation)
       sess[:_history_write] = Mutex.new
@@ -546,7 +552,7 @@ RSpec.describe 'What the handlers write to the history' do
         Monadic::Workbench::Terminal.record(owner, tool: 'run_code', input: 'x', folder: '', output: 'late output')
       end
       entered.pop
-      host.handle_delete_message(nil, { 'message' => 'DELETE_APPLY', 'mid' => 'reply', 'scope' => 'message', 'plan' => plan })
+      host.handle_delete_message(nil, { 'message' => 'DELETE_APPLY', 'mid' => 'reply', 'action' => 'erase', 'scope' => 'message', 'plan' => plan })
       late.join
       expect(host.sent.last).to include('ok' => true)
       expect(store.get(sess[:chat_id])['payload'].to_json).not_to include(marker, 'late output')

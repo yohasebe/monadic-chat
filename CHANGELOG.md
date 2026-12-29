@@ -13,6 +13,7 @@
     - The installer keeps Python packages and Ruby gems in the chat folder. Packages installed with apt stay shared
     - A message whose reply you stopped counts as a turn in the turn numbers
     - Deleting from a message to the end starts at the beginning of its turn, also when chosen on a reply, and can put your first message back into the input box
+    - Deleting a message in the middle of a chat removes its text, with its images, thinking, second opinion and terminal runs, and leaves its card. Only the end of a chat can be deleted with its cards
     - A message whose text you changed is marked `Edited`, or `Edited by you` on a reply
     - `Cancel` keeps what was written so far as a card marked `Stopped midway`, with the files finished tools made
     - If the AI attempted an installation in a turn with later turns, delete it together with all later turns, even if you stopped the reply. Installed packages stay in the environment, and a warning says so when your last message returns to the input box

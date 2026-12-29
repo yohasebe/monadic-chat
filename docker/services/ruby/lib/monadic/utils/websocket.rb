@@ -64,6 +64,7 @@ module WebSocketHelper
     session[:parameters] || session["parameters"] || {}
   end
 
+  # Returns :stale when a newer connection has the tab: nothing is saved.
   def sync_session_state!
     session_id = Thread.current[:websocket_session_id]
     return unless session_id
@@ -72,7 +73,9 @@ module WebSocketHelper
     Monadic::Utils::ExtraLogger.log { "[sync_session_state!] Session synced: #{session_id}" }
 
     WebSocketHelper.history_write(session) do
-      record_history if WebSocketHelper.save_tab_state(session_id, session, params)
+      next :stale unless WebSocketHelper.save_tab_state(session_id, session, params)
+
+      record_history
     end
   end
 
@@ -382,7 +385,7 @@ module WebSocketHelper
         when "OFFER_DECLINE"
           handle_ws_offer_decline(obj, session, ws_session_id)
         when "DELETE", "DELETE_PLAN", "DELETE_APPLY"
-          handle_delete_message(connection, obj, thread: thread, queue: queue)
+          handle_delete_message(connection, obj, thread: thread, queue: queue, suggestion: suggestion)
         when "EDIT"
           handle_edit_message(connection, obj, thread: thread, queue: queue)
         when "UPDATE_MCP_CONFIG"

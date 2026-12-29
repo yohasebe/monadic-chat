@@ -19,6 +19,7 @@ require_relative '../browser_press'
 require_relative '../second_opinion'
 require_relative '../own_instructions'
 require_relative '../workspace/turn_range'
+require_relative '../workspace/erased_text'
 
 module Monadic
   module History
@@ -64,7 +65,7 @@ module Monadic
       # one from the most recent, each cut to HEADING_LIMIT characters.
       def headings(payload)
         texts = payload['messages'].filter_map do |m|
-          next unless m['role'] == 'user'
+          next if m['role'] != 'user' || Monadic::Workspace::ErasedText.erased?(m)
 
           line = m['text'].to_s.gsub(/```.*?```/m, ' ').gsub(/\s+/, ' ').strip
           line unless line.empty?
@@ -77,17 +78,19 @@ module Monadic
       # The words of the conversation, for finding it again by them.
       def search_text(payload)
         payload['messages'].filter_map do |m|
-          m['text'] if %w[user assistant].include?(m['role'])
+          m['text'] if %w[user assistant].include?(m['role']) && !Monadic::Workspace::ErasedText.erased?(m)
         end.join("\n")[0, SEARCH_TEXT_LIMIT]
       end
 
       def message(raw)
         return nil unless raw.is_a?(Hash)
 
+        raw = Monadic::Workspace::ErasedText.clean(raw)
         terminal = Monadic::Workbench::Terminal
         out = terminal.without_runs(pick(raw, MESSAGE_FIELDS)).merge(terminal.fields(raw))
         return nil unless %w[user assistant system].include?(out['role'])
 
+        out[Monadic::Workspace::ErasedText::FLAG] = true if Monadic::Workspace::ErasedText.erased?(raw)
         refs = Array(raw['attachments'] || raw[:attachments]).filter_map do |ref|
           picked = pick(ref, ATTACHMENT_FIELDS)
           picked unless picked.empty?

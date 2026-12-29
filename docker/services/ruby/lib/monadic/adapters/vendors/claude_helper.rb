@@ -391,7 +391,8 @@ module ClaudeHelper
     system_prompts = []
 
     session[:messages].each do |msg|
-      next unless msg["role"] == "system"
+      # One whose text was removed instructs no more.
+      next if msg["role"] != "system" || Monadic::Workspace::ErasedText.erased?(msg)
 
       # Use unified system prompt injector only for the first system prompt
       if system_prompts.empty?

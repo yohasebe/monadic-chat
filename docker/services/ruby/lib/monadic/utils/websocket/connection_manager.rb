@@ -179,7 +179,9 @@ module WebSocketHelper
       return false if generation && state[:generation] && generation < state[:generation]
 
       state[:used_at] = monotonic_now
-      state[:messages] = deep_clone_session_state(messages || [])
+      # A card is erased under this lock too: what a tool added to it since
+      # is not handed on.
+      state[:messages] = deep_clone_session_state(messages || []).map { |m| Monadic::Workspace::ErasedText.clean(m) }
       state[:parameters] = deep_clone_session_state(parameters || {})
       state[:chat_id] = chat_id if chat_id
       state[:chat_state] = deep_clone_each(chat_state) if chat_state

@@ -137,11 +137,22 @@ RSpec.describe "The picture of the work screen sent with a message" do
     expect(sent.last).not_to have_key("data")
   end
 
-  it "is removed with its message" do
-    message = send_message("workbench_picture" => picture_data)
-    id = message["workbench_pictures"].first["id"]
-    host.handle_delete_message(nil, { "mid" => message["mid"] })
-    expect(Monadic::Workbench::Picture.read(chat_id, id)).to be_nil
+  # The first of what can be done from message with action, as the page asks.
+  def apply(action, message)
+    plan = Monadic::Workspace::TurnRange.plan(session, message["mid"])
+    host.handle_delete_message(nil, { "message" => "DELETE_APPLY", "mid" => message["mid"], "action" => action,
+                                      "scope" => plan[:choices][action].keys.first, "plan" => plan[:plan] })
+  end
+
+  %w[delete erase].each do |action|
+    it "is removed with its message: #{action}" do
+      message = send_message("workbench_picture" => picture_data)
+      id = message["workbench_pictures"].first["id"]
+      expect(Monadic::Workbench::Picture.read(chat_id, id)).not_to be_nil
+      apply(action, message)
+      expect(Monadic::Workbench::Picture.read(chat_id, id)).to be_nil
+      expect(session[:messages].include?(message)).to be(action == "erase")
+    end
   end
 
   describe "of several marked items" do
@@ -212,7 +223,7 @@ RSpec.describe "The picture of the work screen sent with a message" do
     board = Monadic::Workbench::Board.existing(chat_id)
     message = send_message("workbench_picture" => picture_data)
     allow(board).to receive(:undo_marks).with(message["request_id"]).and_return(33)
-    host.handle_delete_message(nil, { "mid" => message["mid"] })
+    apply("delete", message)
     expect(session[:messages].map { |m| m["mid"] }).not_to include(message["mid"])
     expect(sent).to include(include("type" => "workbench_marks_kept_erased", "count" => 33))
   end

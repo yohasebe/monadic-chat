@@ -308,16 +308,22 @@ module WebSocketHelper
     workbench_picture workbench_pictures workbench_edit_inputs library_readings state_changes
     second_opinion second_opinion_result browser_press
     workbench_runs workbench_runs_omitted workbench_installed
-    own_instructions
+    own_instructions text_erased exchange
   ].freeze
 
   # Reduce messages to the shared-export schema. Anything not named above is
   # dropped, including the privacy-internal `_privacy*` fields this used to
   # name explicitly.
+  # "exchange" is a number of the file's own for a request and its replies,
+  # so that the turns are the same where it is read.
   private def privacy_clean_messages(messages, include_runs: false)
+    exchanges = Hash.new { |numbers, id| numbers[id] = numbers.size + 1 }
     messages.map do |m|
       next m unless m.is_a?(Hash)
 
+      m = Monadic::Workspace::ErasedText.clean(m)
+      id = m[m['role'] == 'user' ? 'request_id' : 'reply_to']
+      m = id ? m.merge('exchange' => exchanges[id]) : m.except('exchange')
       kept = m.select { |k, _| PRIVACY_EXPORT_MESSAGE_KEYS.include?(k.to_s) }
       terminal = Monadic::Workbench::Terminal
       runs = terminal.fields(kept) if include_runs

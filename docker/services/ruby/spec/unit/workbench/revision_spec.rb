@@ -90,7 +90,7 @@ RSpec.describe Monadic::Workbench::Revision do
     allow(editor).to receive(:send_or_broadcast)
     allow(editor).to receive(:sync_session_state!)
     allow(editor).to receive(:check_past_messages).and_return({})
-    obj = { "message" => "DELETE_APPLY", "mid" => "b", "scope" => "below" }
+    obj = { "message" => "DELETE_APPLY", "mid" => "b", "action" => "delete", "scope" => "below" }
     editor.handle_delete_message(nil, obj)
     expect(read(path)).to eq("C")
     expect(session[:messages].size).to eq(2)

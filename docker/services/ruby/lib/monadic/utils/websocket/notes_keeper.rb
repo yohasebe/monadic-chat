@@ -2,6 +2,7 @@
 
 require_relative '../../turn_state/keeper'
 require_relative '../../turn_state/notes'
+require_relative '../../workspace/erased_text'
 require_relative '../privacy/outbound'
 require_relative '../privacy/words'
 require_relative '../privacy/taint'
@@ -69,6 +70,10 @@ module WebSocketHelper
     return unless app.respond_to?(:send_query) && notes_model_ok?(app, job.model)
 
     body = keeper.request_body(job.model, job.user_text, job.reply_text)
+    # Asking for the model can take a while: a text removed by now is not
+    # sent. (One removed later finds the request begun.)
+    return unless NOTES_APPLY_LOCK.synchronize { notes_live?(session, job) && notes_exchange?(session, job) }
+
     raw = Monadic::Utils::ContentFreeLogging.during { app.send_query(body, model: job.model) }
     return if Monadic::Utils::ErrorFormatter.error_reply?(raw)
     # The chat began to hide words while it was asked: its notes would be a
@@ -115,11 +120,13 @@ module WebSocketHelper
     Monadic::TurnState::Notes.refresh(session)
   end
 
-  # The exchange is still there as recorded, and no notes were removed
-  # since the job was made.
+  # The exchange is still there as recorded, with its texts, and no notes
+  # were removed since the job was made.
   def notes_exchange?(session, job)
     reply = session[:messages].find { |m| m.is_a?(Hash) && m['mid'] == job.reply_mid }
     user = session[:messages].find { |m| m.is_a?(Hash) && m['role'] == 'user' && m['mid'] == job.user_mid }
+    return false if [user, reply].any? { |m| Monadic::Workspace::ErasedText.erased?(m) }
+
     reply && Monadic::TurnState::Keeper.source_of(user, reply) == job.source &&
       Monadic::TurnState::Keeper.voids(job.chat_id) == job.voids
   end

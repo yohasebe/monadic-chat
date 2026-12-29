@@ -68,6 +68,14 @@ describe('card-renderer', () => {
     });
   });
 
+  test('a card whose text was removed says so and offers nothing that needs a text', () => {
+    const card = createCard('assistant', '<span>Assistant</span>', '<p>secret</p>', 'en', 'm9');
+    markCardEdited(card, { role: 'assistant', text_erased: true, edited_at: '2026-01-02T03:04:05Z' });
+    expect(card.querySelector('.card-body').textContent).toBe('Text removed');
+    expect(card.querySelectorAll('.func-copy, .func-play, .func-stop, .func-edit, .card-edited')).toHaveLength(0);
+    expect(card.querySelector('.func-delete')).not.toBeNull();
+  });
+
   // ── createCard ──────────────────────────────────────────
   describe('createCard', () => {
     const badge = '<span class="text-secondary"><i class="fas fa-face-smile"></i></span>';

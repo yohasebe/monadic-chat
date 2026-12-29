@@ -109,6 +109,15 @@ RSpec.describe Monadic::Workbench::Sent do
       expect(files).to eq(["#{changed}.png", "#{named}.png"].sort)
     end
 
+    it "asks first where it is told to, while no image can be kept" do
+      described_class.done(chat, [keep(png("left"))])
+      expect(described_class.release(chat, []) { false }).to eq(0)
+      expect(files.size).to eq(1)
+      held = nil
+      expect(described_class.release(chat, []) { held = described_class::LOCK.owned? }).to eq(1)
+      expect(held).to be(true)
+    end
+
     it "removes every image it kept when the chat is discarded" do
       sha = keep(png("a"))
       described_class.done(chat, [sha])

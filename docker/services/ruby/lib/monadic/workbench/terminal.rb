@@ -201,7 +201,7 @@ module Monadic
             next false unless Monadic::Utils::Privacy::Taint.allows?(session, :work_screen)
 
             message = Array(session[:messages]).find { |msg| msg['mid'] == target.last && msg['role'] == 'assistant' }
-            next false unless message
+            next false if message.nil? || Monadic::Workspace::ErasedText.erased?(message)
 
             entry = { RUNS => [] }
             yield entry

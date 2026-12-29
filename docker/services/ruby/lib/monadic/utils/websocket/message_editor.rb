@@ -5,6 +5,7 @@
 # HTML generation, and status updates after edits.
 
 require_relative '../../workspace/turn_range'
+require_relative '../../workspace/erased_text'
 require_relative '../../workspace/folders'
 require_relative '../../workspace/chats'
 require_relative '../../workbench/board'
@@ -18,6 +19,9 @@ require_relative '../../workbench/revision'
 require_relative '../../workbench/document'
 require_relative '../../turn_state'
 require_relative '../../second_opinion'
+require_relative '../../browser_press'
+require_relative '../../code_run_consent'
+require_relative '../../history_consent'
 require_relative '../../turn_state/notes'
 
 module WebSocketHelper
@@ -44,16 +48,22 @@ module WebSocketHelper
     plan = range.plan(rack, mid)
     return :changed unless plan
 
-    result = WebSocketHelper.while_live(tab, generation, chat) do
-      next :busy if card_change_busy?(rack, thread, queue)
-      next :changed unless app == range.app_of(rack) && messages == rack[:messages]
+    # The notes' lock first, as the notes keeper takes the two.
+    result = NOTES_APPLY_LOCK.synchronize do
+      WebSocketHelper.while_live(tab, generation, chat) do
+        next :busy if card_change_busy?(rack, thread, queue)
+        next :changed unless app == range.app_of(rack) && messages == rack[:messages]
 
-      yield(plan)
+        yield(plan)
+      end
     end
     result || :refused
   end
 
-  def handle_delete_message(connection, obj, thread: nil, queue: nil)
+  # action: "delete" (the cards) or "erase" (their texts, the cards stay).
+  # suggestion: the thread writing a message for the user from the chat, if
+  # one runs: a text is not removed under it.
+  def handle_delete_message(connection, obj, thread: nil, queue: nil, suggestion: nil)
     rack = Thread.current[:rack_session]
     tab = Thread.current[:websocket_session_id]
     planning = obj["message"] == "DELETE_PLAN"
@@ -61,6 +71,8 @@ module WebSocketHelper
     response = { "request" => obj["request"], "mid" => obj["mid"],
                  "type" => planning ? "delete_plan" : "delete_result" }
     removed = nil
+    erased = nil
+    action = applying ? obj["action"] : "delete"
     result = with_card_plan(rack, obj["mid"], thread, queue) do |plan|
       next :changed if obj["withdraw"] && !Monadic::Workspace::TurnRange.withdrawable?(plan, obj["request_id"])
 
@@ -73,8 +85,15 @@ module WebSocketHelper
 
       next :changed if applying && plan[:plan] != obj["plan"]
 
-      cards = plan[:choices][applying ? obj["scope"] : "message"]
-      next :refused unless cards
+      cards = plan[:choices].dig(action.to_s, applying ? obj["scope"].to_s : "message")
+      next :refused unless cards && !(obj["withdraw"] && action != "delete")
+
+      if action == "erase"
+        next :busy if suggestion&.alive?
+
+        erased = erase_cards(cards)
+        next :ok
+      end
 
       ids = cards.to_h { |card| [card["mid"], true] }
       removed = []
@@ -96,6 +115,15 @@ module WebSocketHelper
       range = Monadic::Workspace::TurnRange
       response["turn_numbers"] = range.numbers(range.visible(rack[:messages], range.app_of(rack))) if applying
     end
+    if erased
+      if finish_erasure(rack, erased, tab)
+        # As the page is given them when it is loaded.
+        response["erased"] = Monadic::Workspace::TurnRange.history(erased.map(&:first))["content"]
+        response["unsaved"] = true if history_holds_text?(rack[:chat_id], erased.map { |card, *| card["mid"] })
+      else
+        result = :refused
+      end
+    end
     if planning || applying
       response["ok"] = result == :ok
       response["reason"] = result.to_s unless response["ok"]
@@ -103,6 +131,52 @@ module WebSocketHelper
     elsif result != :ok
       send_or_broadcast({ "type" => "delete_refused", "mid" => obj["mid"] }.to_json, tab)
     end
+  end
+
+  # Takes the text out of each card, in the card itself (whatever else holds
+  # it reads the same). Returns the cards with the pictures they went with.
+  def erase_cards(cards)
+    cards.map do |card|
+      pictures = Monadic::Workbench::Picture.references_of(card).filter_map { |ref| ref["id"] }
+      card.replace(Monadic::Workspace::ErasedText.of(card))
+      [card, pictures]
+    end
+  end
+
+  # Whether the saved chat still has a text of mids: its save failed, or was
+  # not taken.
+  def history_holds_text?(chat_id, mids)
+    return false unless Monadic::History.enabled?
+
+    saved = Monadic::History::Store.default.get(chat_id)
+    Array(saved && saved["payload"]["messages"]).any? { |m| mids.include?(m["mid"]) && !Monadic::Workspace::ErasedText.erased?(m) }
+  rescue StandardError
+    true
+  end
+
+  # What was made from the erased texts, or waits to use them, goes too.
+  # What the cards changed (files, drawings, state) stays. Returns false
+  # when a newer connection took the tab meanwhile, with the texts: nothing
+  # it shares with that one is touched before the tab's state is saved.
+  def finish_erasure(rack_session, erased, tab)
+    chat_id = rack_session[Monadic::Workspace::Chats::SESSION_KEY]
+    rack_session.delete(:grok_compaction)
+    return false if sync_session_state! == :stale
+
+    erased.each { |card, *| Monadic::Workbench::Terminal.changed!(rack_session, edited: card) }
+    held = rack_session[:messages].flat_map { |m| Monadic::Workbench::Picture.references_of(m).filter_map { |ref| ref["id"] } }
+    (erased.flat_map(&:last) - held).uniq.each { |id| remove_picture(chat_id, id) }
+    release_sent_images(rack_session)
+    by = [tab, rack_session[:_ws_generation]]
+    Monadic::SecondOpinion.decline(rack_session, by: by)
+    Monadic::BrowserPress.decline(chat_id, rack_session[:messages], by: by)
+    Monadic::CodeRunConsent.decline(chat_id, by: by)
+    Monadic::HistoryConsent.decline(chat_id, by: by)
+    update_message_status_after_edit
+    # What was declined is saved too. A newer connection has the cards as
+    # they were saved above.
+    sync_session_state!
+    true
   end
 
   def finish_deletion(rack_session, removed, keep_drawn, ws_session_id)
@@ -165,16 +239,25 @@ module WebSocketHelper
     chat_id = rack_session[Monadic::Workspace::Chats::SESSION_KEY]
     return unless chat_id
 
-    Monadic::Workbench::Picture.references_of(message).each do |ref|
-      Monadic::Workbench::Picture.remove(chat_id, ref["id"]) if ref["id"]
-    end
+    Monadic::Workbench::Picture.references_of(message).each { |ref| remove_picture(chat_id, ref["id"]) if ref["id"] }
+  end
+
+  def remove_picture(chat_id, id)
+    Monadic::Workbench::Picture.remove(chat_id, id) if chat_id
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] Picture not removed: #{e.class}" }
   end
 
+  # A newer connection of the tab may send images this one does not know of:
+  # what is left then goes when that one releases.
   def release_sent_images(rack_session)
     chat_id = rack_session[Monadic::Workspace::Chats::SESSION_KEY]
-    Monadic::Workbench::Sent.release(chat_id, Array(rack_session[:messages])) if chat_id
+    return unless chat_id
+
+    tab = Thread.current[:websocket_session_id]
+    Monadic::Workbench::Sent.release(chat_id, Array(rack_session[:messages])) do
+      WebSocketHelper.while_live(tab, rack_session[:_ws_generation], chat_id) { true }
+    end
   rescue StandardError => e
     Monadic::Utils::ExtraLogger.log { "[Workbench] Sent images not released: #{e.class}" }
   end

@@ -647,6 +647,9 @@ window.CardDeletion = (function() {
   let confirmation = null;
   let waitingPrompt = null;
   let sequence = 0;
+  // A request to remove something that was sent and whose answer did not
+  // come in time, until the chat is given anew.
+  let unsure = null;
 
   function notice(reason) {
     if (reason === "busy") {
@@ -665,19 +668,58 @@ window.CardDeletion = (function() {
     const dialog = $id("deleteConfirmation");
     if (dialog && dialog.open) window.MonadicDialog.of(dialog).close("cancel");
     if (disconnected && (pending || confirmation)) notice();
+    const lost = disconnected && pending && pending.sent && pending.payload.message === "DELETE_APPLY" && pending;
+    if (!disconnected) unsure = null;
     waitingPrompt = pending = confirmation = null;
     if (unheard) unheard();
+    if (lost) unsure = { request: lost.payload.request, erasing: lost.erasing || [], answered: false };
+    if (unsure) reload();
   }
 
-  function send(payload, onDone, putBack) {
+  // Asks for the chat as the server has it, now or on the next connection:
+  // the server takes one request at a time, so what it was doing is done.
+  function reload() {
+    const result = window.safeWsSend({ message: "LOAD" }, { silentDrop: true, allowReconnect: false });
+    if (!result || !result.sent) window.initialLoadComplete = false;
+  }
+
+  // The chat is given anew. Returns what is left to do once it is drawn:
+  // after a request whose answer did not come, nothing the page keeps of
+  // what it removed stays.
+  function reloaded() {
+    const asked = unsure;
+    const waiting = asked && waitingPrompt;
+    cancel();
+    return (list) => {
+      if (!asked) return;
+      if (waiting) withdraw(waiting.mid, waiting.requestId);
+      const cards = new Set(list.map((message) => message.mid));
+      window.changeKeptMessages((kept) => {
+        for (let i = kept.length - 1; i >= 0; i--) if (kept[i].mid && !cards.has(kept[i].mid)) kept.splice(i, 1);
+      });
+      const gone = list.filter((message) => message.text_erased);
+      if (gone.length) erase(gone);
+      // Only what this request was to remove tells that it was done.
+      const erased = new Set(gone.map((message) => message.mid));
+      if (!asked.answered && asked.erasing.length && asked.erasing.every((mid) => erased.has(mid))) unsaved();
+    };
+  }
+
+  function unsaved() {
+    setAlert(getTranslation("ui.eraseUnsaved", "The text was removed here, but the saved chat may still have it. Saving is tried again when you send the next message."), "warning");
+  }
+
+  // erasing: the messages whose texts it removes.
+  function send(payload, onDone, putBack, erasing) {
     payload.request = String(++sequence);
-    pending = { payload, onDone, putBack, timer: setTimeout(() => cancel(true), 15000) };
+    const asked = pending = { payload, onDone, putBack, erasing, timer: setTimeout(() => cancel(true), 15000) };
     const result = window.safeWsSend(payload, { silentDrop: true, allowReconnect: false });
-    if (!result || !result.sent) cancel(true);
+    asked.sent = Boolean(result && result.sent);
+    if (!asked.sent) cancel(true);
   }
 
   function open(mid, onDone) {
-    if (pending) return;
+    if (pending || unsure) return;
     send({ message: "DELETE_PLAN", mid }, onDone);
   }
 
@@ -715,7 +757,7 @@ window.CardDeletion = (function() {
   }
 
   function withdrawWhenReady() {
-    if (!waitingPrompt || pending || confirmation) return;
+    if (!waitingPrompt || pending || confirmation || unsure) return;
     const { mid, requestId } = waitingPrompt;
     waitingPrompt = null;
     if (!messages.some((m) => m.mid === mid && m.role === "user")) return;
@@ -726,7 +768,7 @@ window.CardDeletion = (function() {
   function apply(option, keepDrawn) {
     const { mid, plan, onDone, withdrawal, putBack } = confirmation;
     confirmation = null;
-    send({ message: "DELETE_APPLY", mid, plan, scope: option.scope, keep_drawn: keepDrawn, ...withdrawal }, onDone, putBack);
+    send({ message: "DELETE_APPLY", mid, plan, action: option.action, scope: option.scope, keep_drawn: keepDrawn, ...withdrawal }, onDone, putBack, option.mids);
   }
 
   function installationNotice(mid) {
@@ -794,7 +836,7 @@ window.CardDeletion = (function() {
     // Moving the last prompt to the input and removing a failed send
     // can only remove that one message.
     if (onDone) {
-      const single = options.find((o) => o.scope === "message");
+      const single = options.find((o) => o.action === "delete" && o.scope === "message");
       // Only a message nothing follows: a reply may have come meanwhile.
       if (!single || (!payload.withdraw && single.prompt !== mid)) {
         confirmation = null;
@@ -812,12 +854,18 @@ window.CardDeletion = (function() {
 
     const dialog = $id("deleteConfirmation");
     const radios = dialog.querySelectorAll('input[name="deleteScope"]');
-    const restricted = data.restricted === true;
+    const nameOf = (o) => `${o.action}:${o.scope}`;
+    // The end of the chat is taken back as a rule; from a message before
+    // it, the text alone is removed unless asked otherwise.
+    const first = options.find((o) => o.action === "delete" && o.scope !== "below") || options[0];
     radios.forEach((radio) => {
-      radio.disabled = !options.some((o) => o.scope === radio.value);
-      radio.checked = radio.value === options[0].scope;
+      radio.disabled = !options.some((o) => nameOf(o) === radio.value);
+      radio.checked = radio.value === nameOf(first);
       $toggle(radio.parentElement, !radio.disabled);
     });
+    $id("eraseTurnLabel").textContent = options.some((o) => o.rest)
+      ? getTranslation("ui.eraseRest", "Remove the remaining text of this turn")
+      : getTranslation("ui.eraseTurn", "Remove the texts of this turn (your message and the reply)");
     const box = $id("deleteTakeBackDrawn");
     box.checked = true;
     const input = $id("message");
@@ -829,20 +877,26 @@ window.CardDeletion = (function() {
     $toggle($id("deletePutBackAfter"), usable && Boolean(input.value));
     function chosen() {
       const checked = dialog.querySelector('input[name="deleteScope"]:checked');
-      return checked && options.find((o) => o.scope === checked.value);
+      return checked && options.find((o) => nameOf(o) === checked.value);
     }
     function describe() {
       const option = chosen();
-      const first = $id(option.from);
-      const body = first && first.querySelector(".card-body");
+      const erase = option.action === "erase";
+      const from = $id(option.from);
+      const body = from && from.querySelector(".card-body");
       $id("messageToDelete").textContent = body ? body.textContent.trim().slice(0, 300) : "";
+      $toggle($id("eraseWhat"), erase);
+      $toggle($id("deleteCount"), !erase);
+      $id("deleteConfirmWord").textContent = erase ? getTranslation("ui.eraseConfirm", "Remove text") : getTranslation("ui.deleteConfirm", "Delete");
       $id("deleteCount").textContent = getTranslation("ui.deleteCount", "Messages to delete") + " (" + option.count + ")";
-      $toggle($id("deleteRestricted"), restricted);
-      $toggle($id("deleteAttempt"), option.installed && !restricted);
+      $toggle($id("deleteAttempt"), option.installed);
       $toggle($id("deleteRemains"), option.installed);
-      $toggle($id("deleteDrawnChoice"), option.drawn);
+      $toggle($id("deleteDrawnChoice"), Boolean(option.drawn));
       const prompt = usable && option.prompt && messages.find((m) => m.mid === option.prompt);
       $toggle($id("deletePutBackChoice"), Boolean(prompt));
+      $id("deletePutBackLabel").textContent = (option.own || []).length > 1
+        ? getTranslation("ui.deletePutBack", "Put the first of them back into the input")
+        : getTranslation("ui.deletePutBackOne", "Put your message back into the input");
       $toggle($id("deletePutBackWords"), Boolean(prompt && [prompt.images, prompt.attachments].some((list) => Array.isArray(list) && list.length)));
       listOwn(option);
     }
@@ -894,7 +948,42 @@ window.CardDeletion = (function() {
     });
   }
 
+  // The texts are gone on the server: nothing the page keeps of them stays.
+  function erase(cards) {
+    const gone = new Map(cards.map((card) => [card.mid, card]));
+    if (activeEditSession && gone.has(activeEditSession.mid)) {
+      cancelEditMode(activeEditSession.cardText, activeEditSession.editButton);
+      activeEditSession = null;
+    }
+    if (typeof ttsStop === "function") ttsStop();
+    ["SecondOpinion", "BrowserPress", "CodeRunConsent", "HistoryConsent"].forEach((name) => {
+      if (window[name] && window[name].closeChips) window[name].closeChips();
+    });
+    window.changeKeptMessages((list) => {
+      list.forEach((message, index) => {
+        if (gone.has(message.mid)) list[index] = { ...gone.get(message.mid) };
+      });
+    });
+    for (const mid of gone.keys()) {
+      if (window.pendingEdits) delete window.pendingEdits[mid];
+      const card = $id(mid);
+      const title = card && card.querySelector(".card-title");
+      const message = messages.find((m) => m.mid === mid);
+      if (title && message && message.role === "assistant" && typeof window.assistantBadge === "function") {
+        if (window.MonadicTip) window.MonadicTip.disposeWithin(title);
+        title.innerHTML = window.assistantBadge(message);
+      }
+      window.markCardErased(card);
+    }
+  }
+
   function receive(data) {
+    // Too late to act on: the chat is on its way as it is now.
+    if (unsure && data.request === unsure.request) {
+      unsure.answered = true;
+      if (data.unsaved) unsaved();
+      return;
+    }
     if (!pending || data.request !== pending.payload.request || data.mid !== pending.payload.mid) return;
     const { payload, onDone, putBack, timer } = pending;
     clearTimeout(timer);
@@ -914,13 +1003,17 @@ window.CardDeletion = (function() {
       return notice(data.reason);
     }
     if (data.type === "delete_plan") return show(data, onDone, payload);
+    // The list of chats shows how each begins.
+    if (window.HistoryPanel) window.HistoryPanel.refreshSoon();
+    if (data.unsaved) unsaved();
+    if (data.erased) return erase(data.erased);
     remove(data.mids);
     updateCardTurnNumbers(data.turn_numbers);
     if (onDone) onDone();
     if (putBack) putBack();
   }
 
-  return { open, receive, cancel, notice, withdraw, cancelWithdrawal, putIntoInput };
+  return { open, receive, cancel, reloaded, notice, withdraw, cancelWithdrawal, putIntoInput };
 })();
 
 // Global variable to track active edit state

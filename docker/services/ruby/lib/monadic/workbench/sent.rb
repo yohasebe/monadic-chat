@@ -174,10 +174,13 @@ module Monadic
       # Removes the images of the chat that messages no longer name and no
       # running reply sent; with messages nil, every one (the chat is gone).
       # Only a file that is still the image its name says is removed.
-      # Returns how many were.
+      # Returns how many were. With a block, nothing goes unless it gives true:
+      # no image is kept anew between its answer and the removal.
       def release(chat_id, messages)
         keep = messages.nil? ? [] : named_by(messages)
         LOCK.synchronize do
+          return 0 if block_given? && !yield
+
           dir = dir_for(chat_id) or return 0
           pending = PENDING_LOCK.synchronize { PENDING.fetch(chat_id.to_s, {}).keys }
           Dir.children(dir).count do |name|

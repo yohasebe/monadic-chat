@@ -26,9 +26,9 @@ RSpec.describe Monadic::Workspace::TurnRange do
     sent.last
   end
 
-  def apply(mid = "a", scope = "below")
+  def apply(mid = "a", scope = "below", action: "delete")
     plan = dispatch(request(mid))
-    request(mid, message: "DELETE_APPLY", scope: scope, plan: plan.fetch("plan"))
+    request(mid, message: "DELETE_APPLY", action: action, scope: scope, plan: plan.fetch("plan"))
   end
 
   before do
@@ -81,19 +81,21 @@ RSpec.describe Monadic::Workspace::TurnRange do
     expect(pages.first["content"].to_json).not_to include("turn_number")
   end
 
-  it "regroups a legacy reply after a single deletion and renumbers the remaining suffix" do
+  it "gives the numbers of the messages that remain" do
     cards.replace([user, card("extra", "user"), card("legacy", "assistant"), last, card("tail", "assistant")])
-    expect(dispatch(apply("extra", "message"))["turn_numbers"]).to eq("u" => 1, "legacy" => 1, "z" => 2, "tail" => 2)
-    expect(dispatch(apply("z", "turn"))["turn_numbers"]).to eq("u" => 1, "legacy" => 1)
-    expect(dispatch(apply("u", "turn"))["turn_numbers"]).to eq({})
+    expect(dispatch(apply("z", "turn"))["turn_numbers"]).to eq("u" => 1, "extra" => 2, "legacy" => 2)
+    expect(dispatch(apply("legacy", "turn"))["turn_numbers"]).to eq("u" => 1)
+    expect(dispatch(apply("u", "message"))["turn_numbers"]).to eq({})
   end
 
   it "offers the complete suffix from either side without terminal content" do
     answer["workbench_runs"] = [{ "output" => "private" }]
     %w[u a].each do |mid|
       data = dispatch(request(mid))
-      expect(data["options"]).to eq([{ scope: "below", count: 3, from: "u", installed: true, drawn: false,
-                                      own: %w[u z], prompt: "u" }])
+      expect(data["options"]).to eq([{ action: "erase", scope: "message", from: mid, installed: mid == "a", mids: [mid] },
+                                     { action: "erase", scope: "turn", from: "u", installed: true, mids: %w[u a] },
+                                     { action: "delete", scope: "below", count: 3, from: "u", installed: true, drawn: false,
+                                       own: %w[u z], prompt: "u" }])
       expect(data["restricted"]).to be(true)
       expect(data.to_json).not_to include("private", "workbench_")
       answer["workbench_runs"].clear
@@ -114,10 +116,10 @@ RSpec.describe Monadic::Workspace::TurnRange do
   it "keeps terminal choices and skips system, search and other apps" do
     hidden = [card("s", "system"), card("x", "user", type: "search"), card("y", "user", app_name: "Other")]
     cards.replace([user, *hidden, answer])
-    expect(dispatch(request("s"))["options"].map { |o| o[:scope] }).to eq(["message"])
+    expect(dispatch(request("s"))["options"].map { |o| o.values_at(:action, :scope) }).to eq([%w[erase message]])
     expect(dispatch(request("u"))["options"].map { |o| o[:installed] }).to eq([false, true, true])
-    expect(dispatch(apply("a", "turn"))["mids"]).to eq(%w[u a])
-    expect(cards).to eq(hidden)
+    expect(dispatch(apply("a"))["mids"]).to eq(%w[u s a])
+    expect(cards).to eq(hidden.drop(1))
   end
 
   it "includes multiple attempts and drawings below an ordinary message" do
@@ -145,18 +147,17 @@ RSpec.describe Monadic::Workspace::TurnRange do
     end
   end
 
-  %w[message turn below].each do |scope|
-    it "keeps a provider greeting without an id when deleting by #{scope}" do
+  { %w[erase message] => %w[u], %w[erase turn] => %w[u a], %w[delete below] => %w[u a z] }.each do |(action, scope), chosen|
+    it "keeps a provider greeting without an id: #{action} #{scope}" do
       greeting = { "role" => "user", "text" => "Hi, there!" }
       cards.unshift(greeting)
       answer.delete("workbench_installed")
       socket.handle_edit_message(nil, request("a", message: "EDIT", content: "Updated"))
       expect(answer["text"]).to eq("Updated")
-      obj = apply("u", scope)
-      removed = { "message" => %w[u], "turn" => %w[u a], "below" => %w[u a z] }.fetch(scope)
-      expect(dispatch(obj)["mids"]).to eq(removed)
+      expect(dispatch(apply("u", scope, action: action)).then { |data| data["mids"] || data["erased"].map { |m| m["mid"] } }).to eq(chosen)
       expect(cards.first).to equal(greeting)
-      expect(cards.drop(1).map { |m| m["mid"] }).to eq(%w[u a z] - removed)
+      expect(greeting["text"]).to eq("Hi, there!")
+      expect(cards.drop(1).map { |m| m["mid"] }).to eq(action == "erase" ? %w[u a z] : [])
     end
   end
 
@@ -210,10 +211,12 @@ RSpec.describe Monadic::Workspace::TurnRange do
     expect(cards.size).to eq(3)
   end
 
-  it "deletes one card at most for a request without a plan" do
+  it "deletes only the last card for a request without a plan" do
     answer.delete("workbench_installed")
-    dispatch(request("u", message: "DELETE", scope: "below"))
-    expect(cards.map { |card| card["mid"] }).to eq(%w[a z])
+    expect(dispatch(request("u", message: "DELETE", scope: "below", action: "erase"))["type"]).to eq("delete_refused")
+    dispatch(request("z", message: "DELETE", scope: "below"))
+    expect(cards.map { |card| card["mid"] }).to eq(%w[u a])
+    expect(user["text"]).to eq("u")
   end
 
   it "refuses a stale generation or a chat taken elsewhere" do
@@ -263,11 +266,12 @@ RSpec.describe Monadic::Workspace::TurnRange do
     cards.delete(answer)
     socket.handle_edit_message(nil, request("u", message: "EDIT", content: "new"))
     expect(user).to include("text" => "new", "workbench_installed" => true)
-    expect(dispatch(request("u"))["options"]).to eq([{ scope: "below", count: 2, from: "u", installed: true, drawn: false,
-                                                      own: %w[u z], prompt: "u" }])
+    expect(dispatch(request("u"))["options"]).to eq([{ action: "erase", scope: "message", from: "u", installed: true, mids: ["u"] },
+                                                     { action: "delete", scope: "below", count: 2, from: "u", installed: true,
+                                                       drawn: false, own: %w[u z], prompt: "u" }])
     expect(dispatch(apply("u", "message"))["ok"]).to be(false)
     cards.insert(1, card("new", "assistant", reply_to: "one"))
-    expect(dispatch(request("new"))["options"].map { |option| option[:scope] }).to eq(["below"])
+    expect(dispatch(request("new"))["options"].last.values_at(:action, :scope)).to eq(%w[delete below])
     expect(dispatch(apply("new"))["mids"]).to eq(%w[u new z])
     expect(cards).to be_empty
   end
@@ -286,28 +290,28 @@ RSpec.describe Monadic::Workspace::TurnRange do
     expect(answer).to include("text" => "new", "workbench_installed" => true)
     expect(answer).not_to have_key("workbench_runs")
     cards << last
-    expect(dispatch(request)["options"].size).to eq(1)
+    expect(dispatch(request)["restricted"]).to be(true)
   end
 
   describe "a range to the end" do
     let(:answer) { card("a", "assistant", reply_to: "one") }
 
     def scopes(mid)
-      dispatch(request(mid))["options"].to_h { |o| [o[:scope], o] }
+      dispatch(request(mid))["options"].select { |o| o[:action] == "delete" }.to_h { |o| [o[:scope], o] }
     end
 
     it "is the same from the prompt and from its reply, and starts with the prompt" do
       ranges = %w[u a].map { |mid| scopes(mid)["below"] }
-      expect(ranges.uniq).to eq([{ scope: "below", count: 3, from: "u", installed: false, drawn: false,
+      expect(ranges.uniq).to eq([{ action: "delete", scope: "below", count: 3, from: "u", installed: false, drawn: false,
                                    own: %w[u z], prompt: "u" }])
       expect(dispatch(apply("a"))["mids"]).to eq(%w[u a z])
     end
 
     it "is offered once, and gives a message back only from the start of a turn to the end" do
-      expect(scopes("a")["turn"]).not_to have_key(:prompt)
+      expect(scopes("a").keys).to eq(["below"])
       expect(scopes("z").transform_values { |o| o[:prompt] }).to eq("message" => "z")
       cards.pop
-      expect(scopes("a").transform_values { |o| o[:prompt] }).to eq("message" => nil, "turn" => "u")
+      expect(scopes("a").transform_values { |o| o[:prompt] }).to eq("turn" => "u")
     end
 
     it "takes the system messages added on the way, and not the one the chat began with" do
@@ -333,6 +337,153 @@ RSpec.describe Monadic::Workspace::TurnRange do
     end
   end
 
+  describe "removing the text" do
+    let(:answer) do
+      card("a", "assistant", reply_to: "one", thinking: "secret", html: "<p>secret</p>", edited_at: "2026-01-01",
+                             second_opinion: { "state" => "offered" }, workbench_runs: [{ "seq" => 1, "input" => "secret", "output" => "secret" }],
+                             workbench_made: ["m"], state_changes: ["c"], a_later_field: "secret")
+    end
+    let(:erased) { Monadic::Workspace::ErasedText::TEXT }
+
+    it "leaves the card, its place and what it changed, and nothing that was said" do
+      expect(socket).not_to receive(:trash_made_files)
+      data = dispatch(apply("a", "turn", action: "erase"))
+      expect(data["ok"]).to be(true)
+      expect(data["erased"]).to eq([user, answer])
+      expect(data).not_to include("mids", "turn_numbers", "unsaved")
+      expect(answer).to eq("mid" => "a", "role" => "assistant", "app_name" => "Chat", "reply_to" => "one",
+                           "workbench_made" => ["m"], "state_changes" => ["c"], "text" => erased, "text_erased" => true)
+      expect(user).to include("text" => erased, "request_id" => "one")
+      expect(last["text"]).to eq("z")
+      expect(socket).to have_received(:sync_session_state!).twice
+    end
+
+    it "offers what is left to remove, and still the end of the chat" do
+      dispatch(apply("u", "message", action: "erase"))
+      options = dispatch(request("u"))["options"]
+      expect(options.map { |o| o.values_at(:action, :scope, :from) }).to eq([%w[erase turn a], %w[delete below u]])
+      expect(options.first).to include(rest: true, mids: ["a"])
+      expect(options.last).to include(own: ["z"])
+      expect(options.last).not_to have_key(:prompt)
+      expect(dispatch(request("a"))["options"].map { |o| o.values_at(:action, :scope) }).to eq([%w[erase message], %w[delete below]])
+      dispatch(apply("a", "message", action: "erase"))
+      expect(dispatch(request("a"))["options"].map { |o| o[:action] }).to eq(["delete"])
+      expect(dispatch(apply("a"))["mids"]).to eq(%w[u a z])
+    end
+
+    it "is offered in a turn that tried an installation, and keeps its mark" do
+      answer["workbench_installed"] = true
+      dispatch(apply("a", "message", action: "erase"))
+      expect(answer).to include("workbench_installed" => true, "text_erased" => true)
+      expect(dispatch(request("a"))["restricted"]).to be(true)
+    end
+
+    it "tells an erased message by its mark, not by its words" do
+      user["text"] = erased
+      expect(dispatch(request("u"))["options"].first).to include(action: "erase", scope: "message")
+    end
+
+    it "does not edit an erased message" do
+      dispatch(apply("u", "message", action: "erase"))
+      socket.handle_edit_message(nil, request("u", message: "EDIT", content: "new"))
+      expect(user["text"]).to eq(erased)
+    end
+
+    it "is refused for the app's own prompt" do
+      cards.unshift(card("s", "system"))
+      expect(dispatch(request("s"))["options"].to_a).to be_empty
+    end
+
+    it "waits for a message being suggested from the chat" do
+      expect(dispatch(apply("a", "message", action: "erase"), suggestion: double(alive?: true))["reason"]).to eq("busy")
+      expect(answer["text"]).to eq("a")
+    end
+
+    it "is not done from a plan made before the text was removed, nor when a message is taken back" do
+      obj = apply("a", "message", action: "erase")
+      expect(dispatch(obj.merge("withdraw" => true))["ok"]).to be(false)
+      expect(dispatch(obj)["ok"]).to be(true)
+      expect(dispatch(obj)["reason"]).to eq("changed")
+    end
+
+    it "removes the pictures no other message shows, and keeps the others" do
+      allow(Monadic::Workbench::Picture).to receive(:references_of) do |m|
+        { "a" => [{ "id" => "own" }, { "id" => "shared" }], "z" => [{ "id" => "shared" }] }.fetch(m["mid"], [])
+          .reject { m["text_erased"] }
+      end
+      expect(Monadic::Workbench::Picture).to receive(:remove).with(chat, "own").once
+      dispatch(apply("a", "message", action: "erase"))
+    end
+
+    it "says when the saved chat still has the text, and only then" do
+      store = instance_double(Monadic::History::Store, owner: nil)
+      allow(Monadic::History).to receive(:enabled?).and_return(true)
+      allow(Monadic::History::Store).to receive(:default).and_return(store)
+      allow(store).to receive(:get).with(chat).and_return({ "payload" => { "messages" => [{ "mid" => "a", "text" => "a" }] } })
+      expect(dispatch(apply("a", "message", action: "erase"))).to include("ok" => true, "unsaved" => true)
+      allow(store).to receive(:get).with(chat).and_return({ "payload" => { "messages" => [Monadic::Workspace::ErasedText.of(user)] } })
+      expect(dispatch(apply("u", "message", action: "erase"))).not_to have_key("unsaved")
+    end
+
+    it "is not told as done when a newer connection took the tab with the text, and touches nothing it shares" do
+      expect(Monadic::Workbench::Picture).not_to receive(:remove)
+      expect(Monadic::Workbench::Terminal).not_to receive(:changed!)
+      expect(Monadic::CodeRunConsent).not_to receive(:decline)
+      expect(socket).not_to receive(:release_sent_images)
+      allow(Monadic::Workbench::Picture).to receive(:references_of).and_return([{ "id" => "own" }])
+      allow(socket).to receive(:sync_session_state!).and_return(:stale)
+      data = dispatch(apply("a", "message", action: "erase"))
+      expect(data).to include("ok" => false, "reason" => "refused")
+      expect(data).not_to have_key("erased")
+    end
+
+    it "hands a newer connection no run that was added while the text was removed" do
+      tab = SecureRandom.hex(10)
+      answer["workbench_installed"] = true
+      cards[1] = Monadic::Workspace::ErasedText.of(answer).merge("workbench_runs" => [{ "output" => "secret" }])
+      expect(WebSocketHelper.save_tab_state(tab, rack, {})).to be(true)
+      handed = WebSocketHelper.fetch_session_state(tab)[:messages]
+      expect(handed[1]).to eq(Monadic::Workspace::ErasedText.of(answer))
+      expect(handed[1]).to include("workbench_installed" => true)
+      expect(handed.values_at(0, 2)).to eq([user, last])
+    end
+
+    it "leaves the images sent to a newer connection that took the tab meanwhile" do
+      goes = []
+      allow(Monadic::Workbench::Sent).to receive(:release) { |*, &block| goes << block.call }
+      dispatch(apply("a", "message", action: "erase"))
+      allow(socket).to receive(:sync_session_state!) do
+        allow(WebSocketHelper).to receive(:while_live).and_return(false)
+        nil
+      end
+      expect(dispatch(apply("u", "message", action: "erase"))["ok"]).to be(true)
+      expect(goes).to eq([true, false])
+    end
+
+    it "takes the notes' lock before the connections', as the notes keeper does" do
+      free = nil
+      allow(WebSocketHelper).to receive(:while_live) do |*, &block|
+        free = WebSocketHelper::NOTES_APPLY_LOCK.owned? if free.nil?
+        block.call
+      end
+      dispatch(apply("a", "message", action: "erase"))
+      expect(free).to be(true)
+    end
+
+    it "drops the summary Grok made of the chat" do
+      rack[:grok_compaction] = { "blob" => "secret" }
+      dispatch(apply("a", "message", action: "erase"))
+      expect(rack).not_to have_key(:grok_compaction)
+    end
+
+    it "ends every offer that waits for the user" do
+      [Monadic::SecondOpinion, Monadic::BrowserPress, Monadic::CodeRunConsent, Monadic::HistoryConsent].each do |offers|
+        expect(offers).to receive(:decline).once
+      end
+      dispatch(apply("a", "message", action: "erase"))
+    end
+  end
+
   describe "taking back a message that failed to send" do
     let(:last) { card("z", "user", request_id: "two") }
 
@@ -345,7 +496,7 @@ RSpec.describe Monadic::Workspace::TurnRange do
       expect(plan["ok"]).to be(true)
       expect(withdraw(request_id: "one")["reason"]).to eq("changed")
       expect(withdraw(request_id: nil)["reason"]).to eq("changed")
-      apply = { message: "DELETE_APPLY", scope: "message", plan: plan["plan"] }
+      apply = { message: "DELETE_APPLY", action: "delete", scope: "message", plan: plan["plan"] }
       last["reply_stopped"] = true
       expect(withdraw(**apply)["reason"]).to eq("changed")
       last.delete("reply_stopped")

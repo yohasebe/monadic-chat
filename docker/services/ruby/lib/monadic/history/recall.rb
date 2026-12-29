@@ -145,7 +145,7 @@ module Monadic
       end
 
       def all_words?(row, payload, words)
-        text = [title_of(row), *texts_of(payload).map { |m| m[:text] }].join("\n").downcase
+        text = [title_of(row), *texts_of(payload).reject { |m| m[:erased] }.map { |m| m[:text] }].join("\n").downcase
         words.all? { |word| text.include?(word.downcase) }
       end
 
@@ -157,7 +157,7 @@ module Monadic
           text = clean(m['text'])
           next if text.strip.empty?
 
-          { role: m['role'], text: text, stopped: m['interrupted'] == true }
+          { role: m['role'], text: text, stopped: m['interrupted'] == true, erased: Monadic::Workspace::ErasedText.erased?(m) || nil }.compact
         end
       end
 
@@ -173,6 +173,8 @@ module Monadic
       # The text around the first word found, on one line.
       def around(payload, words)
         texts_of(payload).each do |message|
+          next if message[:erased]
+
           line = message[:text].gsub(/\s+/, ' ')
           at = words.filter_map { |word| line.downcase.index(word.downcase) }.min or next
 

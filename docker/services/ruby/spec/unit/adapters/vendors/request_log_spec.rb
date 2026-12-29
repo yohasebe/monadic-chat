@@ -152,7 +152,7 @@ RSpec.describe "The log of a message's requests" do
         json&.end_with?("}") ? r.merge("delta" => r["delta"].merge("partial_json" => json.chomp("}"))) : r
       end
       logged = logged_for(ClaudeHelper, "anthropic", "ANTHROPIC_API_KEY", format, :sse, [records, format.text(["Done."])])
-      expect(logged).to include("JSON Parse Error")
+      expect(logged).to include("do not read as JSON")
       expect(logged).not_to include(ARGUED)
     end
 

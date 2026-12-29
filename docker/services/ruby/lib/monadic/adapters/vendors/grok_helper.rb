@@ -514,7 +514,7 @@ module GrokHelper
 
         start_grok_tool_round(obj, grok_reasoning_to_replay(output) + function_calls.map do |fc|
           { "type" => "function_call", "id" => fc["id"], "call_id" => fc["call_id"] || fc["id"],
-            "name" => fc["name"], "arguments" => fc["arguments"] || "{}" }
+            "name" => fc["name"], "arguments" => arguments_sent_back(fc["arguments"]) }
         end)
 
         session[:call_depth_per_turn] += 1
@@ -560,8 +560,7 @@ module GrokHelper
 
     # Parse arguments
     function_call = tool_call["function"]
-    read = read_arguments(function_name, function_call["arguments"])
-    argument_hash = read || {}
+    arguments = read_arguments(function_name, function_call["arguments"])
 
     error_text = lambda { |e|
       DebugHelper.debug("Function call error in #{function_name}: #{e.class}", category: :api, level: :error)
@@ -576,8 +575,8 @@ module GrokHelper
       error_text.call(e)
     end
     result = run_tool_call(
-      app, session, function_name, argument_hash, call_id: tool_call["id"],
-      refuse: -> { UNREADABLE if read.nil? }, amend: grok_follow_up, error_text: error_text, &block
+      app, session, function_name, arguments, call_id: tool_call["id"],
+      amend: grok_follow_up, error_text: error_text, &block
     )
     function_return = result.value
     Monadic::Utils::ExtraLogger.log { "Tool executed: #{function_name}, result: #{Monadic::Utils::ExtraLogger.head(workbench_loggable(function_return))}" }
@@ -1378,7 +1377,7 @@ module GrokHelper
             "id" => item_id,
             "call_id" => tool_data["call_id"] || item_id,
             "name" => tool_data["name"] || "unknown",
-            "arguments" => tool_data["arguments"] || "{}"
+            "arguments" => arguments_sent_back(tool_data["arguments"])
           }
         end)
 

@@ -4,6 +4,7 @@ require "timeout"
 require_relative "../error_formatter"
 require_relative "../error_pattern_detector"
 require_relative "../../workbench/caller"
+require_relative "../../adapters/tool_run"
 require_relative "../../library/readings"
 require_relative "../../library/in_chats"
 require_relative "../../web_search_setting"
@@ -3204,12 +3205,7 @@ module WebSocketHelper
     queue = state[:cmd_queue]
     return unless queue
 
-    parsed =
-      begin
-        JSON.parse(payload["arguments"].to_s)
-      rescue StandardError
-        {}
-      end
+    parsed = sts_read_arguments(payload["arguments"].to_s)
 
     # Batch tracking, keyed by RESPONSE ID: upstream can open a NEW
     # response while a previous batch's tools are still executing (xAI
@@ -3282,7 +3278,7 @@ module WebSocketHelper
   # ErrorPatternDetector.repeat_refusal). Decided where calls are detected,
   # one at a time, and kept with the turn the calls belong to.
   def sts_tool_refusal(turn, rid, name, arguments)
-    return nil unless turn.is_a?(Hash)
+    return (ToolRun::UNREADABLE if arguments.nil?) unless turn.is_a?(Hash)
 
     rounds = (turn[:tool_round_ids] ||= {})
     rounds[rid] = true
@@ -3291,7 +3287,20 @@ module WebSocketHelper
       return "❌ `#{name}` was not run: this reply has reached its limit of #{STS_TOOL_ROUNDS} rounds of tool calls. " \
              "Answer with the results you have, and say what is left to do."
     end
+    return ToolRun::UNREADABLE if arguments.nil?
+
     ErrorPatternDetector.repeat_refusal(turn, name, arguments)
+  end
+
+  # A call's arguments as a Hash; nil when they do not read as JSON, as when
+  # they were cut off.
+  def sts_read_arguments(json)
+    return {} if json.strip.empty?
+
+    arguments = JSON.parse(json)
+    arguments.is_a?(Hash) ? arguments : {}
+  rescue JSON::ParserError
+    nil
   end
 
   def sts_code_run_tool?(name)

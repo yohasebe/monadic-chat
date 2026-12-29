@@ -1029,23 +1029,11 @@ module CohereHelper
   # thinking that led to them, as the API returned that message (Cohere's
   # tool use sends the returned message back with the results).
   private def cohere_tool_call_turn(model, tool_calls, thinking)
-    turn = { "role" => "assistant", "tool_calls" => tool_calls.map { |call| cohere_replayed_call(call) } }
+    turn = { "role" => "assistant", "tool_calls" => tool_calls.map { |call| call_sent_back(call) } }
     return turn if thinking.to_s.strip.empty?
     return turn if Monadic::Utils::ModelSpec.get_model_property(model, "native_multiturn_reasoning") == true
 
     turn.merge("content" => [{ "type" => "thinking", "thinking" => thinking }])
-  end
-
-  # A call as it is sent back: arguments that do not read as JSON, or none,
-  # as an empty object. What the tool is run with is the call itself.
-  private def cohere_replayed_call(call)
-    arguments = call.dig("function", "arguments")
-    return call unless arguments.is_a?(String)
-
-    JSON.parse(arguments)
-    call
-  rescue JSON::ParserError
-    call.merge("function" => call["function"].merge("arguments" => "{}"))
   end
 
   # A Cohere reasoning model rejects a tool request sent with thinking
@@ -1367,16 +1355,9 @@ module CohereHelper
   private def invoke_cohere_tool_function(app, session, tool_call, function_name, &block)
     tool_call_id = tool_call["id"]
 
-    # Parse and sanitize function arguments
-    read = read_arguments(function_name, tool_call.dig("function", "arguments"))
-    argument_hash = read || {}
-
-    # Special handling for check_environment function
-    argument_hash = {} if function_name == "check_environment" && argument_hash.empty?
-
+    arguments = read_arguments(function_name, tool_call.dig("function", "arguments"))
     result = run_tool_call(
-      app, session, function_name, argument_hash, call_id: tool_call_id,
-      refuse: -> { UNREADABLE if read.nil? },
+      app, session, function_name, arguments, call_id: tool_call_id,
       error_text: lambda { |e|
         Monadic::Utils::ExtraLogger.log { "[Cohere Tools] Function execution error: #{e.message}" }
         Monadic::Utils::ErrorFormatter.tool_error(provider: "Cohere", tool_name: function_name, message: e.message)

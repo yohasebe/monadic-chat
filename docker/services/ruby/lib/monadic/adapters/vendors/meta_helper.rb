@@ -596,7 +596,7 @@ module MetaHelper
       text = Array(item["content"]).map { |part| part["text"] }.join
       { "type" => "message", "content" => [{ "type" => "output_text", "text" => text }] }.merge(item.slice("phase"), "role" => "assistant") unless text.empty?
     when "function_call"
-      item.slice("type", "id", "call_id", "name", "arguments")
+      item.slice("type", "id", "call_id", "name").merge("arguments" => arguments_sent_back(item["arguments"]))
     end
   end
 
@@ -621,7 +621,7 @@ module MetaHelper
 
   # Runs one call. [its result for the model, what the tool returned]
   def invoke_meta_tool(app, session, call, name, &block)
-    arguments = meta_arguments(call.dig("function", "arguments")).compact.transform_keys(&:to_sym)
+    arguments = read_arguments(name, call.dig("function", "arguments"))
     error_text = lambda do |e|
       Monadic::Utils::ErrorFormatter.tool_error(provider: "Meta", tool_name: name, message: e.message)
     end

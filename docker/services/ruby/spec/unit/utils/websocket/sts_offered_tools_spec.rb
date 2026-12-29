@@ -91,6 +91,25 @@ RSpec.describe "Live Conversation tool rounds of an utterance" do
     expect(host.send(:sts_tool_refusal, nil, "r1", "probe_tool", {})).to be_nil
   end
 
+  it "refuses a call whose arguments were cut off, and takes blank ones as none" do
+    expect(['{"a":"b', "", "null", '{"a":"b"}'].map { |json| host.send(:sts_read_arguments, json) }).to eq([nil, {}, {}, { "a" => "b" }])
+    expect([{}, nil].map { |turn| host.send(:sts_tool_refusal, turn, "r1", "probe_tool", nil) }).to all(eq(ToolRun::UNREADABLE))
+  end
+
+  it "does not run a tool whose arguments were cut off, from the call as it comes to its answer" do
+    ran = []
+    stub_const("WebSocketHelper::STS_TOOLS", { "probe_tool" => { call: ->(args, _sess) { ran << args; "executed" } } })
+    allow(host).to receive(:send_or_broadcast)
+    state = { offered_tool_names: ["probe_tool"], tools_enabled: true, cmd_queue: Async::Queue.new, turn: {} }
+    answers = ['{"a":"let b = null', '{"a":"let b = null"}'].each_with_index.map do |json, i|
+      host.send(:sts_handle_tool_call_detected, state,
+                { "response_id" => "r#{i}", "call_id" => "c#{i}", "name" => "probe_tool", "arguments" => json }, nil)
+      host.send(:sts_execute_tool_safely, state[:cmd_queue].dequeue.last, state, nil, {})
+    end
+    expect(answers).to eq([ToolRun::UNREADABLE, "executed"])
+    expect(ran).to eq([{ "a" => "let b = null" }])
+  end
+
   it "answers a refused call without running its tool" do
     ran = []
     stub_const("WebSocketHelper::STS_TOOLS", { "probe_tool" => { call: ->(_args, _sess) { ran << :ran; "executed" } } })

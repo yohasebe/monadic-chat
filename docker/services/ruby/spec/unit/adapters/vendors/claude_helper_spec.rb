@@ -261,6 +261,14 @@ RSpec.describe ClaudeHelper do
       end
     end
 
+    it 'sends a call back with its input, and one that was cut off with none' do
+      cut = tool_calls.first.merge("id" => "toolu_cut", "input" => '{"arg":"val')
+      helper.send(:assemble_claude_tool_context, "TestApp", session, [tool_calls.first, cut], nil, nil, nil, nil)
+      sent = @captured_context.first["content"].select { |block| block["type"] == "tool_use" }
+      expect(sent.map { |block| block["input"] }).to eq([{ "arg" => "value" }, {}])
+      expect(cut["input"]).to eq('{"arg":"val')
+    end
+
     it 'starts with an empty context when no previous function_returns exist' do
       helper.send(:assemble_claude_tool_context,
                   "TestApp", session, tool_calls, "some text", nil, nil, nil)

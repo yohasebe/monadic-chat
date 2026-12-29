@@ -49,10 +49,10 @@ Images are sent only as JPEG, PNG, GIF or WebP; other attachments (PDFs) are dro
 
 ### DSML
 
-The model sometimes writes tool calls as DSML text (`<｜DSML｜function_calls>`, `<｜DSML｜invoke name="…">`, `<｜DSML｜param name="…">`) instead of `tool_calls`.
+The model sometimes writes tool calls as DSML text (`<｜DSML｜function_calls>`, `<｜DSML｜invoke name="…">`, `<｜DSML｜parameter name="…" string="true|false">`; `param` and `invoke_arg` are read too) instead of `tool_calls`.
 
 - While streaming, fragments that contain DSML are not shown. The stream stops early when there are more than 2 `function_calls` blocks, or more than 3 `invoke` tags without a closing tag.
-- After the stream, the content is normalized (fullwidth `｜` → `|`, `</|DSML|tag>` → `<|DSML|/tag>`, whitespace between tags) and parsed into `tool_calls` with generated ids. A call to a tool name that is not among the app's tools is logged and dispatched like any other call; it gets an error result, as with the other providers. Nothing is added to the conversation.
+- After the stream, the tags are brought to one form (`<|DSML|tag>`, `<|DSML|/tag>`; the values stay as written) and the calls are parsed into `tool_calls` with generated ids. A value with `string="true"` is a text, one with `string="false"` is JSON. A call that was cut off, or that holds anything but parameters, is not run: the model is told to make it again (`ToolRun::UNREADABLE`). A call to a tool name that is not among the app's tools is logged and dispatched like any other call; it gets an error result, as with the other providers. The calls are taken out of the text that is kept.
 - Malformed DSML (the same counts as above) is retried up to 4 times, waiting 1, 2, 3, 4 seconds and showing `RETRYING TOOL CALL (n/4)`. After that the user gets a "Tool Call Issue" notice and the DSML tags are removed from the text.
 - DSML that yields no valid call is removed from the text.
 - `deepseek_search` and `deepseek_fetch` calls written as a fenced JSON block are also parsed (`parse_deepseek_json_function_call`).

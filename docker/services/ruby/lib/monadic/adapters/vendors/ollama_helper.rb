@@ -867,29 +867,13 @@ module OllamaHelper
       record_tool_call(session, function_name)
       block&.call({ "type" => "tool_executing", "content" => function_name })
 
-      begin
-        arguments = tool_call.dig("function", "arguments")
-        argument_hash = if arguments.is_a?(String) && !arguments.to_s.strip.empty?
-                          JSON.parse(arguments)
-                        elsif arguments.is_a?(Hash)
-                          arguments
-                        else
-                          {}
-                        end
-      rescue JSON::ParserError
-        argument_hash = {}
-      end
-
-      converted = {}
-      argument_hash.each_with_object(converted) do |(k, v), memo|
-        memo[k.to_sym] = v
-      end
+      arguments = read_arguments(function_name, tool_call.dig("function", "arguments"))
 
       # Ollama's tool calls carry no id: the look a result is (if any) is
       # known by one made here, kept beside the result and never sent.
       made_id = "call_#{SecureRandom.hex(6)}"
       result = run_tool_call(
-        app, session, function_name, converted, call_id: made_id,
+        app, session, function_name, arguments, call_id: made_id,
         error_text: ->(e) { "ERROR: #{Monadic::Utils::ErrorFormatter.scrub_identifiers(e.message)}" }, &block
       )
       function_return = result.value

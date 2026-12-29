@@ -148,7 +148,9 @@ The guard refuses a dump that carries any point with `is_internal`, that names
 a source file no longer in the tree, or whose shape it cannot read — an empty
 collection, or points without an id, a payload hash and a boolean
 `is_internal`. A point it cannot read is a point it cannot clear for shipping,
-so such a dump is refused rather than skipped. A developer
+so such a dump is refused rather than skipped. It also asks
+`Monadic::Help::ValidatedDump`, with which the app reads the dump: one the app
+would refuse (version, embedding model, vectors) does not ship. A developer
 who ran `help:build_internal` and then packaged with `SKIP_HELP_DB=true` gets
 stopped rather than shipping the internal dump.
 

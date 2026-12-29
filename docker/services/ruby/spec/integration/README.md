@@ -111,20 +111,6 @@ before(:all) do
 end
 ```
 
-### Using ResponseEvaluator
-
-For AI-based response validation:
-
-```ruby
-result = RE.evaluate(
-  response: response_text,
-  expectation: 'The AI provided helpful information',
-  prompt: original_prompt,
-  criteria: 'Response quality'
-)
-expect(result.match).to be(true)
-```
-
 ## Troubleshooting
 
 ### Tests are skipped

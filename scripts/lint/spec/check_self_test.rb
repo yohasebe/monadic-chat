@@ -572,20 +572,28 @@ require 'tmpdir'
 require_relative '../../help_dump_guard'
 
 # Shaped like what process_documentation.rb writes: every point carries an id,
-# a payload hash and a boolean is_internal.
+# a vector, a payload hash and a boolean is_internal.
+def help_vector
+  { 'content' => [0.0] * Monadic::Help::ValidatedDump::DIMENSION }
+end
+
 def help_item_point(id = 1, is_internal: false)
-  { 'id' => id, 'payload' => { 'text' => 'body', 'is_internal' => is_internal } }
+  { 'id' => id, 'vector' => help_vector,
+    'payload' => { 'doc_id' => 1, 'text' => 'body', 'is_internal' => is_internal } }
 end
 
 def help_dump_fixture(docs: [], items: [help_item_point])
-  { 'collections' => { 'help_docs' => { 'points' => docs },
+  { 'version' => Monadic::Help::ValidatedDump::VERSION,
+    'embedding_model' => Monadic::Help::ValidatedDump::MODEL,
+    'embedding_dimension' => Monadic::Help::ValidatedDump::DIMENSION,
+    'collections' => { 'help_docs' => { 'points' => docs },
                        'help_items' => { 'points' => items } } }
 end
 
 def help_doc_point(path, is_internal: false, root_doc: false, id: 1)
   payload = { 'file_path' => path, 'is_internal' => is_internal }
   payload['metadata'] = { 'is_root_doc' => true } if root_doc
-  { 'id' => id, 'payload' => payload }
+  { 'id' => id, 'vector' => help_vector, 'payload' => payload }
 end
 
 # Every case names a file that really is (or really is not) in the tree, so the
@@ -609,6 +617,17 @@ Dir.mktmpdir('help_dump_guard') do |tmp|
 
   problems = check.call(help_dump_fixture(docs: [help_doc_point(real_doc)]))
   assert('accepts a public-only help dump', problems.empty?, problems.join("\n"))
+
+  { 'another version' => { 'version' => '0' }, 'another embedding model' => { 'embedding_model' => 'other' },
+    'another dimension' => { 'embedding_dimension' => 1 } }.each do |name, change|
+    problems = check.call(help_dump_fixture(docs: [help_doc_point(real_doc)]).merge(change))
+    assert("refuses a help dump of #{name}, which the app would refuse",
+           problems.any? { |m| m.include?('the app would refuse') }, problems.join("\n"))
+  end
+
+  problems = check.call(help_dump_fixture(docs: [help_doc_point(real_doc).merge('vector' => { 'content' => [0.0] })]))
+  assert('refuses a help dump whose vector has another size',
+         problems.any? { |m| m.include?('the app would refuse') }, problems.join("\n"))
 
   problems = check.call(help_dump_fixture(
     docs: [help_doc_point(real_doc), help_doc_point('developer/notes.md', is_internal: true, id: 2)]

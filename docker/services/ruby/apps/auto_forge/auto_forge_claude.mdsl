@@ -1,12 +1,12 @@
 app "AutoForgeClaude" do
-  # Chat of the same provider, with a code agent that builds applications
+  # Chat of the same provider, with tools that build applications
   based_on "ChatClaude"
 
   icon AutoForge::ICON
   description AutoForge::DESCRIPTION
   display_name "Auto Forge"
 
-  include_modules "AutoForgeClaudeTools"
+  include_modules "AutoForgeTools"
 
   prompt_addition AutoForge::PROMPT
 
@@ -25,27 +25,27 @@ app "AutoForgeClaude" do
   features do
     # Building and checking take many steps: the provider's limit of tool rounds, not Chat's.
     max_tool_rounds 0
-    # The code agent is given the user's words: none are hidden in this app.
+    # The files hold the user's words as they are: none are hidden in this app.
     anonymize false
     initiate_from_assistant true
   end
 
   tools do
-    define_tool "generate_application", "Make a web application or a command-line tool as a project of this chat, or change the one of the same name. A coding model writes the code, which can take minutes; the file is saved and shown on the work screen." do
+    define_tool "generate_application", "Save a web application or a command-line tool you have written as a project of this chat, or the whole new file of the one of the same name. It is shown on the work screen." do
       parameter(*MonadicSharedTools::SayFirst::PARAMETER.values_at(:name, :type, :description), required: true)
       parameter :name, "string", "The application's name, the same in every call for it; or the folder an earlier result gave, for that one", required: true
-      parameter :request, "string", "What to build, or what to change: everything the coding model needs to know, as it sees nothing of the chat", required: true
+      parameter :content, "string", "The whole file, from its first line to its last", required: true
       parameter :kind, "string", "For a new application: 'web' (one HTML file) or 'cli' (one script)", required: false
-      parameter :start_over, "boolean", "true to build it anew in another folder instead of changing the one there is", required: false
+      parameter :start_over, "boolean", "true to put it in another folder and keep the one there is", required: false
     end
 
     define_tool "list_projects", "List the projects of this chat with their files" do
     end
 
-    define_tool "add_project_file", "Write a file that goes with a command-line tool (a README, a settings file, a dependency list). A coding model writes it from the script." do
+    define_tool "add_project_file", "Save a file that goes with a command-line tool (a README, a settings file, a dependency list), new or written anew." do
       parameter(*MonadicSharedTools::SayFirst::PARAMETER.values_at(:name, :type, :description), required: true)
       parameter :file_name, "string", "Its name, without a folder (e.g. 'README.md')", required: true
-      parameter :instructions, "string", "What the file is for and what it should have", required: true
+      parameter :content, "string", "The whole file", required: true
       parameter :name, "string", "The project's name or folder (default: the newest)", required: false
     end
 

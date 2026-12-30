@@ -35,25 +35,4 @@ RSpec.describe Monadic::Utils::TextEdits do
   it "changes parts that touch each other" do
     expect(described_class.apply("abcd", [%w[ab 1], %w[cd 2]])).to eq("12")
   end
-
-  describe ".blocks" do
-    it "reads the form it shows, one or more, with text around them" do
-      expect(described_class.blocks(described_class::BLOCK_FORM))
-        .to eq([["the lines to change, copied exactly as they are now", "the lines that take their place"]])
-      reply = "Here:\n<<<<<<< SEARCH\n  a\n\n  b\n=======\n>>>>>>> REPLACE\nand\n<<<<<<< SEARCH\nc\n=======\nd\ne\n>>>>>>> REPLACE\n"
-      expect(described_class.blocks(reply)).to eq([["  a\n\n  b", ""], ["c", "d\ne"]])
-    end
-
-    it "is nil for a reply without blocks" do
-      expect(described_class.blocks("<p>\n- a\n+ b\n=======\n</p>")).to be_nil
-      expect(described_class.blocks(nil)).to be_nil
-    end
-  end
-
-  it "refuses blocks of which one is not whole" do
-    whole = "<<<<<<< SEARCH\na\n=======\nb\n>>>>>>> REPLACE\n"
-    ["<<<<<<< SEARCH\nc", "<<<<<<< SEARCH\nc\n=======\nd", ">>>>>>> REPLACE"].each do |rest|
-      expect { described_class.blocks(whole + rest) }.to raise_error(described_class::Refused)
-    end
-  end
 end

@@ -4,7 +4,7 @@
 
 ## Apps
 
-`openai_code_agent` is a tool of the OpenAI variants of Coding Assistant, Code Interpreter, Jupyter Notebook and Research Assistant; Auto Forge calls the agent from its own tools. Each app's tools module defines the method with its own parameters (for example `task:`, `context:`, `files:` in Coding Assistant; `task:`, `current_code:`, `error_context:` in Code Interpreter) and builds the prompt with `build_openai_code_prompt`.
+`openai_code_agent` is a tool of the OpenAI variants of Coding Assistant, Code Interpreter, Jupyter Notebook and Research Assistant. Each app's tools module defines the method with its own parameters (for example `task:`, `context:`, `files:` in Coding Assistant; `task:`, `current_code:`, `error_context:` in Code Interpreter) and builds the prompt with `build_openai_code_prompt`.
 
 ## `build_openai_code_prompt(task:, **options)`
 

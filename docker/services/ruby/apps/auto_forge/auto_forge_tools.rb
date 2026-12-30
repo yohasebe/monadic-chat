@@ -1,20 +1,15 @@
 # frozen_string_literal: true
 
-# AutoForge's own tools: the code agent of the app's provider writes
-# applications into projects of the chat. The apps are Chat of the same
-# provider with these added (include_modules).
+# AutoForge's own tools: the model writes applications into projects of the
+# chat. The apps are Chat of the same provider with these added
+# (include_modules).
 
 require 'json'
 require_relative 'auto_forge_projects'
 require_relative 'auto_forge_writer'
 require_relative 'auto_forge_page_check'
 require_relative '../../lib/monadic/shared_tools/workbench_tools'
-require_relative '../../lib/monadic/agents/openai_code_agent'
-require_relative '../../lib/monadic/agents/claude_code_agent'
-require_relative '../../lib/monadic/agents/grok_code_agent'
 
-# What the tools do, whatever the provider: each provider's module adds
-# forge_code(prompt), its own code agent.
 module AutoForgeTools
   include MonadicHelper
 
@@ -24,17 +19,15 @@ module AutoForgeTools
                     Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError].freeze
   FORGE_FILE = /\A[\p{L}\p{N}_][\p{L}\p{N}_ .-]{0,99}\z/
 
-  # A new project, or the newest one called name changed.
-  def generate_application(name: nil, kind: nil, request: nil, start_over: false, workbench: nil)
+  # A new project, or the newest one called name written anew.
+  def generate_application(name: nil, kind: nil, content: nil, start_over: false, workbench: nil)
     return "❌ Give the application's name." if name.to_s.strip.empty?
-    return '❌ Say in request what the application is to do, or what to change.' if request.to_s.strip.empty?
 
     there = start_over.to_s == 'true' ? nil : AutoForge::Projects.find(name)
     refusal = forge_refusal(there, kind.to_s)
     return "❌ #{refusal}" if refusal
 
-    writer = AutoForge::Writer.new(method(:forge_code))
-    project = there ? writer.change(there, request) : writer.create(name: name, kind: kind.to_s, request: request)
+    project = there ? AutoForge::Writer.replace(there, content) : AutoForge::Writer.create(name: name, kind: kind.to_s, content: content)
     forge_told(project, project.main, workbench, done: there ? 'changed' : 'made')
   rescue *FORGE_FAILURES => e
     "❌ #{forge_reason(e)} #{there ? 'The application is as it was.' : 'Nothing was made.'}"
@@ -45,7 +38,7 @@ module AutoForgeTools
     return 'This chat has no projects yet.' if projects.empty?
 
     JSON.generate(projects.map do |project|
-      { 'name' => project.title, 'folder' => AutoForge::Projects.relative(project.path),
+      { 'name' => project.title, 'folder' => project.name, 'path' => AutoForge::Projects.relative(project.path),
         'kind' => project.kind, 'files' => Dir.children(project.path).reject { |file| file.start_with?('.') }.sort }
     end)
   rescue *FORGE_FAILURES => e
@@ -53,7 +46,7 @@ module AutoForgeTools
   end
 
   # A file that goes with a script (a README, settings, a dependency list).
-  def add_project_file(name: nil, file_name: nil, instructions: nil, workbench: nil)
+  def add_project_file(name: nil, file_name: nil, content: nil, workbench: nil)
     project = forge_project(name)
     return "❌ #{forge_none(name)}" unless project
     return '❌ A web application is one file; other files go with command-line tools only.' if project.web?
@@ -61,9 +54,8 @@ module AutoForgeTools
     return "❌ #{file_name} would make it a web application. Give another name." if file_name.casecmp?(AutoForge::Projects::PAGE)
     return "❌ #{file_name} is the script itself: change it with generate_application." if file_name.casecmp?(project.main.to_s)
     return "❌ #{file_name} would be taken for the script. Give another name." if AutoForge::Projects.as_script?(project, file_name)
-    return '❌ Say in instructions what the file is to hold.' if instructions.to_s.strip.empty?
 
-    AutoForge::Writer.new(method(:forge_code)).add(project, file_name, instructions.to_s)
+    AutoForge::Writer.add(project, file_name, content)
     forge_told(project, file_name, workbench, done: 'added')
   rescue *FORGE_FAILURES => e
     "❌ #{forge_reason(e)} The file was not written."
@@ -125,39 +117,5 @@ module AutoForgeTools
 
   def forge_reason(error)
     error.is_a?(SystemCallError) ? "A file could not be written or read (#{error.class.name.split('::').last})." : error.message
-  end
-end
-
-module AutoForgeOpenAITools
-  include AutoForgeTools
-  include Monadic::Agents::OpenAICodeAgent
-
-  def forge_code(prompt)
-    tab = Thread.current[:websocket_session_id]
-    # The agent tells how far it is only to a block.
-    call_openai_code(prompt: prompt, app_name: 'AutoForgeOpenAI') do |fragment|
-      WebSocketHelper.send_progress_fragment(fragment, tab) if defined?(WebSocketHelper)
-    end
-  end
-end
-
-module AutoForgeClaudeTools
-  include AutoForgeTools
-  include Monadic::Agents::ClaudeCodeAgent
-
-  # A whole page is long, and the thinking counts too.
-  MAX_TOKENS = 32_000
-
-  def forge_code(prompt)
-    call_claude_code(prompt: prompt, app_name: 'AutoForgeClaude', max_tokens: MAX_TOKENS)
-  end
-end
-
-module AutoForgeGrokTools
-  include AutoForgeTools
-  include Monadic::Agents::GrokCodeAgent
-
-  def forge_code(prompt)
-    call_grok_code(prompt: prompt, app_name: 'AutoForgeGrok', timeout: 900)
   end
 end

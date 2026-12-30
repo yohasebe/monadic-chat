@@ -60,8 +60,6 @@ RSpec.describe "Reads from the shared folder" do
   describe "AutoForge projects" do
     let(:projects) { AutoForge::Projects }
     let(:project) { File.join(@root, "auto_forge", "Tool_20261022_101112") }
-    let(:asked) { [] }
-    let(:writer) { AutoForge::Writer.new(->(prompt) { asked << prompt and { success: true, code: "#!/bin/sh\necho new\n" } }) }
 
     before do
       FileUtils.mkdir_p(project)
@@ -73,8 +71,8 @@ RSpec.describe "Reads from the shared folder" do
       File.symlink(@secret, File.join(project, "tool.sh"))
       expect(projects.find("Tool").main).to be_nil
       linked = projects::Project.new(name: "Tool_20261022_101112", path: project, main: "tool.sh")
-      expect { writer.change(linked, "x") }.to raise_error(AutoForge::Writer::Failed)
-      expect(asked).to eq([])
+      expect { AutoForge::Writer.replace(linked, "#!/bin/sh\necho new\n") }.to raise_error(AutoForge::Writer::Failed)
+      expect(File.read(@secret)).to include("OPENAI_API_KEY")
     end
 
     it "takes no folder behind a link for a project" do

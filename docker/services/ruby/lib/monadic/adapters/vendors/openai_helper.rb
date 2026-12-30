@@ -1757,6 +1757,8 @@ module OpenAIHelper
     chunk_count = 0
 
     state = {
+      app: app,
+      session: session,
       texts: {},
       tools: {},
       finish_reason: nil,
@@ -2031,6 +2033,8 @@ module OpenAIHelper
         state[:tools][item_id] ||= {}
         state[:tools][item_id]["arguments"] ||= ""
         state[:tools][item_id]["arguments"] += delta
+        call = state[:tools][item_id]
+        say_while_coming(state[:app], state[:session], call["call_id"] || item_id, call["name"], call["arguments"], &block)
       end
 
     when "response.function_call_arguments.done", "response.function_call.arguments.done", "response.function_call.done"

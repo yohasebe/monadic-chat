@@ -41,7 +41,7 @@ Test infrastructure and procedures:
 
 ### Feature Documentation
 In-depth documentation of specific features:
-- **[Auto Forge Internals](auto_forge_internals.md)** - Auto Forge architecture (orchestrator + provider code agents)
+- **[Auto Forge Internals](auto_forge_internals.md)** - Auto Forge architecture: projects, the check of a page, running an application
 - **[SSOT Normalization](ssot_normalization_and_accessors.md)** - Model specification normalization
 
 ### Frontend & Backend

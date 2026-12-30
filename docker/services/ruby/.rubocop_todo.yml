@@ -249,7 +249,6 @@ Performance/TimesMap:
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Performance/UnfreezeString:
   Exclude:
-    - 'apps/auto_forge/auto_forge_tools.rb'
     - 'lib/monadic/adapters/vendors/claude_helper.rb'
     - 'lib/monadic/adapters/vendors/cohere_helper.rb'
     - 'lib/monadic/adapters/vendors/deepseek_helper.rb'

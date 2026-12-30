@@ -17,7 +17,7 @@ RSpec.describe "A message after a reply that stopped before its end" do
   let(:queue) { Queue.new }
   let(:session) do
     { parameters: {}, messages: [], chat_id: Monadic::Workspace::Ids.generate(:chat),
-      tts_reply_ended: true, tts_text: "the reply that stopped" }
+      tts_reply_ended: true, tts_text: "the reply that stopped", calls_said: ["c1"] }
   end
   let(:runner) do
     Class.new do
@@ -40,6 +40,7 @@ RSpec.describe "A message after a reply that stopped before its end" do
       app.define_singleton_method(:api_request) do |_role, sess, &block|
         seen_by_app[:mark] = sess[:tts_reply_ended]
         seen_by_app[:text] = sess[:tts_text]
+        seen_by_app[:said] = sess[:calls_said]
         seen_by_app[:result] = tool_runner.run_tool_call("FakeApp", sess, "save_translation", { message: "Bonjour" },
                                                          call_id: "c1", error_text: ->(e) { e.message }).value
         block.call({ "type" => "fragment", "content" => "Bonjour" })
@@ -66,6 +67,7 @@ RSpec.describe "A message after a reply that stopped before its end" do
 
     expect(seen[:mark]).to be_nil
     expect(seen[:text]).to be_nil
+    expect(seen[:said]).to be_nil
     expect(seen[:result]).to eq({ success: true })
     expect(seen[:saved]).to eq("Bonjour")
   end

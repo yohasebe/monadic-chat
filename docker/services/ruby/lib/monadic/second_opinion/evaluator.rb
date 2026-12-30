@@ -143,7 +143,9 @@ module Monadic
         parameters = request(provider, model, prompt(provider, model, query, response, earlier: earlier, focus: focus),
                              configure: configure, temperature: temperature)
         begin
-          reply = (helper || helper_for(provider)).send_query(parameters, model: model)
+          reply = Monadic::Utils::Privacy::Words.sending(session, snapshot) do
+            (helper || helper_for(provider)).send_query(parameters, model: model)
+          end
           reply = snapshot.restore(reply) if snapshot && reply.is_a?(String)
         rescue StandardError => e
           log(provider, model, 'error')

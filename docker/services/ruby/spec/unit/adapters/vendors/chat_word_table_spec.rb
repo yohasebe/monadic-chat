@@ -472,6 +472,24 @@ RSpec.describe "A chat with a word table on a chat-shaped vendor" do
       expect(sent.map(&:last).join).not_to include("Ada Lovelace")
     end
 
+    it "does not send the history to compact again once the words change, and sends it hidden with them" do
+      posts = 0
+      answer = JSON.generate("id" => "r1", "model" => model, "status" => "completed",
+                             "output" => [{ "type" => "message", "role" => "assistant",
+                                            "content" => [{ "type" => "output_text", "text" => "Fine." }] }])
+      allow(HTTP.headers).to receive(:post) do |uri, json:|
+        sent << [uri.to_s, JSON.generate(json)]
+        posts += 1
+        table.confirm!("answered", "OTHER") if posts == 1
+        double("res", status: HTTP::Response::Status.new(posts == 1 ? 503 : 200), body: answer, code: 200, headers: {})
+      end
+      chat.api_request("user", session, disable_streaming: true) { |_| }
+      expect(sent.map(&:first)).to eq(["#{GrokHelper::API_ENDPOINT}/responses/compact", "#{GrokHelper::API_ENDPOINT}/responses"])
+      expect(sent.first.last).to include("answered")
+      expect(sent.last.last).to include("<<PERSON_1>>")
+      expect(sent.last.last).not_to include("answered")
+    end
+
     it "does not send the blob once the words change after it was made" do
       allow(chat).to receive(:apply_grok_compaction).and_wrap_original do |original, *args, **options|
         original.call(*args, **options).tap { table.confirm!("Grace Hopper", "PERSON") }

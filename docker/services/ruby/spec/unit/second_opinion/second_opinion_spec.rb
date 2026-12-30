@@ -122,6 +122,19 @@ RSpec.describe "A second opinion in a chat" do
 
   def function(name) = { "type" => "function", "function" => { "name" => name } }
 
+  it "is not sent again once the chat hides its first word while it is asked" do
+    session = new_session
+    current = []
+    allow(helper).to receive(:send_query) do
+      current << words.sending_current?
+      words.start!(session).confirm!("answer", "OTHER")
+      current << words.sending_current?
+      answer
+    end
+    evaluator.opinion(provider: "anthropic", model: "m", query: "q", response: "the answer", session: session)
+    expect(current).to eq([true, false])
+  end
+
   describe "the connection the offer was made on, and the reply that runs it" do
     it "sends nothing once the reply of the accepting turn was cancelled, and leaves the agreement unused" do
       session = new_session

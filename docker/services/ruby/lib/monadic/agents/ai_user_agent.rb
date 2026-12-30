@@ -132,7 +132,7 @@ module AIUserAgent
         end
       end
       # Send query to get AI user response with explicit model parameter
-      result = app_instance.send_query(options, model: model)
+      result = words.sending(session, snapshot) { app_instance.send_query(options, model: model) }
 
       # Check for provider-specific error patterns (an error is never offered
       # as a suggestion)

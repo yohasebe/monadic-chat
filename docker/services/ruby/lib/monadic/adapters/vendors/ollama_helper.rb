@@ -298,6 +298,7 @@ module OllamaHelper
         end
         target_uri = "#{current_endpoint}/chat"
 
+        words_unchanged!
         res = http.timeout(connect: open_timeout,
                            write: write_timeout,
                            read: read_timeout).post(target_uri, json: body)

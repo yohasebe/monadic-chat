@@ -32,6 +32,7 @@ beforeEach(() => {
   createDOMElement('div', 'discourse');
 
   // Mock global functions
+  window.escapeHtml = require('../../docker/services/ruby/public/js/monadic/text-utils').escapeHtml;
   global.updateToolStatus = jest.fn();
   global.getTranslation = jest.fn((key, fallback) => fallback);
   global.setAlert = jest.fn();
@@ -151,6 +152,35 @@ describe('ws-tool-handler', () => {
   });
 
   describe('handleWait', () => {
+    const NAME = 'Compare <b id="made">a</b> & b';
+
+    it.each([
+      ['a message of an agent', { content: NAME, source: 'SecondOpinion' }],
+      ['one with the minutes', { content: NAME, source: 'SomeAgent', minutes: 1 }],
+      ['the steps', { content: 'Working', source: 'ParallelDispatch', step_progress: { current: 0, steps: [NAME] } }],
+      ['the heading above the steps', { content: NAME, source: 'ParallelDispatch', step_progress: { current: 0, steps: ['a'] } }],
+      ['the parallel tasks', { content: 'Working', source: 'ParallelDispatch', parallel_progress: { completed: 0, total: 1, task_names: [NAME] } }]
+    ])('shows %s as text', (_what, message) => {
+      handlers.handleWait({ type: 'wait', ...message });
+      const card = document.querySelector('#temp-card .card-text');
+      expect(card.textContent).toContain(NAME);
+      expect(card.querySelector('#made')).toBeNull();
+    });
+
+    it('hands the status row text, with the icon the message begins with', () => {
+      handlers.handleWait({ content: `<i class='fas fa-clipboard-check'></i> ${NAME}` });
+      const row = document.createElement('div');
+      row.innerHTML = setAlert.mock.calls[0][0];
+      expect(row.textContent).toBe(` ${NAME}`);
+      expect(row.querySelectorAll('*')).toHaveLength(1);
+      expect(row.querySelector('i').className).toBe('fas fa-clipboard-check');
+    });
+
+    it('takes no icon with anything more than its class', () => {
+      handlers.handleWait({ content: "<i class='fas' onclick='x()'></i> Working" });
+      expect(setAlert.mock.calls[0][0]).not.toContain('<');
+    });
+
     it('sets callingFunction to true', () => {
       handlers.handleWait({ content: 'Processing...' });
       expect(window.callingFunction).toBe(true);

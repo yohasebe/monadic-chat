@@ -215,6 +215,8 @@
     - Voice Interpreter shows the reply with Gemini, and with Grok also when a language was set
     - Live Conversation with GPT-Live does not greet again when a chat goes on
     - Live Conversation keeps your last words in the chat when the connection is lost or the provider ends the conversation
+    - When you add a word to `Anonymize` while a failed request waits to be sent again, the request is not sent again: send your message again
+    - Names in the progress of a reply are shown as they are written
     - With `Conversation Language` on `Automatic`, an app that speaks first begins in the language of the interface
     - An app that speaks first introduces itself as that app, not as Chat
     - The speaking style the AI writes for the voice no longer appears in a reply that used a tool

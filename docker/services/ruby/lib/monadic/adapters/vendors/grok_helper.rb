@@ -1215,6 +1215,7 @@ module GrokHelper
           tools[item_id] ||= {}
           tools[item_id]["arguments"] ||= ""
           tools[item_id]["arguments"] += delta
+          say_while_coming(app, session, tools[item_id]["call_id"] || item_id, tools[item_id]["name"], tools[item_id]["arguments"], &block)
         end
 
       when "response.function_call_arguments.done", "response.function_call.arguments.done", "response.function_call.done"

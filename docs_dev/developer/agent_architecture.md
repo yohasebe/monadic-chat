@@ -54,7 +54,7 @@ They are `conditional` groups in `shared_tools/registry.rb`; `available_when` ca
 | `ClaudeCodeAgent` | `call_claude_code(prompt:, app_name:, max_tokens:, temperature:, reasoning_effort:)` | `ModelSpec.default_code_model("anthropic")` | — |
 | `GrokCodeAgent` | `call_grok_code(prompt:, app_name:, timeout:, model:)` | `ModelSpec.default_code_model("xai")` | `GROK_CODE_TIMEOUT`, default 300 s |
 
-Each is used only by the app variants of its own provider: Code Interpreter, Coding Assistant and Research Assistant tools, and AutoForge (wired in `apps/auto_forge/auto_forge_tools.rb`). They do not retry.
+Each is used only by the app variants of its own provider: Code Interpreter, Coding Assistant and Research Assistant tools. All three also serve `monadic_generate_code` of Conduit. They do not retry.
 
 ## Conversation Agents
 

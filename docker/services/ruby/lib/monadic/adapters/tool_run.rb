@@ -59,7 +59,8 @@ module ToolRun
   #   returned (the result is given).
   #
   # What a tool that takes a while has the reply say first (SayFirst) goes
-  # to the block as `tool_says` just before the tool runs.
+  # to the block as `tool_says` just before the tool runs, unless the call
+  # said it while its arguments were coming (say_while_coming).
   #
   # The reply's text is taken from the tool an app names for it
   # (tts_target): when that tool succeeded, the reply ends with it, and the
@@ -83,11 +84,7 @@ module ToolRun
             ErrorPatternDetector.repeat_refusal(session, function_name, arguments)
     value ||= begin
       given = tool_arguments_as_taken(app, session, function_name, arguments, settings)
-      if said
-        # Text of the reply, not an argument: tokens such as ${SHARED} stay.
-        said = Monadic::Utils::Privacy::Words.put_back(said)
-        block&.call({ "type" => "tool_says", "content" => said })
-      end
+      tool_says(said, &block) if said && !session[:calls_said]&.delete(call_id)
       if function_name == 'request_tool'
         Monadic::Utils::ProgressiveToolManager.handle_request_tool(
           session: session, app_name: app, app_settings: settings || {}, argument_hash: given
@@ -125,6 +122,21 @@ module ToolRun
                stop: handle_function_error(session, value, function_name, &block))
   end
 
+  # Shows the sentence of a call (SayFirst) as soon as it has come: the
+  # arguments after it can be a whole file, which takes minutes to write.
+  # so_far: the arguments up to now (JSON). Nothing is said for a tool
+  # that is not offered.
+  def say_while_coming(app, session, call_id, function_name, so_far, &block)
+    return if session[:calls_said]&.include?(call_id)
+
+    said = MonadicSharedTools::SayFirst.beginning(function_name, so_far)
+    return if said.to_s.empty? || session[:tts_reply_ended] ||
+              Monadic::Utils::ToolDispatchGuard.refusal(session, app, function_name)
+
+    (session[:calls_said] ||= []) << call_id
+    tool_says(said, &block)
+  end
+
   # The image the tool call just run put on the work screen for this reply,
   # or nil; taken once. The round then gives every call it did not run
   # Offered.not_executed and ends with Offer.end_reply.
@@ -133,6 +145,11 @@ module ToolRun
   end
 
   private
+
+  # Text of the reply, not an argument: tokens such as ${SHARED} stay.
+  def tool_says(sentence, &block)
+    block&.call({ "type" => "tool_says", "content" => Monadic::Utils::Privacy::Words.put_back(sentence) })
+  end
 
   # The arguments of a call (JSON, or a Hash where the provider gives one) as
   # a Hash by Symbol, without those the model left out by giving null; nil

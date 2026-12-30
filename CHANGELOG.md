@@ -52,7 +52,7 @@
     - Image Generator and Video Generator work from images on the work screen: **put the image there, or name a file of the shared folder for the AI to open it**
     - The AI can change one part of a text file without writing the whole file again
     - Deleting a turn takes the files its reply wrote to the chat's trash, and puts back those it changed
-    - Auto Forge has the tools of Chat, builds without a plan to approve, shows the application on the work screen, and checks each web application it makes or changes
+    - Auto Forge has the tools of Chat, builds without a plan to approve, writes the code with the model you chat with, shows the application on the work screen, and checks each web application it makes or changes
     - Jupyter Notebook has the tools of Chat; it changes and runs the notebooks made in the chat: **open a notebook of your own in JupyterLab to change or run it**
     - JupyterLab is an install option, off by default, and asks for a token when it is not opened from the app: **to keep using it, turn on `JupyterLab` in Install Options and rebuild the Python container**
     - `${LAST_GENERATED_IMAGE}` is removed

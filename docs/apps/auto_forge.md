@@ -1,6 +1,6 @@
 # Auto Forge
 
-Auto Forge builds single-file web applications and command-line tools from your description. The model you chat with plans the work and talks with you, and a code generation model of the same provider writes the code.
+Auto Forge builds single-file web applications and command-line tools from your description. The model you chat with plans the work, writes the code and checks it.
 
 Auto Forge is available with OpenAI, Anthropic (Claude), and xAI (Grok). It needs the API key of the provider you use.
 
@@ -14,7 +14,7 @@ Examples of web applications: calculators, to-do lists that keep their data in t
 ## How to Use
 
 1. Select **Auto Forge** under the provider you want to use, and describe what you want to build: its name, what it does, and its features. Auto Forge settles small matters itself and tells you how; it asks only about what would change the whole
-2. Auto Forge has the code written. A complex application can take a few minutes; progress is shown in the chat while it runs. The file is shown on the [work screen](../basic-usage/web-interface.md#work-screen)
+2. Auto Forge says what it is about to make and writes the code. A complex application can take a few minutes. The file is shown on the [work screen](../basic-usage/web-interface.md#work-screen)
 3. A new web application normally opens in the **Browser** tab when the reply ends, and you can use it there ([Using a Web Application](#using-a-web-application)); the **Files** tab draws the page without running its scripts
 4. Ask for changes to improve it or add features. You can also mark a place on the work screen and say what to change there
 
@@ -52,7 +52,7 @@ After it makes or changes a web application, Auto Forge opens it in Chrome in th
 - The loading time
 - A screenshot of the page, shown in the [work screen](../basic-usage/web-interface.md#work-screen), where the AI can look at it
 
-When something is wrong, Auto Forge has it corrected and checks again. The check runs the application the way the work screen does, in a browser of its own with no saved data; one you have open is not touched. It does not press buttons or fill in forms: try the application yourself.
+When something is wrong, Auto Forge corrects it and checks again. The check runs the application the way the work screen does, in a browser of its own with no saved data; one you have open is not touched. It does not press buttons or fill in forms: try the application yourself.
 
 ## Where Projects Are Saved
 
@@ -80,6 +80,6 @@ Project names can contain characters of any language.
 
 ## Troubleshooting
 
-- **No files appear yet**: code generation can take a few minutes for a complex application. Wait until the progress in the chat finishes
+- **No files appear yet**: writing the code can take a few minutes for a complex application. Wait until the reply ends
 - **"Selenium container is not running"**: the Selenium container starts with Monadic Chat. Check the console for errors at startup, and restart Monadic Chat
 - **"Project not found"**: ask Auto Forge to list the projects of the chat and use the exact project name

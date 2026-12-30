@@ -1511,6 +1511,7 @@ module ClaudeHelper
           fragment = json.dig("delta", "partial_json").to_s
 
           tool_calls.last["input"] << fragment
+          say_while_coming(app, session, tool_calls.last["id"], tool_calls.last["name"], tool_calls.last["input"], &block)
           
           # Debug logging for tool input accumulation
           Monadic::Utils::ExtraLogger.log { "[Tool Input Fragment] Length: #{fragment.length}\n[Tool Input Total] Length: #{tool_calls.last["input"].length}" }

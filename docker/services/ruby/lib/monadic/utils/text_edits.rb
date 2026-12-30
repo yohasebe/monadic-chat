@@ -10,15 +10,6 @@ module Monadic
       class Refused < StandardError; end
 
       LIMIT = 100
-      # Edits as a model writes them in a reply, one block each.
-      BLOCK = /^<{7} SEARCH[ \t]*\r?\n(.*?)^={7}[ \t]*\r?\n(.*?)^>{7} REPLACE[ \t]*$/m
-      BLOCK_FORM = <<~TEXT.gsub(/^\|/, '').strip
-        |<<<<<<< SEARCH
-        |the lines to change, copied exactly as they are now
-        |=======
-        |the lines that take their place
-        |>>>>>>> REPLACE
-      TEXT
 
       module_function
 
@@ -39,15 +30,6 @@ module Monadic
           at = stop
         end
         made << text[at..]
-      end
-
-      # The edits written as blocks in reply, or nil when it has none. One
-      # that is not whole refuses them all.
-      def blocks(reply)
-        found = reply.to_s.scan(BLOCK)
-        raise Refused, 'An edit is not whole.' if reply.to_s.gsub(BLOCK, '').match?(/^(?:<{7} SEARCH|>{7} REPLACE)/)
-
-        found.empty? ? nil : found.map { |part| part.map { |lines| lines.sub(/\r?\n\z/, '') } }
       end
 
       def span(text, old, new, number)

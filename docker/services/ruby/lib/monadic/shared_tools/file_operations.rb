@@ -12,6 +12,7 @@ require 'fileutils'
 require_relative '../utils/shared_path_guard'
 require_relative '../utils/text_edits'
 require_relative '../workspace/chat_files'
+require_relative '../workspace/seen_files'
 require_relative '../workbench/made'
 require_relative '../workbench/revision'
 
@@ -42,6 +43,7 @@ module MonadicSharedTools
       # they cannot be sent to the model as a tool's result.
       raise NotText unless content.valid_encoding? && !content.include?("\0")
 
+      Monadic::Workspace::SeenFiles.note(place.relative, content)
       {
         success: true,
         filepath: place.relative,
@@ -148,6 +150,8 @@ module MonadicSharedTools
       copied = source.relative != place.relative
       guard.mkdir_p!(File.dirname(place.full), strict: true)
       recorded(copied ? place.relative : kept, workbench, new: copied) { guard.write_file!(place.full, changed, strict: true) }
+      # What the user changed elsewhere in the file is still unread.
+      Monadic::Workspace::SeenFiles.note(place.relative, changed) if Monadic::Workspace::SeenFiles.seen?(source.relative, text)
 
       result = { success: true, saved_as: place.relative, execution_path: place.container_path,
                  line: text[0...text.index(old)].count("\n") + 1, lines: changed.lines.count }

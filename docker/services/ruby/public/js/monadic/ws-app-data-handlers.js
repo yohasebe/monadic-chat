@@ -170,7 +170,6 @@ function updateAppAndModelSelection(parameters) {
   // Mark import flow to preserve app/model/group during proceedWithAppChange
   if (typeof window !== 'undefined') {
     window.isImporting = true;
-    window.lastImportTime = Date.now();
   }
   // Only update if the values are not already set correctly
   const appsSelect = $id("apps");
@@ -247,20 +246,8 @@ function handleAppsMessage(data) {
         window.updateAppBadges(currentApp);
       }
 
-      // If this is after a reset, re-initialize the app
-      // Check if parameters message hasn't been received yet. An import's
-      // app list is followed by the imported parameters, which select the
-      // app; re-selecting the one shown now would move the tab off the
-      // imported chat.
-      if (!data["from_parameters"] && !fromParamUpdate && !data["from_import"]) {
-        // Re-initialize the current app with proceedWithAppChange
-        setTimeout(function() {
-          if (typeof window.proceedWithAppChange === 'function') {
-            window.proceedWithAppChange(currentApp);
-          }
-        }, 100);
-      }
     }
+    if (!fromParamUpdate && !data["from_import"]) window.appAwaitingSettings = currentApp;
   } else {
     // Persist full app data to the global map so downstream code can read system_prompt, etc.
     try {
@@ -615,96 +602,13 @@ function handleAppsMessage(data) {
           window.updateAppBadges(firstValidApp);
         }
 
-        // Call proceedWithAppChange directly to ensure proper initialization
-        // Use setTimeout to ensure DOM and all dependencies are ready
-        if (!fromParamUpdate) {
-          setTimeout(function() {
-            const recentlyImported = (typeof window !== 'undefined' && window.lastImportTime) ? (Date.now() - window.lastImportTime < 1000) : false;
-            const isImportingNotRestoring = window.isImporting && !window.isRestoringSession;
-            window.logTL && window.logTL('apps_first_timeout', {
-              recentlyImported,
-              hasCurrentValidSelection,
-              firstValidApp,
-              isRestoringSession: window.isRestoringSession,
-              isImportingNotRestoring,
-              willProceed: !(isImportingNotRestoring || recentlyImported)
-            });
-            // Skip only during import (when NOT restoring session), not during session restoration
-            if (typeof window !== 'undefined' && (isImportingNotRestoring || recentlyImported)) {
-              return;
-            }
-            window.logTL && window.logTL('auto_select_app', { firstValidApp });
-            if (typeof window.proceedWithAppChange === 'function') {
-              // Ensure flag is set before calling proceedWithAppChange
-              // This guarantees confirmation dialog is skipped when syncing from server
-              // Check if variable is defined before using it
-              if (typeof hasCurrentAppFromServer !== 'undefined' && hasCurrentAppFromServer) {
-                window.currentAppFromServer = firstValidApp;
-              }
-              // Call proceedWithAppChange directly for reliable initialization
-              window.proceedWithAppChange(firstValidApp);
-              window.logTL && window.logTL('proceedWithAppChange_called_from_apps', { app: firstValidApp });
-
-            } else {
-              // Fallback to triggering change event if function not available
-              $dispatch(appsSelect, 'change');
-              window.logTL && window.logTL('apps_change_triggered');
-            }
-          }, 100);
-        }
       }
     }
 
-  // One-time initialization: if first APPS build resulted in a selected value but we didn't auto-select above
-  // (e.g., because hasCurrentValidSelection was true due to default selection), explicitly initialize.
-  if (!fromParamUpdate) {
-    setTimeout(function() {
-      try {
-        const isImportingNotRestoring = window.isImporting && !window.isRestoringSession;
-        const currentAppsVal = appsSelect ? appsSelect.value : null;
-        window.logTL && window.logTL('apps_second_timeout_check', {
-          appsMessageCount: window.appsMessageCount,
-          importRequestedApp,
-          initialAppLoaded: window.initialAppLoaded,
-          selectedApp: currentAppsVal,
-          isImporting: window.isImporting,
-          isRestoringSession: window.isRestoringSession,
-          isImportingNotRestoring,
-          willProceed: (!importRequestedApp && !window.initialAppLoaded && !isImportingNotRestoring)
-        });
-        // Skip during import (when NOT restoring session), but allow during session restoration.
-        // initialAppLoaded is the real guard: a count===1 check read at fire
-        // time breaks when a WS reconnect delivers APPS twice within 150ms —
-        // both timers then see count===2 and BOTH skip, leaving the app
-        // (and the workflow viewer) uninitialized.
-        if (!fromParamUpdate && !importRequestedApp && !window.initialAppLoaded && !isImportingNotRestoring) {
-          const sel = currentAppsVal;
-          if (sel) {
-            window.logTL && window.logTL('proceedWithAppChange_on_first_selected', { app: sel });
-            if (typeof window.proceedWithAppChange === 'function') {
-              window.proceedWithAppChange(sel);
-              // Set flag AFTER proceedWithAppChange completes
-              window.initialAppLoaded = true;
-            } else {
-              $dispatch(appsSelect, 'change');
-              window.initialAppLoaded = true;
-            }
-          }
-        } else {
-          window.logTL && window.logTL('apps_second_timeout_skipped', {
-            importRequestedApp,
-            selectedApp: currentAppsVal,
-            fromParamUpdate,
-            appsMessageCount: window.appsMessageCount,
-            initialAppLoaded: window.initialAppLoaded,
-            isImportingNotRestoring
-          });
-        }
-      } catch (e) {
-        console.error('Error in second timeout:', e);
-      }
-    }, 150);
-  }
+    // The settings the server sends next decide the app (setUpShownApp).
+    if (!fromParamUpdate && !importRequestedApp && !data["from_import"]) {
+      window.appAwaitingSettings = appsSelect ? appsSelect.value : null;
+    }
 
     // Update the AI User provider dropdown if the function is available
     if (typeof window.updateAvailableProviders === 'function') {
@@ -719,25 +623,12 @@ function handleAppsMessage(data) {
   // Set originalParams to the first valid app or Chat if available
   window.originalParams = apps["Chat"] || apps[appsSelect ? appsSelect.value : null] || {};
 
-  // Process pending parameters if any
-  if (window.pendingParameters) {
-    const params = window.pendingParameters;
+  // Settings that came before the list
+  const pending = window.pendingParameters;
+  if (pending) {
     window.pendingParameters = null;
-
-    // Process the stored parameters after a delay to ensure DOM is ready
-    if (params.app_name) {
-      window.loadedApp = params.app_name;
-      window.logTL && window.logTL('pending_parameters_found', { app: params.app_name });
-      // Add delay to ensure dropdown is fully populated
-      setTimeout(() => {
-        // Call loadParams which will handle the app and model selection
-        if (typeof loadParams === 'function') {
-          loadParams(params, "loadParams");
-        } else if (typeof window.loadParams === 'function') {
-          window.loadParams(params, "loadParams");
-        }
-      }, 100);
-    }
+    window.apps = apps;
+    handleParametersMessage({ content: pending });
   } else {
     // Only reset params if we don't have pending parameters to load
     // AND if we're not in a loaded session (after import)
@@ -784,6 +675,47 @@ function handleAppsMessage(data) {
 }
 
 /**
+ * Shows the app of the session, once the app list and the session's settings
+ * are both there. The session's app and settings go over what the page shows,
+ * also after a reconnection, and the server is not told of them again: an
+ * answer may be of a session left meanwhile, whose app would begin a new chat
+ * there. It is told of the app shown when the session has none yet.
+ * @param {Object} settings - The session's settings; may be empty
+ * @returns {boolean} Whether there is nothing more to do with the settings
+ */
+function setUpShownApp(settings) {
+  // Settings that name an app are the session's also when their list has been
+  // used up by others (two answers at once).
+  const appsEl = $id("apps");
+  const shown = window.appAwaitingSettings || (settings["app_name"] && appsEl ? appsEl.value : null);
+  if (!shown) return false;
+  // The page's own preparation is still going on; it comes back here.
+  if (typeof window.proceedWithAppChange !== 'function') {
+    window.settingsAwaitingPage = settings;
+    return true;
+  }
+  window.appAwaitingSettings = null;
+  const named = settings["app_name"];
+  const known = !!(window.apps || {})[named];
+  if (known) {
+    const showsIt = window.initialAppLoaded && named === shown &&
+      typeof window.showsSettings === 'function' && window.showsSettings(settings);
+    if (!showsIt) window.proceedWithAppChange(named, { settings });
+    // Chosen again once the chat it was used in is there (handlePastMessages).
+    window.sessionBehavior = { app: named, name: settings["behavior"] };
+  } else if (!window.initialAppLoaded) {
+    window.proceedWithAppChange(shown);
+  }
+  window.initialAppLoaded = true;
+  // Told of another app, the server would begin a new chat: with the session's
+  // own not there any more, it is told once the user chooses one.
+  window.sessionAppGone = !!named && !known;
+  window.settingsInSync = !window.sessionAppGone;
+  if (!named && typeof window.broadcastParamsUpdate === 'function') window.broadcastParamsUpdate('app_change');
+  return true;
+}
+
+/**
  * Handle "parameters" WebSocket message.
  * Loads session parameters, handles model selection, and manages import/restore flows.
  * @param {Object} data - Message data with content (parameters object)
@@ -795,9 +727,9 @@ const IMPORT_KEPT_PARAMS = ['app_name', 'model', 'initiate_from_assistant', 'aut
 function handleParametersMessage(data) {
   const apps = window.apps || {};
 
-  // Check if we have valid content
+  // A session with no settings yet: the app shown starts as it is defined.
   if (!data["content"] || Object.keys(data["content"]).length === 0) {
-    return 'skip';
+    return setUpShownApp({}) ? undefined : 'skip';
   }
 
   const fromParamUpdate = data["from_param_update"] === true;
@@ -806,8 +738,10 @@ function handleParametersMessage(data) {
   // These are echoes of our own changes and shouldn't reset UI state
   if (fromParamUpdate) {
     // Just update the local params object without resetting UI
+    // (an answer about an app left meanwhile is not taken)
     if (typeof params !== 'undefined') {
-      Object.assign(params, data["content"]);
+      const names = [data["content"]["app_name"], params["app_name"]].filter(Boolean);
+      if (new Set(names).size < 2) Object.assign(params, data["content"]);
     }
     return 'param_update';
   }
@@ -817,6 +751,8 @@ function handleParametersMessage(data) {
   if (window.OwnInstructions) window.OwnInstructions.fromServer(data["content"], data["from_import"] === true);
 
   if (data["from_import"]) {
+    window.appAwaitingSettings = null;
+    window.sessionAppGone = false;
     if (typeof setAutoSpeechSuppressed === 'function') {
       setAutoSpeechSuppressed(true, { reason: 'parameters import' });
     }
@@ -851,10 +787,11 @@ function handleParametersMessage(data) {
     return 'pending';
   }
 
+  if (data["content"]["app_name"]) window.loadedApp = data["content"]["app_name"];
+  if (!data["from_import"] && setUpShownApp(data["content"])) return;
+
   // Only process if we have an app_name
   if (data["content"]["app_name"]) {
-
-    window.loadedApp = data["content"]["app_name"];
 
     // Call loadParams which will handle everything including model selection
     window.logTL && window.logTL('parameters_received', {
@@ -959,8 +896,8 @@ function handleParametersMessage(data) {
       }
     }
 
-    // Mark as initialized to prevent duplicate initialization from timeout blocks
     window.initialAppLoaded = true;
+    window.settingsInSync = true;
     return;
   }
 
@@ -1076,6 +1013,7 @@ window.WsAppDataHandlers = {
   updateAppAndModelSelection,
   handleAppsMessage,
   handleParametersMessage,
+  setUpShownApp,
   normalizeGroupId
 };
 

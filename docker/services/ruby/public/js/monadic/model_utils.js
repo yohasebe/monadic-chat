@@ -548,6 +548,23 @@ function getDefaultModelForApp(appConfig, availableModels) {
 }
 
 /**
+ * The model to use for one a session was kept with: its successor, told to
+ * the user, when it is deprecated and has one.
+ * @param {String|null} model
+ * @returns {String|null}
+ */
+function migratedModel(model) {
+  const successor = model && isModelDeprecated(model) ? getModelSuccessor(model) : null;
+  if (!successor) return model;
+  setTimeout(() => {
+    if (typeof setAlert === 'function') {
+      setAlert(`<i class="fas fa-exchange-alt"></i> Model "${model}" has been replaced with "${successor}" (deprecated model).`, "info");
+    }
+  }, 1000);
+  return successor;
+}
+
+/**
  * The model the page had before it was loaded again (window.restoredModel),
  * given once and only to the app it was chosen in.
  * @param {String} appName - The app being shown
@@ -563,5 +580,5 @@ function takeRestoredModel(appName, availableModels) {
 
 // Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { getModelsForApp, getDefaultModelForApp, isModelDeprecated, getModelSuccessor, isModelUiHidden, filterModelsForAllMode, appOffersSpeechToSpeech, takeRestoredModel };
+  module.exports = { getModelsForApp, getDefaultModelForApp, isModelDeprecated, getModelSuccessor, isModelUiHidden, filterModelsForAllMode, appOffersSpeechToSpeech, migratedModel, takeRestoredModel };
 }

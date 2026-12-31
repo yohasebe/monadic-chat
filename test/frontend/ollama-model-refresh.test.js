@@ -40,7 +40,7 @@ describe('refreshOllamaModels', () => {
     expect(JSON.parse(window.apps.CodingAssistantOllama.models)).toEqual(['gpt-oss:20b', 'qwen3:30b']);
     expect(JSON.parse(window.apps.ChatOpenAI.models)).toEqual(['gpt-6.1-sol']);
     expect(window.modelSpec['qwen3:30b']).toEqual({ tool_capability: true });
-    expect(window.proceedWithAppChange).toHaveBeenCalledWith('ChatOllama');
+    expect(window.proceedWithAppChange).toHaveBeenCalledWith('ChatOllama', { settings: null });
   });
 
   it('takes what the models can do when the list is the same and the page held the names alone', async () => {
@@ -48,11 +48,22 @@ describe('refreshOllamaModels', () => {
     installed['gpt-oss:20b'] = { tool_capability: true, supports_thinking: true };
     expect(await window.refreshOllamaModels('ChatOllama')).toBe(true);
     expect(window.modelSpec['gpt-oss:20b']).toEqual({ tool_capability: true, supports_thinking: true });
-    expect(window.proceedWithAppChange).toHaveBeenCalledWith('ChatOllama');
+    expect(window.proceedWithAppChange).toHaveBeenCalledWith('ChatOllama', { settings: null });
 
     window.proceedWithAppChange.mockClear();
     expect(await window.refreshOllamaModels('ChatOllama')).toBe(false);
     expect(window.proceedWithAppChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps what is chosen in the app, and tells the server what it came to', async () => {
+    global.params = { app_name: 'ChatOllama', model: 'gpt-oss:20b', temperature: 0.2 };
+    window.broadcastParamsUpdate = jest.fn();
+    installed['qwen3:30b'] = { tool_capability: true };
+    expect(await window.refreshOllamaModels('ChatOllama')).toBe(true);
+    expect(window.proceedWithAppChange).toHaveBeenCalledWith('ChatOllama', { settings: { app_name: 'ChatOllama', model: 'gpt-oss:20b', temperature: 0.2 } });
+    expect(window.broadcastParamsUpdate).toHaveBeenCalledTimes(1);
+    delete global.params;
+    delete window.broadcastParamsUpdate;
   });
 
   it('does not set the page back to an app left while Ollama was asked', async () => {
@@ -69,7 +80,7 @@ describe('refreshOllamaModels', () => {
     installed['qwen3:30b'] = { tool_capability: true };
     expect(await window.refreshOllamaModels('ChatOllama')).toBe(true);
     expect(window.proceedWithAppChange).toHaveBeenCalledTimes(1);
-    expect(window.proceedWithAppChange).toHaveBeenCalledWith('CodingAssistantOllama');
+    expect(window.proceedWithAppChange).toHaveBeenCalledWith('CodingAssistantOllama', { settings: null });
   });
 
   it('does nothing for an app of another provider', async () => {

@@ -104,6 +104,9 @@ function broadcastParamsUpdate(reason = null) {
   }
 
   if (isParamBroadcastSuppressed()) return;
+  // Until the page has the session's settings of this connection
+  // (setUpShownApp), what the form holds is not the session's.
+  if (!window.settingsInSync) return;
   if (typeof window.ws === 'undefined' || !window.ws || window.ws.readyState !== WebSocket.OPEN) return;
   if (typeof params === 'undefined' || !params) return;
 
@@ -280,15 +283,10 @@ document.addEventListener("DOMContentLoaded", async function () {
       window.SessionState.restore();
 
       // Set flag to prevent app change confirmation during restoration
-      window.isRestoringSession = true;
-
-      // Reset app initialization flags to allow re-initialization
-      window.initialAppLoaded = false;
-      window.appsMessageCount = 0;
+      if (!window.initialAppLoaded) window.isRestoringSession = true;
 
       // Clear import flag to prevent it from interfering with restoration
       window.isImporting = false;
-      window.lastImportTime = null;
 
       // Check if user requested a reset - if so, skip message restoration only
       const shouldSkipMessageRestoration = window.SessionState.shouldForceNewSession();
@@ -304,17 +302,12 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
       }
 
-      // Get restored model
-      const restoredModel = window.SessionState.app.model;
-      if (restoredModel) {
-        // Store for later use when model dropdown is populated
-        window.restoredModel = restoredModel;
-      }
-
       // Render restored messages to UI (skip if reset was requested)
       const restoredMessages = window.SessionState.getMessages();
 
-      if (!shouldSkipMessageRestoration && restoredMessages && restoredMessages.length > 0) {
+      // Not over the server's, which may have come first
+      const serverMessagesShown = !!document.querySelector("#discourse .card");
+      if (!shouldSkipMessageRestoration && !serverMessagesShown && restoredMessages && restoredMessages.length > 0) {
         restoredMessages.forEach(msg => {
           if (!msg || !msg.role) {
             console.warn('[Session] Skipping invalid message:', msg);
@@ -616,7 +609,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   ["send", "clear", "voice", "tts-voice", "ui-language", "prompt-toggle-assistant", "prompt-toggle-aiuser", "check-auto-speech", "check-easy-submit"].forEach(function(id) {
     var el = $id(id);
-    if (el) el.disabled = true;
+    if (el && !window.verified) el.disabled = true;
   });
   // Keep TTS speed control always enabled as it's used by multiple TTS providers
   var ttsSpeedEl = $id("tts-speed");
@@ -990,6 +983,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // One suggestion at a time: a second press while one is being
         // written does nothing (the server would refuse it too).
         if (aiUserHandler && typeof aiUserHandler.isWaiting === 'function' && aiUserHandler.isWaiting()) return;
+        if (window.asksForGoneApp()) return;
         if (window.WordTable && window.WordTable.holdSend(() => { aiUserButton.click(); })) return;
 
         // Force enable AI User
@@ -1749,6 +1743,9 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
+    // The app shown in place of one not there any more, chosen itself
+    if (this.value === lastApp && window.asksForGoneApp()) return;
+
     // Skip confirmation during session restoration
     if (window.isRestoringSession) {
       const selectedAppValue = this.value;
@@ -1886,9 +1883,53 @@ document.addEventListener("DOMContentLoaded", function () {
     showMenuPane();
   });
   
-  // Function to handle the actual app change
+  // What a session keeps of the choices made in its app; the rest is the
+  // app's definition.
+  const KEPT_SETTINGS = ['model', 'reasoning_effort', 'reasoning_content', 'show_thinking', 'temperature',
+    'presence_penalty', 'frequency_penalty', 'max_tokens', 'context_size', 'easy_submit', 'auto_speech',
+    'initiate_from_assistant', 'initial_prompt', 'ai_user_initial_prompt', 'behavior'];
+
+  // Shows an app: as it is defined, or with the settings of the session it is
+  // open in (`settings`), which the server has already and is not told again.
   // Make it globally accessible for initialization from websocket.js
-  window.proceedWithAppChange = function proceedWithAppChange(appValue) {
+  window.proceedWithAppChange = function proceedWithAppChange(appValue, { settings = null } = {}) {
+    if (!settings) {
+      // An app in place of the session's, which is not there any more
+      if (window.sessionAppGone) {
+        window.sessionAppGone = false;
+        window.settingsInSync = true;
+      }
+      showApp(appValue, null);
+      return;
+    }
+    window.suppressParamBroadcastCount = (window.suppressParamBroadcastCount || 0) + 1;
+    try {
+      showApp(appValue, settings);
+    } finally {
+      window.suppressParamBroadcastCount = Math.max(0, window.suppressParamBroadcastCount - 1);
+    }
+  };
+
+  // The session's app is not there any more (sessionAppGone): going on in the
+  // app shown begins a new chat, which the user confirms as a change of app.
+  // True while that is asked.
+  window.asksForGoneApp = function () {
+    if (!window.sessionAppGone) return false;
+    const dialog = $id("appChangeConfirmation");
+    dialog.dataset.newApp = $id("apps").value;
+    window.MonadicDialog.of(dialog).open();
+    return true;
+  };
+
+  // Whether the form holds these settings of a session already.
+  window.showsSettings = function (settings) {
+    const form = sanitizeParamsForSync(params) || {};
+    // (the behavior is chosen again with the messages)
+    return KEPT_SETTINGS.every((key) => key === 'behavior' || settings[key] === undefined || settings[key] === null ||
+      String(settings[key]) === String(form[key]));
+  };
+
+  function showApp(appValue, settings) {
     if (window.CardDeletion) window.CardDeletion.cancel();
     // Guard: skip if appValue is null/undefined or app not found in apps object
     if (!appValue || !apps || !apps[appValue]) {
@@ -1938,7 +1979,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Skip early return during initial load or session restoration
     // to ensure proper initialization even if messages already exist
-    if (messages.length > 0) {
+    if (messages.length > 0 && !settings) {
       if (appValue === lastApp && window.initialAppLoaded) {
         return;
       }
@@ -1946,6 +1987,11 @@ document.addEventListener("DOMContentLoaded", function () {
     lastApp = appValue;
     // Also update window.lastApp to keep them in sync
     window.lastApp = appValue;
+    // The app a reload comes back to
+    if (window.SessionState && window.SessionState.app) {
+      window.SessionState.app.current = appValue;
+      window.SessionState.save();
+    }
     // Check if the app exists
     if (!apps[appValue]) {
       console.warn(`App '${appValue}' not found in apps object`);
@@ -1966,7 +2012,14 @@ document.addEventListener("DOMContentLoaded", function () {
     // The prompt of a chat being taken in, in an app whose prompt is shown
     // read-only: the chat's own, not the app's.
     const preservedPrompt = importingFlow ? params["initial_prompt"] : null;
+    if (settings) KEPT_SETTINGS.forEach((key) => { delete params[key]; });
     Object.assign(params, apps[appValue]);
+    if (settings) {
+      KEPT_SETTINGS.forEach((key) => {
+        if (settings[key] !== undefined && settings[key] !== null) params[key] = settings[key];
+      });
+      params["model"] = migratedModel(settings["model"]) || apps[appValue]["model"];
+    }
     params["app_name"] = appValue;
     if (window.OwnInstructions) {
       window.OwnInstructions.appChanged(appValue, apps[appValue]);
@@ -1981,7 +2034,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Restore the preserved values if they were set (during import)
     if (preservedModel && importingFlow) {
       params["model"] = preservedModel;
-    } else {
+    } else if (!settings) {
       // NOT importing: Explicitly reset model to new app's default
       // This ensures switching apps always resets to the correct model
       if (apps[appValue]["model"]) {
@@ -2005,7 +2058,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (preservedAutoSpeech !== null) {
         params['auto_speech'] = preservedAutoSpeech;
       }
-    } else {
+    } else if (!settings) {
       // NOT importing: Use app defaults
       if (apps[appValue] && Object.prototype.hasOwnProperty.call(apps[appValue], 'initiate_from_assistant')) {
         params['initiate_from_assistant'] = !!apps[appValue]['initiate_from_assistant'];
@@ -2018,7 +2071,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Ensure loadParams runs even if another async selection is in progress
     // If a prior flow (e.g., provider auto-select) set isLoadingParams, defer and retry briefly
     (function ensureLoadParams(retries = 0) {
-      if (!window.isLoadingParams) {
+      if (settings || !window.isLoadingParams) {
         loadParams(params, "changeApp");
         if (window.logTL) window.logTL('loadParams_called_from_proceed', { app: appValue, calledFor: 'changeApp' });
 
@@ -2059,7 +2112,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // model-change handler (fired below via the "change" dispatch) to seed the
     // toggle from the app's `reasoning_content` default on app change, instead
     // of carrying over the previous app's dropdown value. Consumed once.
-    window.pendingAppReasoningContent = apps[appValue]["reasoning_content"] || null;
+    window.pendingAppReasoningContent = (!settings && apps[appValue]["reasoning_content"]) || null;
 
     // Live Conversation apps swap the input panel for Start/Stop controls.
     if (window.LiveConversation && typeof window.LiveConversation.setAppMode === 'function') {
@@ -2084,7 +2137,8 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       // Override with restored model if available (from session restoration)
-      model = takeRestoredModel(appValue, models) || model;
+      const restored = takeRestoredModel(appValue, models);
+      if (restored && !(settings && settings["model"])) model = restored;
 
       // Get provider from app group
       const provider = getProviderFromGroup(apps[appValue]["group"]);
@@ -2147,7 +2201,7 @@ document.addEventListener("DOMContentLoaded", function () {
       $show($id("model_parameters"));
     }
 
-    if (apps[appValue]["context_size"]) {
+    if (apps[appValue]["context_size"] || (settings && settings["context_size"])) {
       { const el = $id("context-size-toggle"); if (el) el.checked = true; }
       { const el = $id("context-size"); if (el) el.disabled = false; }
     } else {
@@ -2178,13 +2232,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (typeof window.setPromptView === 'function') window.setPromptView('hidden', false);
 
-    // Ensure reasoning-effort dropdown is updated after app change
-    setTimeout(function() {
-      const currentModel = ($id("model") || {}).value;
-      if (currentModel) {
-        $dispatch($id("model"), "change");
-      }
-    }, 100);
+    if (settings) {
+      // Choosing the model set its own values: the session's go over them.
+      loadParams(params, "changeApp");
+    } else {
+      // Ensure reasoning-effort dropdown is updated after app change
+      setTimeout(function() {
+        const currentModel = ($id("model") || {}).value;
+        if (currentModel) {
+          $dispatch($id("model"), "change");
+        }
+      }, 100);
+    }
 
     if (!isParamBroadcastSuppressed()) {
       broadcastParamsUpdate('app_change');
@@ -2365,6 +2424,7 @@ document.addEventListener("DOMContentLoaded", function () {
       window.MainTabs.show("session");
       return;
     }
+    if (window.asksForGoneApp()) return;
     audioInit();
     { const el = $id("asr-p-value"); if (el) { el.textContent = ""; $hide(el); } }
 
@@ -2580,6 +2640,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (message.value === "") {
       return;
     }
+    if (window.asksForGoneApp()) return;
     // An additional system prompt over the limit is not sent: the settings
     // view says so beside the field.
     if (window.OwnInstructions && window.OwnInstructions.tooLong()) {
@@ -3946,6 +4007,13 @@ document.addEventListener("DOMContentLoaded", function () {
     $show($id("monadic-spinner"));
     
   })();
+
+  // The server's answer may have come before the page was ready for it.
+  if (window.settingsAwaitingPage) {
+    const settings = window.settingsAwaitingPage;
+    window.settingsAwaitingPage = null;
+    window.WsAppDataHandlers.setUpShownApp(settings);
+  }
 });
 
 // Sends a staged import to this tab's connection and waits for its result

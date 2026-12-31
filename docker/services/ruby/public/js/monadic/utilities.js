@@ -553,22 +553,7 @@ window.loadParams = function(params, calledFor = "loadParams") {
     
     // Check if apps object is available and app exists before triggering change
     if (typeof apps !== 'undefined' && apps && apps[targetApp]) {
-      // Auto-migrate deprecated models to their successor
-      if (modelToSet && typeof isModelDeprecated === 'function' && isModelDeprecated(modelToSet)) {
-        const successor = typeof getModelSuccessor === 'function' ? getModelSuccessor(modelToSet) : null;
-        if (successor) {
-          const deprecatedModel = modelToSet;
-          console.warn(`[Session] Model "${deprecatedModel}" is deprecated, migrating to successor "${successor}"`);
-          modelToSet = successor;
-          setTimeout(() => {
-            if (typeof setAlert === 'function') {
-              setAlert(`<i class="fas fa-exchange-alt"></i> Model "${deprecatedModel}" has been replaced with "${successor}" (deprecated model).`, "info");
-            }
-          }, 1000);
-        } else {
-          console.warn(`[Session] Model "${modelToSet}" is deprecated but no successor defined`);
-        }
-      }
+      modelToSet = migratedModel(modelToSet);
 
       // Store the model in params before triggering app change
       if (modelToSet) {
@@ -1505,16 +1490,11 @@ document.addEventListener("DOMContentLoaded", function() {
     rdApps.addEventListener("change", function() {
       const selectedApp = this.value;
 
-      // Save selected app to SessionState for restoration on reload
-      if (selectedApp && window.SessionState) {
-        window.SessionState.app.current = selectedApp;
-        window.lastApp = selectedApp;
-        window.SessionState.save();
-      }
-
+      // The app shown by then: another one is not shown until the user has
+      // confirmed leaving the chat (monadic.js).
       setTimeout(function() {
-        updateAppBadges(selectedApp);
-      }, 100); // Small delay to ensure DOM is ready
+        updateAppBadges(rdApps.value);
+      }, 100);
 
       // Notify Workflow Viewer of the app change. loadApp internally handles
       // queueing when the viewer is hidden or init hasn't finished yet, so

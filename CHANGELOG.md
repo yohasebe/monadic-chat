@@ -250,6 +250,8 @@
     - Claude is told what the lists its tools take are made of
     - An app in which the AI speaks first does so when you start it again after its first reply failed and the page was reloaded
     - An app starts with its own default model after the page was reloaded in another app of the same provider
+    - The model and the reasoning effort you chose stay after a page reload
+    - A chat stays when the page is reloaded after a change of app was cancelled, or when the connection is made again
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out

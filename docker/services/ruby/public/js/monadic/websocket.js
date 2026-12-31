@@ -246,6 +246,11 @@ function connect_websocket(callback) {
 // Exposed on window for access from extracted handler modules (ws-app-data-handlers.js)
 window.loadedApp = "Chat";
 
+  // Nothing is told to the server before its settings of this connection are
+  // taken (setUpShownApp).
+  window.settingsInSync = false;
+  window.appAwaitingSettings = null;
+
   // Restore session state on page load
   if (window.SessionState) {
     window.SessionState.restore();
@@ -254,6 +259,8 @@ window.loadedApp = "Chat";
       window.lastApp = window.SessionState.app.current;
       if (window.debugWebSocket) console.log('[Session Restore] Restored lastApp from SessionState:', window.lastApp);
     }
+    // The model chosen in it, for a session the server has no settings of
+    if (!window.initialAppLoaded && window.SessionState.app) window.restoredModel = window.SessionState.app.model;
   }
 
   // The connection proves itself first (MonadicWs.prove); the page uses it

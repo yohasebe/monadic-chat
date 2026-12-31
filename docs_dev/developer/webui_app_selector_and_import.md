@@ -12,11 +12,10 @@
 
 - Import applies app_name → model in sequence to the UI.
   - `updateAppAndModelSelection(parameters)` sets `#apps` and `#model` in order, firing `change` for each.
-  - To prevent overwriting when `proceedWithAppChange` runs in parallel, guard flags (`window.isImporting`) and timestamp (`window.lastImportTime`) are used.
+  - To prevent overwriting when `proceedWithAppChange` runs in parallel, a guard flag (`window.isImporting`) is used.
   - APPS_LIST's "default app auto-selection" is skipped if `isImporting` is true or if a valid selection value already exists.
 - Key points for conflict avoidance:
   - During import, `isImporting = true` is set at the start. The model is set 200 ms after the app, and `isImporting` is reset 500 ms after that.
-  - Auto-selection is also suppressed within 1 second of an import (`lastImportTime`). The `isImporting` guard does not apply while a session is being restored (`isRestoringSession`).
 - Common pitfalls:
   - If provider/group is carried over in params, incorrect labels/menus may be displayed on next app switch. In normal flow, `apps[appValue].group` is the source of truth and params.group is synced to it; the apps definition itself is never overwritten (only handled limitedly during import if necessary).
 

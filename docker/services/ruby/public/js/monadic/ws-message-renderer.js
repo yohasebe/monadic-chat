@@ -64,6 +64,14 @@ function handlePastMessages(data) {
     window.SessionState.app.model = { app: currentApp, name: currentModel };
   }
 
+  // The behavior the session's last message was sent with
+  const behavior = window.sessionBehavior;
+  if (behavior && behavior.app === currentApp && serverMessages.length > 0 && typeof window.fillBehaviors === "function") {
+    const app = (window.apps || {})[currentApp] || {};
+    window.fillBehaviors(app.behaviors, behavior.name, app.behavior);
+  }
+  window.sessionBehavior = null;
+
   const numbers = data.turn_numbers || [];
   serverMessages.forEach((msg, index) => {
     if (!msg || typeof msg !== "object") {

@@ -936,6 +936,7 @@
   // ── Session lifecycle ──────────────────────────────────────────────
   async function startConversation() {
     if (active || !lcMode) return;
+    if (typeof window.asksForGoneApp === 'function' && window.asksForGoneApp()) return;
     // An additional system prompt over the limit starts no conversation:
     // the settings view says so beside the field.
     const own = window.OwnInstructions;

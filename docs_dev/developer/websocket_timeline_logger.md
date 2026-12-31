@@ -10,7 +10,7 @@ Usage
 Common events
 - `apps_received`: APPS message arrived, includes counters and the current selection.
 - `parameters_received`: PARAMETERS message arrived, includes `app_name`/`model` flags.
-- `proceedWithAppChange_called_from_apps`: Auto‑select path invoked on first load.
+- `proceedWithAppChange_enter`: An app is shown.
 - `loadParams_called_from_proceed`: Params load executed after app change.
 
 Where to look

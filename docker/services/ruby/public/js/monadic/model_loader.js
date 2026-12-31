@@ -79,7 +79,12 @@
       const chosen = typeof $id === 'function' ? $id('apps') : null;
       const shown = chosen && chosen.value !== appValue ? chosen.value : appValue;
       if (String((apps[shown] || {}).group || '').toLowerCase() !== 'ollama') return false;
-      if (typeof window.proceedWithAppChange === 'function') window.proceedWithAppChange(shown);
+      if (typeof window.proceedWithAppChange === 'function') {
+        // With what is chosen in it, as far as the new list still has it.
+        const chosenSettings = typeof params !== 'undefined' && params && params.app_name === shown ? { ...params } : null;
+        window.proceedWithAppChange(shown, { settings: chosenSettings });
+        if (chosenSettings && typeof window.broadcastParamsUpdate === 'function') window.broadcastParamsUpdate('model_change');
+      }
       return true;
     } finally {
       refreshingOllama = false;

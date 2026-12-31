@@ -51,6 +51,9 @@ beforeEach(() => {
 
   // Mock savedSetting
   global.savedSetting = jest.fn().mockReturnValue(null);
+  window.appAwaitingSettings = null;
+  window.settingsAwaitingPage = null;
+  window.sessionBehavior = null;
 });
 
 afterEach(() => {
@@ -368,10 +371,53 @@ describe('ws-app-data-handlers', () => {
         jest.useRealTimers();
       });
 
-      it('re-selects the current app after a reset', () => {
-        handlers.handleAppsMessage({ version: '1', docker: true, content: window.apps });
-        jest.advanceTimersByTime(200);
-        expect(window.proceedWithAppChange).toHaveBeenCalledWith('ChatOpenAI');
+      describe('and the server sends its list and settings again', () => {
+        const answer = (content) => {
+          handlers.handleAppsMessage({ version: '1', docker: true, content: window.apps });
+          handlers.handleParametersMessage({ content });
+          jest.advanceTimersByTime(200);
+        };
+
+        beforeEach(() => {
+          window.initialAppLoaded = true;
+          window.settingsInSync = false;
+          window.broadcastParamsUpdate = jest.fn();
+        });
+
+        afterEach(() => {
+          ['broadcastParamsUpdate', 'showsSettings', 'settingsInSync', 'sessionAppGone'].forEach((name) => delete window[name]);
+        });
+
+        it('leaves the app as it is when the page shows those settings already', () => {
+          window.showsSettings = jest.fn(() => true);
+          answer({ app_name: 'ChatOpenAI', model: 'same' });
+          expect(window.proceedWithAppChange).not.toHaveBeenCalled();
+          expect(window.loadParams).not.toHaveBeenCalled();
+          expect(window.broadcastParamsUpdate).not.toHaveBeenCalled();
+          expect(window.settingsInSync).toBe(true);
+        });
+
+        it("shows the session's settings when they are others", () => {
+          window.showsSettings = jest.fn(() => false);
+          const settings = { app_name: 'ChatOpenAI' };
+          answer(settings);
+          expect(window.proceedWithAppChange.mock.calls).toEqual([['ChatOpenAI', { settings }]]);
+          expect(window.broadcastParamsUpdate).not.toHaveBeenCalled();
+        });
+
+        it('tells the server of the app shown when the session has none', () => {
+          answer({ ui_language: 'en' });
+          expect(window.proceedWithAppChange).not.toHaveBeenCalled();
+          expect(window.broadcastParamsUpdate).toHaveBeenCalledTimes(1);
+        });
+
+        it("tells the server nothing when the session's app is not there any more", () => {
+          answer({ app_name: 'GoneApp' });
+          expect(window.proceedWithAppChange).not.toHaveBeenCalled();
+          expect(window.broadcastParamsUpdate).not.toHaveBeenCalled();
+          expect(window.settingsInSync).toBe(false);
+          expect(window.sessionAppGone).toBe(true);
+        });
       });
 
       // The imported parameters that follow select the app; re-selecting the
@@ -605,6 +651,12 @@ describe('ws-app-data-handlers', () => {
       expect(global.params.model).toBe('new-model');
     });
 
+    it('does not take an answer about another app', () => {
+      global.params = { app_name: 'OtherApp', model: 'its-model' };
+      handlers.handleParametersMessage({ content: { model: 'new-model', app_name: 'ChatOpenAI' }, from_param_update: true });
+      expect(global.params).toEqual({ app_name: 'OtherApp', model: 'its-model' });
+    });
+
     it('sets isProcessingImport on import', () => {
       const data = {
         content: { app_name: 'ChatOpenAI', model: 'gpt-4o' },
@@ -662,16 +714,19 @@ describe('ws-app-data-handlers', () => {
       expect(window.pendingParameters).toEqual(data.content);
     });
 
-    it('calls loadParams when app_name is present', () => {
-      const data = {
-        content: { app_name: 'ChatOpenAI', model: 'gpt-4o' }
-      };
+    it("shows the session's app when no list waits for the settings", () => {
+      const content = { app_name: 'ChatOpenAI', model: 'gpt-4o' };
+      window.apps = { ChatOpenAI: {} };
+      document.getElementById('apps').replaceChildren(new Option('Chat', 'ChatOpenAI'));
+      window.proceedWithAppChange = jest.fn();
 
-      handlers.handleParametersMessage(data);
+      handlers.handleParametersMessage({ content });
 
       expect(window.loadedApp).toBe('ChatOpenAI');
-      expect(window.loadParams).toHaveBeenCalledWith(data.content, 'loadParams');
+      expect(window.proceedWithAppChange.mock.calls).toEqual([['ChatOpenAI', { settings: content }]]);
+      expect(window.loadParams).not.toHaveBeenCalled();
       expect(window.initialAppLoaded).toBe(true);
+      delete window.proceedWithAppChange;
     });
 
     it('builds model list when no app_name (generic parameters)', () => {
@@ -753,21 +808,50 @@ describe('multiple APPS within one timeout window', () => {
     global.resetParams = jest.fn();
   });
 
-  it('the second timeout still proceeds when two APPS messages land within 150ms', async () => {
-    const data = {
-      version: '1.0.0', docker: true,
-      content: { ChatOpenAI: { app_name: 'ChatOpenAI', display_name: 'Chat', group: 'OpenAI', icon: 'x' } }
-    };
-    handlers.handleAppsMessage(data);
-    handlers.handleAppsMessage(data); // WS reconnect can deliver APPS twice
+  const LIST = {
+    version: '1.0.0', docker: true,
+    content: {
+      ChatOpenAI: { app_name: 'ChatOpenAI', display_name: 'Chat', group: 'OpenAI', icon: 'x' },
+      OtherOpenAI: { app_name: 'OtherOpenAI', display_name: 'Other', group: 'OpenAI', icon: 'x' }
+    }
+  };
 
-    // The fire-time count===1 guard (old) made BOTH 150ms timers see
-    // count===2 and skip. The initialAppLoaded-centric guard lets the
-    // first fired timer proceed — logTL proves it ran the proceed branch.
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(window.logTL).toHaveBeenCalledWith(
-      'proceedWithAppChange_on_first_selected', { app: 'ChatOpenAI' });
-    expect(window.proceedWithAppChange).toHaveBeenCalledWith('ChatOpenAI');
+  it('waits for the settings, and sets the app up once when the list comes twice', () => {
+    handlers.handleAppsMessage(LIST);
+    handlers.handleAppsMessage(LIST);
+    expect(window.proceedWithAppChange).not.toHaveBeenCalled();
+    handlers.handleParametersMessage({ content: {} });
+    expect(window.proceedWithAppChange.mock.calls).toEqual([['ChatOpenAI']]);
     expect(window.initialAppLoaded).toBe(true);
+    expect(handlers.handleParametersMessage({ content: {} })).toBe('skip');
+    expect(window.proceedWithAppChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the session's app with its settings, whichever comes first", () => {
+    const settings = { app_name: 'OtherOpenAI', model: 'chosen' };
+    handlers.handleAppsMessage(LIST);
+    handlers.handleParametersMessage({ content: settings });
+    expect(window.proceedWithAppChange.mock.calls).toEqual([['OtherOpenAI', { settings }]]);
+
+    window.proceedWithAppChange.mockClear();
+    window.initialAppLoaded = false;
+    window.apps = {};
+    document.getElementById('apps').replaceChildren();
+    expect(handlers.handleParametersMessage({ content: settings })).toBe('pending');
+    handlers.handleAppsMessage(LIST);
+    expect(window.proceedWithAppChange.mock.calls).toEqual([['OtherOpenAI', { settings }]]);
+  });
+
+  it('keeps the settings for a page that is not ready for them', () => {
+    const settings = { app_name: 'OtherOpenAI' };
+    const proceed = window.proceedWithAppChange;
+    window.proceedWithAppChange = undefined;
+    handlers.handleAppsMessage(LIST);
+    handlers.handleParametersMessage({ content: settings });
+    expect(window.settingsAwaitingPage).toEqual(settings);
+    expect(window.initialAppLoaded).toBe(false);
+    window.proceedWithAppChange = proceed;
+    handlers.setUpShownApp(window.settingsAwaitingPage);
+    expect(proceed.mock.calls).toEqual([['OtherOpenAI', { settings }]]);
   });
 });

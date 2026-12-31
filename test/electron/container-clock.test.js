@@ -33,15 +33,38 @@ function zoneOfLink(target) {
   return spawnSync('bash', ['-c', `${FUNCTIONS}\nzone_of_link "$1"`, '_', link], { encoding: 'utf8' }).stdout.trim();
 }
 
+// What settle_zone makes of a name on a computer whose list has only these.
+function settledWhere(known, name) {
+  const list = fs.mkdtempSync(path.join(dir, 'zoneinfo-'));
+  for (const zone of known) {
+    fs.mkdirSync(path.join(list, path.dirname(zone)), { recursive: true });
+    fs.writeFileSync(path.join(list, zone), '');
+  }
+  return spawnSync('bash', ['-c', `${FUNCTIONS}\n_zoneinfo="$1"\nsettle_zone "$2" && echo "$_settled"`, '_', list, name], { encoding: 'utf8' }).stdout.trim();
+}
+
+const RENAMED = FUNCTIONS.match(/ZONES_RENAMED="([^"]+)"/)[1].split('\n').map(pair => pair.split('='));
+
 describe("the time zone monadic.sh gives the containers", () => {
   test("is the app's, before the shell's", () => {
     expect(zoneGiven({ MONADIC_TZ: 'America/Argentina/Buenos_Aires', TZ: 'Asia/Tokyo' })).toBe('America/Argentina/Buenos_Aires');
     expect(zoneGiven({ TZ: ':Asia/Tokyo' })).toBe('Asia/Tokyo');
-    expect(zoneGiven({ MONADIC_TZ: 'Asia/Calcutta' })).toBe('Asia/Calcutta');
+  });
+
+  test('has its present name', () => {
+    expect(zoneGiven({ MONADIC_TZ: 'Asia/Calcutta' })).toBe('Asia/Kolkata');
+    expect(zoneGiven({ TZ: 'America/Buenos_Aires' })).toBe('America/Argentina/Buenos_Aires');
+  });
+
+  test.each(RENAMED)('is known by either name, %s or %s, and told by the present one', (former, present) => {
+    for (const known of [former, present]) {
+      for (const name of [former, present]) expect(settledWhere([known], name)).toBe(present);
+    }
+    expect(settledWhere(['Asia/Tokyo'], former)).toBe('');
   });
 
   test('is never a name that is not a zone, nor empty', () => {
-    const bad = ['', '+09:00', 'asia/tokyo-x', 'Foo/Bar', '/etc/passwd', 'JST-9', '../UTC', 'Asia/../UTC', 'Asia/', 'Asia', 'Asia/Tokyo\nX', `A${'a'.repeat(64)}`];
+    const bad = ['', '+09:00', 'asia/tokyo-x', 'Foo/Bar', '/etc/passwd', 'JST-9', '../UTC', 'Asia/../UTC', 'Asia/', 'Asia', 'Asia/Tokyo\nX', 'Asia/Tokyo\n', 'Asia/Calcutta\n', `A${'a'.repeat(64)}`];
     for (const name of bad) expect(zoneGiven({ MONADIC_TZ: name, TZ: 'Pacific/Auckland' })).toBe('Pacific/Auckland');
   });
 

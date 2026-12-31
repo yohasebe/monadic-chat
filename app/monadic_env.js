@@ -29,6 +29,24 @@ function monadicShEnv(envConfig) {
   return env;
 }
 
+function zoneOfThisComputer() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+// What tells monadic.sh this computer's time zone, for the containers' clock.
+// Asked at each start, as the computer may have moved. monadic.sh checks the
+// name, and finds one itself when it is empty. On Windows a variable reaches
+// WSL only when WSLENV names it.
+function clockEnv({ env = process.env, platform = process.platform, detect = zoneOfThisComputer } = {}) {
+  let zone = '';
+  try {
+    zone = detect() || '';
+  } catch { /* left to monadic.sh */ }
+  if (platform !== 'win32') return { MONADIC_TZ: zone };
+  const passed = (env.WSLENV || '').split(':').filter(entry => entry && entry.split('/')[0] !== 'MONADIC_TZ');
+  return { MONADIC_TZ: zone, WSLENV: [...passed, 'MONADIC_TZ/u'].join(':') };
+}
+
 // The program and arguments that run a monadic.sh subcommand without a shell,
 // for calls whose input is secret: nothing is interpreted, and nothing but the
 // subcommand names reaches a command line. On Windows the script runs inside
@@ -39,4 +57,4 @@ function monadicInvocation(scriptPath, args, { platform = process.platform, toUn
   return { cmd: scriptPath, argv: [...args] };
 }
 
-module.exports = { MONADIC_SH_ENV, monadicShEnv, monadicInvocation };
+module.exports = { MONADIC_SH_ENV, monadicShEnv, clockEnv, monadicInvocation };

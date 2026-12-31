@@ -9,6 +9,7 @@ services:
     container_name: monadic-chat-selenium-container
     shm_size: 2gb
     environment:
+      - TZ=${MONADIC_TZ:-UTC}
       # The browsers are headless and seen only on the work screen: no X
       # display, no VNC server and no viewer in the container.
       - SE_START_XVFB=false

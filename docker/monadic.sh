@@ -31,6 +31,31 @@ fi
 
 export HOST_OS=$(uname -s)
 
+# True for a time zone's IANA name (Asia/Tokyo) that this computer knows.
+zone_known() {
+  [ "${#1}" -le 64 ] || return 1
+  [[ "$1" =~ ^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$ ]] || return 1
+  [ ! -d /usr/share/zoneinfo ] || [ -f "/usr/share/zoneinfo/$1" ]
+}
+
+# The time zone a link such as /etc/localtime points to.
+zone_of_link() {
+  local target
+  target=$(readlink "$1") || return 1
+  [[ "${target}" == */zoneinfo/* ]] || return 1
+  target="${target##*/zoneinfo/}"
+  target="${target#posix/}"
+  echo "${target#right/}"
+}
+
+# The containers' clock follows the user's time zone (TZ in the compose
+# files): the app's answer first, then this computer's own setting.
+for _zone in "${MONADIC_TZ}" "${TZ#:}" "$(zone_of_link /etc/localtime)" "$(head -n 1 /etc/timezone 2>/dev/null)" UTC; do
+  zone_known "${_zone}" && break
+done
+export MONADIC_TZ="${_zone}"
+unset _zone
+
 RETRY_INTERVAL=4
 RETRY_COUNT=20
 DOCKER_CHECK_INTERVAL=1

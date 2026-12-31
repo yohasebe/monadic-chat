@@ -400,7 +400,38 @@ function setBaseAppDescription(html) {
 
 window.setBaseAppDescription = setBaseAppDescription;
 
-window.loadParams = function(params, calledFor = "loadParams") {
+// The provider a group's label stands for, also a label of before; one that
+// stands for none is only itself.
+function providerOfLabel(label) {
+  const provider = window.getProviderFromGroup(label);
+  return provider === "OpenAI" && !/openai/i.test(label) ? label : provider;
+}
+
+// Whether a chat's own app is there: one of its name, of the provider the chat
+// was with (the name of a removed app may stand for an app of another).
+window.hasAppOf = function({ app_name: name, group }) {
+  return !!apps[name] && (!group || providerOfLabel(apps[name].group) === providerOfLabel(group));
+};
+
+// The app a chat is opened in: its own; where that is not there any more, the
+// one of the same provider that is most like it. Null when there is none. The
+// provider is the one the chat names, or else its app's name (a chat of the
+// history names none); the model tells it only where neither does (a model of
+// OpenAI's can be one of Ollama's).
+window.appInPlaceOf = function({ app_name: name, model, group }) {
+  if (window.hasAppOf({ app_name: name, group })) return name;
+  const patterns = { OpenAI: /^(gpt-|o[13]|chatgpt-)/, Anthropic: /^claude-/, Google: /^(gemini|gemma)-/, Cohere: /^command-/,
+    Mistral: /^(mistral-|pixtral-|magistral-|ministral-|zai-glm-)/, DeepSeek: /^deepseek-/, xAI: /^grok-/, Meta: /^muse-/ };
+  const ofModel = Object.keys(patterns).find((provider) => patterns[provider].test(model || ""));
+  const suffix = /(?:OpenAI|Claude|Anthropic|Gemini|Google|Cohere|Mistral|DeepSeek|Grok|xAI|Meta|Ollama)$/i;
+  const label = group || (name.match(suffix) || [])[0] || ofModel;
+  const candidates = Object.keys(apps).filter((key) => label && providerOfLabel(apps[key].group) === providerOfLabel(label));
+  const plain = (text) => String(text || "").toLowerCase().replace(/ /g, "");
+  const kind = plain(name.replace(suffix, ""));
+  return candidates.find((key) => plain(key).includes(kind) || plain(apps[key].display_name).includes(kind)) || candidates[0] || null;
+};
+
+window.loadParams = function(params, calledFor = "changeApp") {
   const modelNonDefault = $id("model-non-default");
   $hide(modelNonDefault);
   $hide($id("model-no-tools"));
@@ -439,232 +470,6 @@ window.loadParams = function(params, calledFor = "loadParams") {
     // Select the default app option
     const defaultOption = document.querySelector(`#apps option[value="${defaultApp}"]`);
     if (defaultOption) defaultOption.setAttribute('selected', 'selected');
-  } else if (calledFor === "loadParams") {
-    let app_name = params["app_name"];
-    let modelToSet = params["model"];
-    
-    // Check if app_name is valid
-    if (!app_name) {
-      // This is normal for initial load without a saved session
-      // Just return without warning
-      return;
-    }
-    
-    // First, check if the exact app exists
-    let targetApp = app_name;
-    
-    // Log all available apps for debugging
-    
-    if (!(app_name in apps)) {
-      
-      // Try to identify the provider from the model  
-      if (modelToSet) {
-        let providerGroup = null;
-        
-        // Identify provider based on model pattern
-        if (/^(gpt-|o[13]|chatgpt-)/.test(modelToSet)) {
-          providerGroup = "OpenAI";
-        } else if (/^claude-/.test(modelToSet)) {
-          providerGroup = "Anthropic";
-        } else if (/^gemini-|^gemma-/.test(modelToSet)) {
-          providerGroup = "Google";
-        } else if (/^command-/.test(modelToSet)) {
-          providerGroup = "Cohere";
-        } else if (/^(mistral-|pixtral-|magistral-|ministral-|zai-glm-)/.test(modelToSet)) {
-          providerGroup = "Mistral";
-        } else if (/^deepseek-/.test(modelToSet)) {
-          providerGroup = "DeepSeek";
-        } else if (/^grok-/.test(modelToSet)) {
-          providerGroup = "xAI";
-        } else if (/^muse-/.test(modelToSet)) {
-          providerGroup = "Meta";
-        }
-        
-        if (providerGroup) {
-          
-          // Also check if the imported data has a group field
-          if (params["group"]) {
-            // Use the group from the imported data if available
-            providerGroup = params["group"];
-          }
-          
-          // Try to find a matching app for this provider
-          // Extract the base app type from the original app_name (e.g., "MailComposer" from "MailComposerGemini")
-          let baseAppType = app_name.replace(/(?:OpenAI|Claude|Anthropic|Gemini|Google|Cohere|Mistral|DeepSeek|Grok|xAI|Meta|Ollama)$/i, '');
-          
-          // Find an app that matches this provider and base type
-          for (const [key, value] of Object.entries(apps)) {
-            if (value.group === providerGroup) {
-              // Check if this app key contains the base app type
-              if (key.toLowerCase().includes(baseAppType.toLowerCase()) || 
-                  (value.display_name && value.display_name.toLowerCase().includes(baseAppType.toLowerCase().replace(/([A-Z])/g, ' $1').trim().toLowerCase()))) {
-                targetApp = key;
-                break;
-              }
-            }
-          }
-          
-          // If we still couldn't find a match, try to find any app from this provider
-          if (targetApp === app_name) {
-            for (const [key, value] of Object.entries(apps)) {
-              if (value.group === providerGroup) {
-                // Default to the first app from this provider
-                targetApp = key;
-                break;
-              }
-            }
-          }
-        }
-      }
-    }
-    
-    // Set the app selector WITHOUT triggering change event yet
-    const appsSelect = $id("apps");
-    const previousAppSelection = appsSelect ? appsSelect.value : null;
-    const needsAppChange = previousAppSelection !== targetApp;
-    if (appsSelect) appsSelect.value = targetApp;
-    const targetOption = document.querySelector(`#apps option[value="${targetApp}"]`);
-    if (targetOption) targetOption.setAttribute('selected', 'selected');
-
-    // Helper to ensure a model option exists when we skip app change triggers
-    const ensureModelOptionVisible = (modelValue) => {
-      if (!modelValue || !apps || !apps[targetApp]) return;
-      const modelSelect = $id("model");
-      if (!modelSelect) return;
-      if (modelSelect.querySelector(`option[value="${modelValue}"]`)) {
-        return;
-      }
-      try {
-        const showAllModelsEl = $id("show-all-models");
-        const showAllModels = showAllModelsEl ? showAllModelsEl.checked : false;
-        const modelsForApp = typeof getModelsForApp === 'function' ? getModelsForApp(apps[targetApp], showAllModels) : [];
-        if (modelsForApp.length === 0) return;
-        const isOpenAIGroup = (apps[targetApp]["group"] || "").toLowerCase() === "openai";
-        const markup = typeof listModels === 'function'
-          ? listModels(modelsForApp, isOpenAIGroup, { allowSpeechToSpeech: appOffersSpeechToSpeech(apps[targetApp]) })
-          : "";
-        if (markup) {
-          modelSelect.innerHTML = markup;
-        }
-      } catch (error) {
-        console.error('Failed to rebuild model list while loading params:', error);
-      }
-    };
-    
-    // Check if apps object is available and app exists before triggering change
-    if (typeof apps !== 'undefined' && apps && apps[targetApp]) {
-      modelToSet = migratedModel(modelToSet);
-
-      // Store the model in params before triggering app change
-      if (modelToSet) {
-        params["model"] = modelToSet;
-      }
-      
-      // Ensure stop_apps_trigger is false so the change event will be processed
-      stop_apps_trigger = false;
-      
-      if (needsAppChange) {
-        // Set a flag to indicate we're in the middle of loading params
-        window.isLoadingParams = true;
-
-        // Now trigger the change event after value is set
-        $dispatch(appsSelect, 'change');
-
-        // Clear the flag after a longer delay to ensure model setting completes
-        setTimeout(() => {
-          window.isLoadingParams = false;
-        }, 500);
-
-        // Wait a moment for app change to complete, then set model
-        setTimeout(() => {
-          if (modelToSet) {
-            const modelSelect = $id("model");
-            if (!modelSelect) return;
-
-            // Force set the model value even if the dropdown was rebuilt
-            modelSelect.value = modelToSet;
-
-            if (modelSelect.value !== modelToSet) {
-              // Try once more with a longer delay
-              setTimeout(() => {
-                modelSelect.value = modelToSet;
-                if (modelSelect.value === modelToSet) {
-                  $dispatch(modelSelect, 'change');
-                }
-              }, 300);
-            } else {
-              $dispatch(modelSelect, 'change');
-            }
-          }
-        }, 300); // Increased timeout
-      } else if (modelToSet) {
-        // Same app: ensure the requested model is present without retriggering app change
-        ensureModelOptionVisible(modelToSet);
-        const modelSelect = $id("model");
-        if (modelSelect) {
-          if (modelSelect.value !== modelToSet) {
-            modelSelect.value = modelToSet;
-          }
-          if (modelSelect.value === modelToSet) {
-            $dispatch(modelSelect, 'change');
-          } else {
-            console.warn(`Model ${modelToSet} could not be selected for app ${targetApp}`);
-            // Fallback to first available model to avoid stale/invalid state
-            const firstOption = modelSelect.querySelector("option");
-            const fallbackModel = firstOption ? firstOption.value : null;
-            if (fallbackModel) {
-              modelSelect.value = fallbackModel;
-              $dispatch(modelSelect, 'change');
-              params["model"] = fallbackModel;
-              // Clear stale reasoning_effort when model fallback happens
-              if (params["reasoning_effort"]) {
-                delete params["reasoning_effort"];
-              }
-            }
-          }
-        }
-      }
-
-      // IMPORTANT: Always update app icon/display even when needsAppChange is false
-      // This ensures UI consistency when importing into tabs with the same app already selected
-      if (typeof updateAppSelectIcon === 'function') {
-        updateAppSelectIcon(targetApp);
-      }
-
-      // Verify that the select element actually shows the correct app
-      // Sometimes browser rendering doesn't update immediately after value is set
-      const currentAppVal = appsSelect ? appsSelect.value : null;
-      if (currentAppVal !== targetApp) {
-        console.warn(`[loadParams] #apps value mismatch: expected ${targetApp}, got ${currentAppVal}. Re-setting...`);
-        // Re-set the value to force browser to update display
-        if (appsSelect) appsSelect.value = targetApp;
-        // Verify again
-        if (appsSelect && appsSelect.value !== targetApp) {
-          console.error(`[loadParams] Failed to set #apps to ${targetApp}. Option may not exist.`);
-        }
-      }
-
-      // Also ensure model display is updated even if change event wasn't triggered
-      if (modelToSet && apps[targetApp]) {
-        const provider = (typeof getProviderFromGroup === 'function' && apps[targetApp]["group"])
-          ? getProviderFromGroup(apps[targetApp]["group"])
-          : "OpenAI";
-        const modelEl = $id("model");
-        const reasoningEffortEl = $id("reasoning-effort");
-        const selectedModel = modelEl ? modelEl.value : null;
-        const reasoning_effort = params["reasoning_effort"] || (reasoningEffortEl ? reasoningEffortEl.value : null);
-
-        // Update model display badge
-        const modelSelectedEl = $id("model-selected");
-        if (modelSelectedEl) {
-          if (modelSpec[selectedModel] && modelSpec[selectedModel].hasOwnProperty("reasoning_effort") && reasoning_effort) {
-            modelSelectedEl.textContent = `${provider} (${selectedModel} - ${reasoning_effort})`;
-          } else {
-            modelSelectedEl.textContent = `${provider} (${selectedModel})`;
-          }
-        }
-      }
-    }
   } else if (calledFor === "changeApp") {
     let app_name = params["app_name"];
     const appsEl = $id("apps");
@@ -849,10 +654,11 @@ window.loadParams = function(params, calledFor = "loadParams") {
     const modelParamsEl = $id("model_parameters");
     $hide(modelParamsEl);
 
+    const given = (value) => value !== undefined && value !== null && value !== ""; // 0 is a value
     const temperatureEl = $id("temperature");
     const temperatureValueEl = $id("temperature-value");
     let temperature = params["temperature"];
-    if (temperature) {
+    if (given(temperature)) {
       if (!isNaN(temperature)) {
         temperature = parseFloat(temperature).toFixed(1);
       }
@@ -870,7 +676,7 @@ window.loadParams = function(params, calledFor = "loadParams") {
     const presencePenaltyEl = $id("presence-penalty");
     const presencePenaltyValueEl = $id("presence-penalty-value");
     let presence_penalty = params["presence_penalty"];
-    if (presence_penalty) {
+    if (given(presence_penalty)) {
       if (!isNaN(presence_penalty)) {
         presence_penalty = parseFloat(presence_penalty).toFixed(1);
       }
@@ -888,7 +694,7 @@ window.loadParams = function(params, calledFor = "loadParams") {
     const frequencyPenaltyEl = $id("frequency-penalty");
     const frequencyPenaltyValueEl = $id("frequency-penalty-value");
     let frequency_penalty = params["frequency_penalty"];
-    if (frequency_penalty) {
+    if (given(frequency_penalty)) {
       if (!isNaN(frequency_penalty)) {
         frequency_penalty = parseFloat(frequency_penalty).toFixed(1);
       }

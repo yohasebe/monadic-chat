@@ -946,14 +946,6 @@
     }
     const chatModel = window.SttGate.selectedChatModel();
 
-    // The app-switch reset confirmation keys on this flag ("the user built a
-    // conversation in this tab"), but it is only set by the TEXT submit
-    // paths — a voice-only Live Conversation never passes through them, so
-    // switching apps after a voice session would wipe the conversation with
-    // no confirmation. Starting a voice conversation is a user action
-    // too.
-    window.userHasInteractedInTab = true;
-
     // The greet flag carries only the toggle state. Whether this is a FRESH
     // conversation (greeting) or a resume (silent seeding) is decided
     // server-side against the canonical session[:messages] — the client-side

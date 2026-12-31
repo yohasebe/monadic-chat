@@ -23,6 +23,8 @@ describe('applyImportOverConnection', () => {
     jest.useFakeTimers();
     window.onImportResult = null;
     window.safeWsSend = jest.fn(() => ({ sent: true }));
+    window.awaitChat = jest.fn();
+    window.endAwaitedChat = jest.fn();
   });
 
   afterEach(() => {
@@ -60,6 +62,23 @@ describe('applyImportOverConnection', () => {
     window.safeWsSend = jest.fn(() => ({ sent: false }));
     const outcome = await applyImportOverConnection('t1');
     expect(outcome.success).toBe(false);
+  });
+
+  it('tells whether a chat awaited may have come halfway', async () => {
+    const ending = async (answer) => {
+      window.endAwaitedChat.mockClear();
+      const result = applyImportOverConnection('t1');
+      if (answer) window.onImportResult({ token: 't1', ...answer });
+      jest.advanceTimersByTime(30000);
+      await result;
+      return window.endAwaitedChat.mock.calls;
+    };
+    expect(await ending({ success: true })).toEqual([[false]]);
+    expect(await ending({ success: false })).toEqual([[true]]);
+    expect(await ending(null)).toEqual([[true]]); // not in time
+    window.safeWsSend = () => ({ sent: false });
+    expect(await ending(null)).toEqual([[false]]);
+    expect(window.awaitChat).toHaveBeenCalledTimes(4);
   });
 
   it('fails without a token', async () => {

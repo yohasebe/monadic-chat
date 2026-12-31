@@ -30,6 +30,12 @@ describe('Loading the page again', () => {
     Object.entries(r).forEach(([name, result]) => expect([name, result.errors]).toEqual([name, []]));
   });
 
+  test('the information pane names the tools of the app shown', () => {
+    const shown = Object.entries(r).filter(([, result]) => result.app);
+    expect(shown.length).toBeGreaterThan(20);
+    shown.forEach(([name, result]) => expect([name, result.toolsOf]).toEqual([name, result.app]));
+  });
+
   test('a new session starts in the first app as it is defined, and the server learns of it', () => {
     const { fresh } = r;
     expect(fresh).toMatchObject({ app: 'ChatOpenAI', model: fresh.models[0], effort: 'low', contextSize: null, keptApp: 'ChatOpenAI' });
@@ -107,7 +113,7 @@ describe('Loading the page again', () => {
     expect(appGone.before).toMatchObject({ app: 'ChatOpenAI', cards: 2, serverMessages: 3, begun: 0, sent: [], resets: 0 });
     expect(appGone.before.session.app_name).toBe('GoneApp');
     const asks = { asked: true, frames: [] };
-    expect(appGone.pressed).toEqual({ start: asks, send: asks, ai_user: asks, 'the app shown': asks });
+    expect(appGone.pressed).toEqual({ start: asks, send: asks, ai_user: asks, 'the app shown': asks, last: true });
     expect(appGone).toMatchObject({ app: 'OtherOpenAI', model: appGone.models[0], effort: 'low' });
     expect(appGone.session.app_name).toBe('OtherOpenAI');
   });
@@ -130,7 +136,67 @@ describe('Loading the page again', () => {
   });
 
   test('a chat taken in is shown in its app with its model', () => {
-    expect(r.takenIn).toMatchObject({ app: 'OtherOpenAI', model: r.takenIn.models[1], cards: 2, serverMessages: 3 });
+    const { takenIn } = r;
+    expect(takenIn).toMatchObject({ app: 'OtherOpenAI', model: takenIn.models[1], effort: 'high', behavior: 'iteration', prompt: 'prompt of OtherOpenAI',
+      cards: 2, serverMessages: 3, sent: [], resets: 0 });
+    // Leaving it is asked first, though nothing was sent in this tab.
+    expect(takenIn.askedBefore).toBe(false);
+    expect(takenIn.asked).toBe('ThirdOpenAI');
+    expect(takenIn.after).toMatchObject({ app: 'OtherOpenAI', cards: 2, serverMessages: 3, sent: [], resets: 0 });
+  });
+
+  test('another app chosen before the messages are there leaves the chat and its app', () => {
+    const { appBeforeMessages } = r;
+    expect(appBeforeMessages).toMatchObject({ asked: false, app: 'ThirdOpenAI', cards: 2, serverMessages: 3, begun: 0, sent: [], resets: 0 });
+    expect(appBeforeMessages.session.app_name).toBe('ThirdOpenAI');
+  });
+
+  test.each([
+    ['opened', 'ChatOpenAI', []], ['openedInAnother', 'ThirdOpenAI', []], ['openedHalfway', 'ThirdOpenAI', ['LOAD']]
+  ])('another app and model chosen while a chat is being opened leave that chat (%s)', (name, app, asksAgain) => {
+    const { [name]: result } = r;
+    expect(result).toMatchObject({ app, model: result.models[1], cards: 2, serverMessages: 3, begun: 0, sent: [], resets: 0, asked: true });
+    expect(result.session.app_name).toBe(app);
+    expect(result.frames.filter((message) => message !== 'HISTORY_LIST')).toEqual(['HISTORY_RESUME', ...asksAgain]);
+  });
+
+  test.each([['openedInOther', []], ['openedInOtherHalfway', ['LOAD']]])('nothing goes to another provider while a chat is being opened (%s)', (name, asksAgain) => {
+    const { [name]: result } = r;
+    expect(result).toMatchObject({ app: 'ChatOpenAI', cards: 2, serverMessages: 3, begun: 0, sent: [], resets: 0, asked: [false, true] });
+    expect(result.session.app_name).toBe('ChatClaude');
+    expect(result.frames.filter((message) => message !== 'HISTORY_LIST')).toEqual(['HISTORY_RESUME', ...asksAgain]);
+  });
+
+  test('the app in place of one that is gone is of the provider the chat names', () => {
+    expect(r.inPlace.found).toEqual({
+      none: null, byName: null, guessed: 'OpenAI', own: 'ChatLocal',
+      labels: { 'Claude': 'ChatClaude', 'xAI Grok': 'ChatGrok', 'Perplexity': null, 'OpenAI': 'ChatOpenAI' }
+    });
+  });
+
+  test('a model chosen while opening a chat is refused is told to the server after', () => {
+    const { refused } = r;
+    expect(refused).toMatchObject({ app: 'ChatOpenAI', model: refused.models[1], serverMessages: 3, begun: 0, resets: 0 });
+    expect(refused.session.model).toBe(refused.models[1]);
+  });
+
+  test.each([
+    ['takenInOther', 'ChatClaude'], ['takenInRenamed', 'ChatOpenAI'], ['renamedAgain', 'ChatOpenAI']
+  ])('a chat of a provider with no app here is shown, and going on asks first (%s)', (name, app) => {
+    const takenInOther = r[name];
+    const asks = { asked: true, frames: [] };
+    expect(takenInOther.pressed).toEqual({ start: asks, send: asks, ai_user: asks });
+    expect(takenInOther).toMatchObject({ app: 'ChatOpenAI', cards: 2, serverMessages: 3, begun: 0, sent: [], resets: 0 });
+    expect(takenInOther.session.app_name).toBe(app);
+  });
+
+  test('a setting of 0 is shown as 0, not as the default', () => {
+    expect(r.zeros.fields).toEqual({ byDefault: true, number: 0, text: 0 });
+  });
+
+  test('a chat taken in whose app is not there any more is shown in one of its provider, with nothing asked or sent', () => {
+    const { takenInGone } = r;
+    expect(takenInGone).toMatchObject({ before: 'OtherOpenAI', asked: false, app: 'ChatOpenAI', model: takenInGone.models[1], effort: 'high', cards: 2, serverMessages: 3, sent: [], resets: 0 });
   });
 
   test('a server started again takes what the open page shows', () => {

@@ -8,14 +8,13 @@
 - Initial state: Candidates are built after receiving APPS_LIST via WebSocket.
   - Default auto-selection: (1) `window.lastApp` if it is enabled, (2) `ChatOpenAI`, (3) any enabled `*Chat*` app, (4) the first enabled app. Steps 2-4 are skipped while an import is in progress or when a valid selection exists.
 
+- Choosing another app while there is a chat opens `#appChangeConfirmation`. Until the session's messages are there (`window.messagesAwaited`), and from the request for another chat to its messages (`window.chatAwaited`), the app stays as it is. While another chat is awaited no setting is told to the server either; a request that may have ended halfway is followed by `LOAD` (`endAwaitedChat`).
+
 ## Import Processing Notes (UI Interaction)
 
-- Import applies app_name → model in sequence to the UI.
-  - `updateAppAndModelSelection(parameters)` sets `#apps` and `#model` in order, firing `change` for each.
-  - To prevent overwriting when `proceedWithAppChange` runs in parallel, a guard flag (`window.isImporting`) is used.
-  - APPS_LIST's "default app auto-selection" is skipped if `isImporting` is true or if a valid selection value already exists.
-- Key points for conflict avoidance:
-  - During import, `isImporting = true` is set at the start. The model is set 200 ms after the app, and `isImporting` is reset 500 ms after that.
+- A chat taken in (`from_import`: a file, the history) shows its app with the settings it was made with (`takeInSettings` in `ws-app-data-handlers.js`). The prompts are the app's present ones, except in an app with `allow_own_instructions`.
+- Where its app is not there, or is of another provider than the chat's `group` (`hasAppOf`), another of its provider takes its place (`appInPlaceOf` in `utilities.js`). With none, the chat is only shown (`window.sessionAppGone`): going on in the app shown asks first and begins a new chat, so that no chat reaches another provider. The provider is the chat's `group`, or else the one its app's name ends with (the history keeps no `group`); its model tells it only where there is neither. While a chat is being opened or fetched again, Start, Send, AI User and a live start do nothing (`asksForGoneApp`).
+- While a chat is taken in, `window.isProcessingImport` keeps Auto Speech and Start from assistant off; `handlePastMessages` clears it.
 - Common pitfalls:
   - If provider/group is carried over in params, incorrect labels/menus may be displayed on next app switch. In normal flow, `apps[appValue].group` is the source of truth and params.group is synced to it; the apps definition itself is never overwritten (only handled limitedly during import if necessary).
 

@@ -249,6 +249,8 @@ window.loadedApp = "Chat";
   // Nothing is told to the server before its settings of this connection are
   // taken (setUpShownApp).
   window.settingsInSync = false;
+  window.messagesAwaited = true; // until the session's messages are shown
+  window.chatAwaited = false;
   window.appAwaitingSettings = null;
 
   // Restore session state on page load

@@ -649,7 +649,7 @@ function handleAppsMessage(data) {
       // If app is already configured, update badges for initial display
       if (isFirstAppsMessage && currentApp && typeof window.updateAppBadges === 'function') {
         setTimeout(function() {
-          window.updateAppBadges(currentApp);
+          window.updateAppBadges(appsSelect.value); // the app shown by then
         }, 200);
       }
     }
@@ -696,7 +696,7 @@ function setUpShownApp(settings) {
   }
   window.appAwaitingSettings = null;
   const named = settings["app_name"];
-  const known = !!(window.apps || {})[named];
+  const known = !!named && window.hasAppOf(settings);
   if (known) {
     const showsIt = window.initialAppLoaded && named === shown &&
       typeof window.showsSettings === 'function' && window.showsSettings(settings);
@@ -715,15 +715,58 @@ function setUpShownApp(settings) {
   return true;
 }
 
+// A chat is asked for in place of the tab's (HISTORY_RESUME, IMPORT_APPLY):
+// from then until its messages are shown the app stays, and no change of a
+// setting is told, as either could begin a new chat over it.
+window.awaitChat = function () { window.chatAwaited = true; };
+
+// A change held back meanwhile (broadcastParamsUpdate).
+window.holdsForChat = function () {
+  if (window.chatAwaited) window.chatAwaited = "a change held";
+  return !!window.chatAwaited;
+};
+
+// The chat is there, or the request ended without it. Where that may have been
+// halfway, the chat is asked for as the server has it.
+window.endAwaitedChat = function (halfway) {
+  const held = window.chatAwaited === "a change held";
+  if (!window.chatAwaited) return;
+  window.chatAwaited = false;
+  if (!halfway) {
+    if (held) window.broadcastParamsUpdate("model_change");
+    return;
+  }
+  window.messagesAwaited = true;
+  window.settingsInSync = false;
+  const asked = window.safeWsSend({ message: "LOAD" }, { silentDrop: true, allowReconnect: false });
+  if (!asked || !asked.sent) window.initialLoadComplete = false;
+};
+
+// Shows the app of a chat taken in (an import, a chat from the history) with
+// the settings the chat was made with. The prompts are the app's present ones,
+// except in an app that shows its prompt read-only: there the chat's own.
+function takeInSettings(content) {
+  const own = window.appInPlaceOf(content);
+  const name = own || $id("apps").value;
+  const settings = { ...content };
+  delete settings["ai_user_initial_prompt"];
+  if (![true, 'true'].includes(window.apps[name]["allow_own_instructions"])) delete settings["initial_prompt"];
+  window.proceedWithAppChange(name, { settings });
+  window.sessionBehavior = { app: name, name: content["behavior"] };
+  window.initialAppLoaded = true;
+  // With no app of its provider, the chat is only shown: going on in the app
+  // shown would hand it to another provider, so that is asked first.
+  window.sessionAppGone = !own;
+  window.settingsInSync = !!own;
+  if (window.chatAwaited) window.awaitChat(); // what was held was of the app before
+}
+
 /**
  * Handle "parameters" WebSocket message.
  * Loads session parameters, handles model selection, and manages import/restore flows.
  * @param {Object} data - Message data with content (parameters object)
  * @returns {string|undefined} Status string for testing: 'skip', 'param_update', 'pending'
  */
-// What proceedWithAppChange keeps from params while a chat is imported.
-const IMPORT_KEPT_PARAMS = ['app_name', 'model', 'initiate_from_assistant', 'auto_speech'];
-
 function handleParametersMessage(data) {
   const apps = window.apps || {};
 
@@ -760,22 +803,6 @@ function handleParametersMessage(data) {
       window.isProcessingImport = true;
       window.skipAssistantInitiation = true;
     }
-    // The chat being taken in (an import, a chat from the history) was made
-    // with these. The app change that follows keeps them while importing
-    // (proceedWithAppChange), so they are the chat's, not the app shown
-    // before; otherwise the app shown before comes back.
-    if (typeof params !== 'undefined' && params) {
-      IMPORT_KEPT_PARAMS.forEach((key) => {
-        if (Object.prototype.hasOwnProperty.call(data["content"], key)) params[key] = data["content"][key];
-      });
-      // In an app whose prompt is shown read-only, the prompt shown is the
-      // chat's own too.
-      const taken = apps[data["content"]["app_name"]];
-      if (taken && [true, 'true'].includes(taken["allow_own_instructions"]) &&
-          Object.prototype.hasOwnProperty.call(data["content"], "initial_prompt")) {
-        params["initial_prompt"] = data["content"]["initial_prompt"];
-      }
-    }
   }
 
   // Store parameters for later processing if apps not loaded yet
@@ -789,115 +816,8 @@ function handleParametersMessage(data) {
 
   if (data["content"]["app_name"]) window.loadedApp = data["content"]["app_name"];
   if (!data["from_import"] && setUpShownApp(data["content"])) return;
-
-  // Only process if we have an app_name
-  if (data["content"]["app_name"]) {
-
-    // Call loadParams which will handle everything including model selection
-    window.logTL && window.logTL('parameters_received', {
-      app_name: data["content"]["app_name"],
-      has_initial_prompt: !!data["content"]["initial_prompt"],
-      model: data["content"]["model"],
-      group: data["content"]["group"]
-    });
-
-    let releaseParamSuppression = false;
-    if (typeof window !== "undefined") {
-      window.suppressParamBroadcastCount = (window.suppressParamBroadcastCount || 0) + 1;
-      releaseParamSuppression = true;
-    }
-
-    try {
-      // Check if loadParams is defined
-      if (typeof loadParams === 'function') {
-        loadParams(data["content"], "loadParams");
-        window.logTL && window.logTL('loadParams_called_from_parameters', { calledFor: 'loadParams' });
-
-        // Call proceedWithAppChange to ensure model list is populated
-        const requestedApp = data["content"]["app_name"];
-        const currentAppSelection = appsSelect ? appsSelect.value : null;
-        const needsAppSync =
-          !window.initialAppLoaded ||
-          window.isProcessingImport ||
-          !currentAppSelection ||
-          currentAppSelection !== requestedApp;
-
-        if (requestedApp && typeof window.proceedWithAppChange === 'function' && needsAppSync && window.apps[requestedApp]) {
-          // Use requestAnimationFrame to ensure DOM is ready (double-call for rendering completion)
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              window.proceedWithAppChange(requestedApp);
-              window.logTL && window.logTL('proceedWithAppChange_called_from_parameters', { app: requestedApp });
-            });
-          });
-        }
-      } else if (typeof window.loadParams === 'function') {
-        window.loadParams(data["content"], "loadParams");
-
-        // Call proceedWithAppChange for window.loadParams as well
-        if (data["content"]["app_name"] && typeof window.proceedWithAppChange === 'function' && window.apps[data["content"]["app_name"]]) {
-          // Use requestAnimationFrame to ensure DOM is ready (double-call for rendering completion)
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              window.proceedWithAppChange(data["content"]["app_name"]);
-              window.logTL && window.logTL('proceedWithAppChange_called_from_parameters', { app: data["content"]["app_name"] });
-            });
-          });
-        }
-      } else {
-        // Direct fallback approach
-        const appName = data["content"]["app_name"];
-        const model = data["content"]["model"];
-
-        // Set the app directly
-        if (appName && appsSelect) {
-          appsSelect.value = appName;
-          // Trigger change to update model list
-          $dispatch(appsSelect, 'change');
-
-          // Set model after a delay
-          setTimeout(() => {
-            let targetModel = model;
-            // Auto-migrate deprecated models to their successor
-            if (targetModel && typeof isModelDeprecated === 'function' && isModelDeprecated(targetModel)) {
-              const successor = typeof getModelSuccessor === 'function' ? getModelSuccessor(targetModel) : null;
-              if (successor) {
-                console.warn(`[Session] Model "${targetModel}" is deprecated, migrating to "${successor}"`);
-                setTimeout(() => {
-                  if (typeof setAlert === 'function') {
-                    setAlert(`<i class="fas fa-exchange-alt"></i> Model "${targetModel}" has been replaced with "${successor}" (deprecated model).`, "info");
-                  }
-                }, 1000);
-                targetModel = successor;
-              }
-            }
-            const modelSelect = $id("model");
-            if (targetModel && modelSelect) {
-              modelSelect.value = targetModel;
-              if (modelSelect.value !== targetModel) {
-                console.error("Failed to set model:", targetModel);
-                // Try again with a longer delay
-                setTimeout(() => {
-                  modelSelect.value = targetModel;
-                  $dispatch(modelSelect, 'change');
-                }, 500);
-              } else {
-                $dispatch(modelSelect, 'change');
-              }
-            }
-          }, 300);
-        }
-      }
-    } finally {
-      if (releaseParamSuppression) {
-        setTimeout(() => {
-          window.suppressParamBroadcastCount = Math.max(0, (window.suppressParamBroadcastCount || 1) - 1);
-        }, 600);
-      }
-    }
-
-    window.initialAppLoaded = true;
-    window.settingsInSync = true;
+  if (data["from_import"] && data["content"]["app_name"]) {
+    takeInSettings(data["content"]);
     return;
   }
 
@@ -994,7 +914,7 @@ function handleParametersMessage(data) {
       // Trigger badge update after description is set
       if (typeof window.updateAppBadges === 'function') {
         setTimeout(function() {
-          window.updateAppBadges(currentApp["app_name"]);
+          window.updateAppBadges($id("apps").value); // the app shown by then
         }, 150);
       }
     }

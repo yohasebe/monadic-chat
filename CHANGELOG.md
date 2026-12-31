@@ -141,6 +141,7 @@
     - A web application made with Auto Forge runs in the browser on the work screen, without a network: it opens when the reply ends, and `Run in the browser` on its file opens it again. A changed one is loaded again, or offers the new version when you have used it
     - A mark on a web application made with Auto Forge tells the AI which button, field or text it is on, listed below the picture before you send it
     - Auto Forge checks a web application the way the work screen runs it, apart from the one you have open
+    - Auto Forge runs on Google Gemini, DeepSeek, Meta and Mistral as well
     - Meta is a provider: Chat runs on its Muse models with a `META_API_KEY`
     - Voice Chat, Voice Interpreter, Translate, Mail Composer, Novel Writer, Math Tutor, Research Assistant, Code Interpreter, Coding Assistant, Mermaid Grapher, DrawIO Grapher, Music Tutor and Jupyter Notebook run on Meta. The voices come from another provider or the browser
     - In Chat on Meta, the AI makes and changes images and makes videos. Meta keeps a video for 30 days

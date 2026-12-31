@@ -160,7 +160,7 @@ RSpec.describe 'Initiate From Assistant Safety Validation' do
       apps_needing_review = []
 
       Dir.glob(File.join(apps_dir, '**/*.mdsl')).each do |mdsl_file|
-        content = File.read(mdsl_file)
+        content = MdslSource.own(mdsl_file)
         next unless content.match?(/initiate_from_assistant\s+true/)
 
         relative_path = mdsl_file.sub(apps_dir + '/', '')

@@ -52,7 +52,11 @@ ALL_MDSL_FILES = Dir["#{APPS_DIR}/**/*.mdsl"].sort_by { |path| [MdslSource.base_
 # added without registering it here).
 KB_SEARCH_MDSLS = %w[
   auto_forge/auto_forge_claude.mdsl
+  auto_forge/auto_forge_deepseek.mdsl
+  auto_forge/auto_forge_gemini.mdsl
   auto_forge/auto_forge_grok.mdsl
+  auto_forge/auto_forge_meta.mdsl
+  auto_forge/auto_forge_mistral.mdsl
   auto_forge/auto_forge_openai.mdsl
   chat/chat_claude.mdsl
   chat/chat_cohere.mdsl
@@ -283,7 +287,7 @@ RSpec.describe 'MonadicDSL capability consistency (Phase 5)' do
     # situation we want to surface in code review. Update these when
     # consciously moving an app between groups.
     {
-      'KB search'    => [KB_SEARCH_MDSLS, 114],
+      'KB search'    => [KB_SEARCH_MDSLS, 118],
       'KB save only' => [KB_SAVE_ONLY_MDSLS, 17],
       'Neither'      => [NEITHER_MDSLS, 0]
     }.each do |label, (list, expected_size)|

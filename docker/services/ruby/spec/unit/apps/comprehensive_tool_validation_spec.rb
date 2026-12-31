@@ -22,7 +22,7 @@ RSpec.describe 'Comprehensive Tool Validation' do
     'auto_forge' => {
       tools: %w[generate_application list_projects add_project_file debug_application],
       agents: [],
-      providers: %w[OpenAI Claude Grok]
+      providers: %w[OpenAI Claude Gemini Grok Mistral DeepSeek Meta]
     },
     'code_interpreter' => {
       tools: [],
@@ -348,6 +348,8 @@ RSpec.describe 'Comprehensive Tool Validation' do
               [/provider\s+["']cohere["']/i, /include\s+CohereHelper/]
             when 'deepseek'
               [/provider\s+["']deepseek["']/i, /include\s+DeepSeekHelper/]
+            when 'meta'
+              [/provider\s+["']meta["']/i, /include\s+MetaHelper/]
             when 'ollama'
               [/provider\s+["']ollama["']/i, /include\s+OllamaHelper/]
             else
@@ -370,7 +372,7 @@ RSpec.describe 'Comprehensive Tool Validation' do
           errors = []
 
           Dir.glob(File.join(app_base_dir, app_name, '*.mdsl')).each do |mdsl_file|
-            mdsl_content = File.read(mdsl_file)
+            mdsl_content = MdslSource.own(mdsl_file)
             mdsl_tools = mdsl_content.scan(/define_tool\s+"(\w+)"/).flatten
 
             # Find corresponding Ruby files (app dir + included modules from lib/)

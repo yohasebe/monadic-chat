@@ -10,12 +10,21 @@ module AutoForge
   module Writer
     Failed = Class.new(StandardError)
     SEEN = Monadic::Workspace::SeenFiles
-    PAGE = %r{\A(?:<!DOCTYPE html|<html[\s>]).*</html\s*>\z}im
+    PAGE_START = /\A<(?:!DOCTYPE )?html[\s>]/i
+    PAGE = %r{#{PAGE_START}.*</html\s*>\z}im
 
     EXTENSIONS = { /python/ => '.py', /ruby/ => '.rb', /node|deno|bun/ => '.js', /perl/ => '.pl', /php/ => '.php',
                    /bash|zsh|\bsh\b/ => '.sh' }.freeze
 
     module_function
+
+    # What content is by its first line, 'web' or 'cli', or nil.
+    def kind_of(content)
+      code = Monadic::Utils::CodeReply.bare(content.to_s)
+      return 'web' if code.match?(PAGE_START)
+
+      'cli' if code.start_with?('#!')
+    end
 
     # A new project. Its folder is made once there is something to put in it.
     def create(name:, kind:, content:)

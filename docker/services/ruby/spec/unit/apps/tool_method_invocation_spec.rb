@@ -10,6 +10,7 @@
 # call_claude was called but didn't exist.
 
 require 'spec_helper'
+require_relative '../../support/mdsl_source'
 
 RSpec.describe 'Tool Method Invocation Validation' do
   # Load all apps before running tests
@@ -191,7 +192,7 @@ RSpec.describe 'Tool Method Invocation Validation' do
       errors = []
 
       Dir.glob(File.join(app_base_dir, '**/*.mdsl')).each do |mdsl_file|
-        content = File.read(mdsl_file)
+        content = MdslSource.own(mdsl_file)
 
         # Skip if no tools defined
         next unless content.include?('tools do')

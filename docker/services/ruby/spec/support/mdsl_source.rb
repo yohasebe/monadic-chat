@@ -19,7 +19,18 @@ module MdslSource
 
   def read(file)
     base = base_file(file)
-    base ? "#{read(base)}\n#{File.read(file)}" : File.read(file)
+    base ? "#{read(base)}\n#{own(file)}" : own(file)
+  end
+
+  # The definition in file alone. Tools it takes from a constant of a Ruby
+  # file beside it (`tools(&AutoForge::TOOLS)`) are given where they are named.
+  def own(file)
+    File.read(file).gsub(/^  tools\(&(?:\w+::)*(\w+)\)$/) do |named|
+      constant = Regexp.last_match(1)
+      beside = Dir[File.join(File.dirname(file), '*.rb')].map { |path| File.read(path) }.join("\n")
+      block = beside[/^  #{constant} = proc do\n(.*?)^  end$/m, 1] || raise("#{File.basename(file)}: #{named.strip} is not found")
+      "  tools do\n#{block}  end"
+    end
   end
 
   # The value in effect of a setting written once in a definition: the first

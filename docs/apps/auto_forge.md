@@ -2,7 +2,7 @@
 
 Auto Forge builds single-file web applications and command-line tools from your description. The model you chat with plans the work, writes the code and checks it.
 
-Auto Forge is available with OpenAI, Anthropic (Claude), and xAI (Grok). It needs the API key of the provider you use.
+Auto Forge is available with OpenAI, Anthropic (Claude), DeepSeek, Google Gemini, Meta, xAI (Grok), and Mistral. It needs the API key of the provider you use.
 
 ## What It Makes
 

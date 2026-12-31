@@ -34,6 +34,7 @@ function handlePastMessages(data) {
 
   if (typeof window !== 'undefined') {
     window.isRestoringSession = false;
+    window.messagesAwaited = false;
   }
 
   const shouldSyncSessionState =
@@ -305,6 +306,7 @@ function handlePastMessages(data) {
   if (window.skipAssistantInitiation && !data["from_import"]) {
     window.skipAssistantInitiation = false;
   }
+  if (data["from_import"] && typeof window.endAwaitedChat === "function") window.endAwaitedChat(false);
   // After loading past messages, set initialLoadComplete to true
   window.initialLoadComplete = true;
 }

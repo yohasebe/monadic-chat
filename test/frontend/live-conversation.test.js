@@ -54,9 +54,6 @@ afterEach(() => {
   delete window.messages;
   delete window.setAlert;
   delete window.LiveConversation;
-  // startConversation sets this global. Leaving it set would leak a
-  // "the user already interacted" state into whatever suite runs next.
-  delete window.userHasInteractedInTab;
   delete window.responseStarted;
   delete window.streamingResponse;
   document.body.className = '';
@@ -158,15 +155,6 @@ describe('start', () => {
 
     const start = sent.find(m => m.message === 'STS_START');
     expect(start).toEqual({ message: 'STS_START', chat_model: 'gpt-realtime-2.1', greet: true, span: expect.any(String) });
-  });
-
-  // The app-switch reset confirmation keys on userHasInteractedInTab,
-  // which only the TEXT submit paths set — a voice-only session would leave
-  // it false and the switch would wipe the conversation without asking.
-  it('marks the tab as user-interacted (voice conversation is a user action)', async () => {
-    delete window.userHasInteractedInTab; // an earlier start in this file set it
-    await LC.startConversation();
-    expect(window.userHasInteractedInTab).toBe(true);
   });
 
   // Resume-vs-fresh is decided SERVER-side against the canonical

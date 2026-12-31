@@ -92,6 +92,8 @@ describe('History tab', () => {
     window.UIConfig = { isTabletView: () => narrow };
     sent = [];
     window.safeWsSend = (payload) => { sent.push(payload); return { sent: true }; };
+    window.awaitChat = jest.fn();
+    window.endAwaitedChat = jest.fn();
     load();
   });
 
@@ -410,6 +412,17 @@ describe('History tab', () => {
     window.HistoryPanel.connectionOpened();
     rows()[0].querySelector('.history-name').click();
     expect(sent.filter((m) => m.message === 'HISTORY_RESUME')).toHaveLength(3);
+  });
+
+  it.each([
+    [{ success: true }, false],
+    [{ success: false, error: 'history_chat_open' }, false],
+    [{ success: false, error: 'history_failed' }, true]
+  ])('tells whether a chat awaited may have come halfway (%j)', (answer, halfway) => {
+    window.HistoryPanel.resume('c_aaaaaaaaaaaaaaaa');
+    expect(window.awaitChat).toHaveBeenCalledTimes(1);
+    window.HistoryPanel.onMessage({ type: 'history_resumed', chat_id: 'c_aaaaaaaaaaaaaaaa', ...answer });
+    expect(window.endAwaitedChat.mock.calls).toEqual([[halfway]]);
   });
 
   it('lets the next request go after a failure, which may name no chat', () => {

@@ -107,6 +107,7 @@ function broadcastParamsUpdate(reason = null) {
   // Until the page has the session's settings of this connection
   // (setUpShownApp), what the form holds is not the session's.
   if (!window.settingsInSync) return;
+  if (window.chatAwaited && window.holdsForChat()) return;
   if (typeof window.ws === 'undefined' || !window.ws || window.ws.readyState !== WebSocket.OPEN) return;
   if (typeof params === 'undefined' || !params) return;
 
@@ -1746,10 +1747,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // The app shown in place of one not there any more, chosen itself
     if (this.value === lastApp && window.asksForGoneApp()) return;
 
-    // Skip confirmation during session restoration
-    if (window.isRestoringSession) {
-      const selectedAppValue = this.value;
-      proceedWithAppChange(selectedAppValue);
+    // Whether there is a chat is not known yet: the app stays.
+    if ((window.messagesAwaited || window.chatAwaited) && this.value !== lastApp) {
+      if (lastApp) this.value = lastApp;
       return;
     }
 
@@ -1762,10 +1762,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // With customizable select, the selected item styling is handled natively by the browser
 
-    // If there are messages and app is changing, show confirmation dialog
-    // Skip if loading parameters from server (new tab initialization)
-    // Also skip if user hasn't actively sent messages in this tab (messages loaded from session)
-    if (messages.length > 0 && selectedAppValue !== previousAppValue && !window.isLoadingParams && window.userHasInteractedInTab) {
+    // Another app begins a new chat: asked first when there is one.
+    if (messages.length > 0 && selectedAppValue !== previousAppValue) {
       // Prevent the dropdown from changing yet
       event.preventDefault();
       // Set dropdown back to previous value temporarily
@@ -1776,42 +1774,6 @@ document.addEventListener("DOMContentLoaded", function () {
       // Show confirmation dialog
       { const el = $id("appChangeConfirmation"); if (el) { el.dataset.newApp = selectedAppValue; window.MonadicDialog.of(el).open(); } }
       return;
-    }
-
-    // No messages or same app, proceed with change
-    // However, if there are messages from session (not user interaction), clear them first
-    // IMPORTANT: Don't clear during import process
-    if (messages.length > 0 && selectedAppValue !== previousAppValue && !window.userHasInteractedInTab && !window.isProcessingImport) {
-      // Clear messages via SessionState API
-      if (window.SessionState && typeof window.SessionState.clearMessages === 'function') {
-        window.SessionState.clearMessages();
-      } else {
-        try { window.messages = []; } catch (_) { console.warn("[Session] Failed to clear messages:", _); }
-      }
-
-      // Clear the discourse area
-      { const el = $id("discourse"); if (el) el.innerHTML = ""; }
-
-      // Clear the errors shown
-      window.StatusBar.clearErrors();
-
-      // Clear temp cards
-      { const el = $id("temp-card"); if (el) el.remove(); }
-      { const el = $id("temp-reasoning-card"); if (el) el.remove(); }
-
-      // An AI User suggestion still being written is for the chat that ends.
-      if (window.WsAIUserHandler && typeof window.WsAIUserHandler.abandonAIUser === 'function') {
-        window.WsAIUserHandler.abandonAIUser();
-      }
-      // The answer the chat ends with is stopped by the RESET: its stop token goes.
-      if (window.BackgroundReply && typeof window.BackgroundReply.forgetStopToken === 'function') {
-        window.BackgroundReply.forgetStopToken();
-      }
-      // Send server-side RESET to clear session
-      window.safeWsSend({ message: "RESET" });
-      // The chat that begins has no behavior chosen (proceedWithAppChange).
-      params["behavior"] = "";
-      if (window.OwnInstructions) window.OwnInstructions.reset();
     }
 
     proceedWithAppChange(selectedAppValue);
@@ -1847,9 +1809,6 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       try { window.messages = []; } catch (_) { console.warn("[Session] Failed to clear messages on reset:", _); }
     }
-
-    // Clear user interaction flag (for app change confirmation)
-    window.userHasInteractedInTab = false;
 
     // Clear the discourse area
     { const el = $id("discourse"); if (el) el.innerHTML = ""; }
@@ -1912,8 +1871,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // The session's app is not there any more (sessionAppGone): going on in the
   // app shown begins a new chat, which the user confirms as a change of app.
-  // True while that is asked.
+  // True while that is asked, and while it is not known yet: a chat is being
+  // opened, or its settings are fetched again.
   window.asksForGoneApp = function () {
+    if (window.chatAwaited || (window.messagesAwaited && !window.settingsInSync && !window.sessionAppGone)) return true;
     if (!window.sessionAppGone) return false;
     const dialog = $id("appChangeConfirmation");
     dialog.dataset.newApp = $id("apps").value;
@@ -1997,21 +1958,6 @@ document.addEventListener("DOMContentLoaded", function () {
       console.warn(`App '${appValue}' not found in apps object`);
       return;
     }
-    // Preserve previous values only during import flows
-    const importingFlow = (typeof window !== 'undefined') && (window.isImporting || window.isProcessingImport);
-
-    const preservedModel = importingFlow ? params["model"] : null;  // Preserve the model that was set by loadParams
-    const preservedAppName = importingFlow ? params["app_name"] : null; // Preserve the app_name
-    // CRITICAL: Preserve initiate_from_assistant and auto_speech during import to prevent app defaults from overriding
-    const preservedInitiateFromAssistant = importingFlow ? params["initiate_from_assistant"] : null;
-    const preservedAutoSpeech = importingFlow ? params["auto_speech"] : null;
-    // Do not carry over previous group's provider across app changes.
-    // If importing, we handle app selection earlier based on provider.
-    const preservedGroup = null;
-
-    // The prompt of a chat being taken in, in an app whose prompt is shown
-    // read-only: the chat's own, not the app's.
-    const preservedPrompt = importingFlow ? params["initial_prompt"] : null;
     if (settings) KEPT_SETTINGS.forEach((key) => { delete params[key]; });
     Object.assign(params, apps[appValue]);
     if (settings) {
@@ -2021,45 +1967,21 @@ document.addEventListener("DOMContentLoaded", function () {
       params["model"] = migratedModel(settings["model"]) || apps[appValue]["model"];
     }
     params["app_name"] = appValue;
-    if (window.OwnInstructions) {
-      window.OwnInstructions.appChanged(appValue, apps[appValue]);
-      if (preservedPrompt && window.OwnInstructions.isAllowed()) params["initial_prompt"] = preservedPrompt;
-    }
+    if (window.OwnInstructions) window.OwnInstructions.appChanged(appValue, apps[appValue]);
 
     // Fill initial_prompt from system_prompt if not present (common for Chat apps)
     if (!params["initial_prompt"] && apps[appValue]["system_prompt"]) {
       params["initial_prompt"] = apps[appValue]["system_prompt"];
     }
 
-    // Restore the preserved values if they were set (during import)
-    if (preservedModel && importingFlow) {
-      params["model"] = preservedModel;
-    } else if (!settings) {
-      // NOT importing: Explicitly reset model to new app's default
-      // This ensures switching apps always resets to the correct model
-      if (apps[appValue]["model"]) {
-        params["model"] = apps[appValue]["model"];
-        { const el = $id("model"); if (el) el.value = apps[appValue]["model"]; }
-      }
-    }
-    if (preservedAppName && importingFlow) {
-      params["app_name"] = preservedAppName;
+    if (!settings && apps[appValue]["model"]) {
+      params["model"] = apps[appValue]["model"];
+      { const el = $id("model"); if (el) el.value = apps[appValue]["model"]; }
     }
     // Always align params.group to the selected app's group to avoid stale provider labels
     params["group"] = apps[appValue]["group"];
 
-    // CRITICAL: Restore initiate_from_assistant and auto_speech during import
-    // This prevents app defaults from overriding the imported (forced-false) values
-    if (importingFlow) {
-      // During import: restore preserved values (which were set to false by import handler)
-      if (preservedInitiateFromAssistant !== null) {
-        params['initiate_from_assistant'] = preservedInitiateFromAssistant;
-      }
-      if (preservedAutoSpeech !== null) {
-        params['auto_speech'] = preservedAutoSpeech;
-      }
-    } else if (!settings) {
-      // NOT importing: Use app defaults
+    if (!settings) {
       if (apps[appValue] && Object.prototype.hasOwnProperty.call(apps[appValue], 'initiate_from_assistant')) {
         params['initiate_from_assistant'] = !!apps[appValue]['initiate_from_assistant'];
       } else {
@@ -2075,16 +1997,12 @@ document.addEventListener("DOMContentLoaded", function () {
         loadParams(params, "changeApp");
         if (window.logTL) window.logTL('loadParams_called_from_proceed', { app: appValue, calledFor: 'changeApp' });
 
-        // DON'T clear isProcessingImport here - it must stay active through the entire import flow
-        // It will be cleared in the past_messages WebSocket handler after all import processing is complete
         return;
       }
       if (retries >= 10) {
         // As a last resort, proceed anyway to avoid missing initial prompt
         loadParams(params, "changeApp");
         if (window.logTL) window.logTL('loadParams_called_from_proceed_force', { app: appValue, calledFor: 'changeApp' });
-
-        // DON'T clear isProcessingImport even on forced execution
         return;
       }
       setTimeout(() => ensureLoadParams(retries + 1), 100);
@@ -2224,12 +2142,6 @@ document.addEventListener("DOMContentLoaded", function () {
       window.VocabularyPanel.renderForApp(appValue);
     }
     if (window.VocabularyPanel && typeof window.VocabularyPanel.updateLiveValues === "function") window.VocabularyPanel.updateLiveValues();
-    if (typeof window.setBaseAppDescription === 'function') {
-      window.setBaseAppDescription(apps[appValue]["description"] || "");
-    } else {
-      { const el = $id("base-app-desc"); if (el) el.innerHTML = apps[appValue]["description"]; }
-    }
-
     if (typeof window.setPromptView === 'function') window.setPromptView('hidden', false);
 
     if (settings) {
@@ -2244,15 +2156,10 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }, 100);
     }
+    window.updateAppBadges(appValue); // the description and the tools
 
     if (!isParamBroadcastSuppressed()) {
       broadcastParamsUpdate('app_change');
-    }
-
-    // Final enforcement: keep checkboxes OFF during import to prevent auto-behaviors
-    if (importingFlow) {
-      { const el = $id("check-auto-speech"); if (el) el.checked = false; }
-      { const el = $id("initiate-from-assistant"); if (el) el.checked = false; }
     }
 
     { const el = $id("apps"); if (el) el.focus(); }
@@ -2427,9 +2334,6 @@ document.addEventListener("DOMContentLoaded", function () {
     if (window.asksForGoneApp()) return;
     audioInit();
     { const el = $id("asr-p-value"); if (el) { el.textContent = ""; $hide(el); } }
-
-    // Mark that user has interacted with this tab (for app change confirmation)
-    window.userHasInteractedInTab = true;
 
     // Clear import/initial load flag when user manually starts/continues session
     // This allows Auto TTS to work normally after user interaction
@@ -2685,9 +2589,6 @@ document.addEventListener("DOMContentLoaded", function () {
       text: typedText || '',
       role: ($id("select-role") || {}).value || 'user'
     };
-
-    // Mark that user has interacted with this tab (for app change confirmation)
-    window.userHasInteractedInTab = true;
 
     // This is handled already in setParams(), no need to override here
 
@@ -3497,26 +3398,6 @@ document.addEventListener("DOMContentLoaded", function () {
           : (translate ? translate('ui.messages.sessionImported') : 'Session imported successfully');
         setAlert(`<i class='fa-solid fa-circle-check'></i> ${importedText}`, response.state_dropped > 0 ? "warning" : "success");
 
-        // Privacy import safety net: the WebSocket 'parameters' handler
-        // schedules proceedWithAppChange via rAF, but if rAF is throttled
-        // (background tab, etc.) the dropdown can stall on the previous
-        // app even though loadedApp is correct. Explicitly resync after a
-        // short delay so the System Settings dropdown matches the imported
-        // app (e.g., MailComposerOpenAI).
-        if (response.app_name) {
-          setTimeout(function () {
-            const appsEl = $id('apps');
-            if (appsEl && appsEl.value !== response.app_name && window.apps && window.apps[response.app_name]) {
-              if (typeof window.proceedWithAppChange === 'function') {
-                window.proceedWithAppChange(response.app_name);
-              } else {
-                appsEl.value = response.app_name;
-                $dispatch(appsEl, 'change');
-              }
-            }
-          }, 600);
-        }
-
         // Don't clear messages here - let WebSocket 'past_messages' handler do it
         // This prevents race condition where user clicks "Continue Session" before messages arrive
 
@@ -4026,11 +3907,13 @@ function applyImportOverConnection(token, timeoutMs) {
       return;
     }
     let done = false;
+    let sent = null;
     const finish = function (result) {
       if (done) return;
       done = true;
       clearTimeout(timer);
       if (window.onImportResult === onResult) window.onImportResult = null;
+      window.endAwaitedChat(!!(sent && sent.sent) && !result.success);
       resolve(result);
     };
     const onResult = function (data) {
@@ -4041,7 +3924,8 @@ function applyImportOverConnection(token, timeoutMs) {
       finish({ success: false, error: "The server did not finish the import in time. Please try again." });
     }, timeoutMs || 30000);
     window.onImportResult = onResult;
-    const sent = window.safeWsSend({ message: "IMPORT_APPLY", token: token });
+    window.awaitChat();
+    sent = window.safeWsSend({ message: "IMPORT_APPLY", token: token });
     if (!sent || !sent.sent) {
       finish({ success: false, error: "Could not reach the server to finish the import. Please try again." });
     }

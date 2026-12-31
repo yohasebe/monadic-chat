@@ -32,7 +32,8 @@ function standIn() {
   const app = (name, model, more) => ({
     app_name: name, display_name: name, group: 'OpenAI', icon: '', description: name, model,
     models: JSON.stringify(window.__models), reasoning_effort: 'low', initial_prompt: `prompt of ${name}`,
-    system_prompt: `prompt of ${name}`, disabled: 'false', behaviors: 'iteration,accumulation', easy_submit: false, auto_speech: false, initiate_from_assistant: false, ...more
+    system_prompt: `prompt of ${name}`, disabled: 'false', behaviors: 'iteration,accumulation', easy_submit: false, auto_speech: false, initiate_from_assistant: false,
+    all_badges: JSON.stringify({ tools: [{ id: name, label: `tools of ${name}`, icon: 'fa-toolbox', visibility: 'always', type: 'tools' }], capabilities: [] }), ...more
   });
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   // The app list, the settings and the messages of the session (push_apps_data).
@@ -55,10 +56,20 @@ function standIn() {
     if (between === 'a change') window.broadcastParamsUpdate('tts_voice_change');
     await wait(at('settings-after', 50));
     say({ type: 'parameters', content: session || at('session', {}) });
+    if (between === 'another app chosen') setTimeout(() => {
+      const apps = document.getElementById('apps');
+      apps.value = 'OtherOpenAI';
+      apps.dispatchEvent(new Event('change', { bubbles: true }));
+    }, 10);
     if (between === 'start pressed') setTimeout(() => document.getElementById('start').click(), 10);
     await wait(50);
     say({ type: 'past_messages', content: messages });
   };
+  window.__change = () => [['model', window.__models[0]], ['apps', 'OtherOpenAI']].forEach(([id, value]) => {
+    const el = document.getElementById(id);
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   // A chat from the history or a file (send_chat_to_page).
   window.__takeIn = async (settings, messages) => {
     keep('session', settings);
@@ -75,8 +86,28 @@ function standIn() {
     window.__frames.push(said.message || 'a message');
     if (said.message === 'CHECK_TOKEN') socket.onmessage({ data: JSON.stringify({ type: 'token_verified', token: '', content: '' }) });
     if (said.message === 'LOAD') {
+      if (/^fails/.test(at('chat', {}).how)) window.__change();
       keep('session', { ...at('session', {}), ui_language: said.ui_language });
       await answer(socket);
+    }
+    if (said.message === 'HISTORY_RESUME') {
+      const { settings, messages, how } = at('chat', {});
+      if (how === 'refused') {
+        await wait(100);
+        socket.onmessage({ data: JSON.stringify({ type: 'history_resumed', chat_id: said.chat_id, success: false, error: 'history_chat_open' }) });
+        return;
+      }
+      keep('session', settings);
+      keep('messages', messages);
+      const say = (message) => socket.onmessage({ data: JSON.stringify({ ...message, from_import: true }) });
+      await wait(30);
+      say(window.__list);
+      window.__change();
+      await wait(200);
+      if (how !== 'fails early') say({ type: 'parameters', content: settings });
+      await wait(50);
+      if (how === 'comes') say({ type: 'past_messages', content: messages });
+      socket.onmessage({ data: JSON.stringify({ type: 'history_resumed', chat_id: said.chat_id, success: how === 'comes', error: 'history_failed' }) });
     }
     if (said.message === 'RESET') {
       window.__resets += 1;
@@ -135,7 +166,7 @@ const shown = (page) => page.evaluate(() => {
     autoSpeech: document.getElementById('check-auto-speech').checked, easySubmit: document.getElementById('check-easy-submit').checked,
     contextSize: document.getElementById('context-size-toggle').checked ? Number(value('context-size')) : null,
     cards: document.querySelectorAll('#discourse .card').length,
-    keptApp: kept.app && kept.app.current, penalty: params.presence_penalty ?? null, sent: window.__sent, resets: window.__resets, frames: window.__frames, begun: window.__standIn.at('begun', 0), session: window.__standIn.at('session', {}), serverMessages: window.__standIn.at('messages', []).length
+    toolsOf: (document.getElementById('base-app-desc').textContent.match(/tools of (\w+)/) || [])[1], keptApp: kept.app && kept.app.current, penalty: params.presence_penalty ?? null, sent: window.__sent, resets: window.__resets, frames: window.__frames, begun: window.__standIn.at('begun', 0), session: window.__standIn.at('session', {}), serverMessages: window.__standIn.at('messages', []).length
   };
 });
 async function open(prepare) {
@@ -228,10 +259,25 @@ const CASES = {
     await pause(2000);
     return { ...await shown(page), models: await models(page), errors };
   },
-  async takenIn() {
-    const { page, errors } = await open((p) => p.evaluate((m) => window.__takeIn({ app_name: 'OtherOpenAI', model: window.__models[1], reasoning_effort: 'high' }, m), MESSAGES));
+  // The same, its app not being there any more, over a chat in another app.
+  async takenInGone() {
+    const { page, errors } = await open((p) => choose(p, 'apps', 'OtherOpenAI'));
+    await pause(700);
+    await page.evaluate((m) => window.__standIn.keep('messages', m), MESSAGES);
+    await reload(page);
+    await page.evaluate((m) => { window.__sent = []; window.__before = document.getElementById('apps').value; return window.__takeIn({ app_name: 'GoneOpenAI', model: window.__models[1], reasoning_effort: 'high' }, m); }, MESSAGES);
     await pause(1500);
-    return { ...await shown(page), models: await models(page), errors };
+    const asked = await page.evaluate(() => document.getElementById('appChangeConfirmation').open === true);
+    return { asked, before: await page.evaluate(() => window.__before), ...await shown(page), models: await models(page), errors };
+  },
+  async takenIn() {
+    const { page, errors } = await open((p) => p.evaluate((m) => { window.__sent = []; return window.__takeIn({ app_name: 'OtherOpenAI', model: window.__models[1], reasoning_effort: 'high', behavior: 'iteration', initial_prompt: 'of an earlier version' }, m); }, MESSAGES));
+    await pause(1500);
+    const taken = await shown(page);
+    const askedBefore = await page.evaluate(() => document.getElementById('appChangeConfirmation').open === true);
+    await choose(page, 'apps', 'ThirdOpenAI');
+    const asked = await page.evaluate(() => { const dialog = document.getElementById('appChangeConfirmation'); return dialog.open && dialog.dataset.newApp; });
+    return { ...taken, askedBefore, asked, after: await shown(page), models: await models(page), errors };
   },
   // The server started again, with no session, under an open page.
   async restarted() {
@@ -266,12 +312,10 @@ const CASES = {
       pressed[way] = await page.evaluate(() => ({ asked: document.getElementById('appChangeConfirmation').open, frames: window.__frames }));
       await page.evaluate(() => window.MonadicDialog.of(document.getElementById('appChangeConfirmation')).close());
     }
-    if (confirmed) {
-      await page.evaluate(() => document.getElementById('start').click());
-      await page.evaluate(() => document.getElementById('appChangeConfirmed').click());
-    } else {
-      await choose(page, 'apps', 'OtherOpenAI');
-    }
+    if (confirmed) await page.evaluate(() => document.getElementById('start').click());
+    else await choose(page, 'apps', 'OtherOpenAI');
+    pressed.last = await page.evaluate(() => document.getElementById('appChangeConfirmation').open);
+    await page.evaluate(() => document.getElementById('appChangeConfirmed').click());
     await pause(700);
     return { before, pressed, ...await shown(page), models: await models(page), errors };
   },
@@ -298,6 +342,127 @@ const CASES = {
   // Start pressed after the settings and before the messages, on a page with
   // no chat, the session's app being gone.
   startBeforeMessages() { return CASES.connectedAgain('GoneApp', {}, 'start pressed', []); },
+  // Another app chosen then, the session's own being there.
+  appBeforeMessages() { return CASES.connectedAgain('ThirdOpenAI', {}, 'another app chosen', []); },
+  // A chat opened from the history on a page with none; meanwhile another app
+  // and another model are chosen (__change), and the app again after.
+  async opened(how = 'comes', app_name = 'ChatOpenAI') {
+    const { page, errors } = await open((p) => p.evaluate((messages, h, name) => {
+      window.__standIn.keep('chat', { settings: { app_name: name, model: window.__models[1] }, messages, how: h });
+      window.__sent = [];
+      window.__frames = [];
+      window.HistoryPanel.resume('c_1');
+      window.__change();
+    }, MESSAGES, how, app_name));
+    await pause(1500);
+    const before = await shown(page);
+    await choose(page, 'apps', 'OtherOpenAI');
+    const asked = await page.evaluate(() => document.getElementById('appChangeConfirmation').open);
+    return { ...before, asked, models: await models(page), errors };
+  },
+  // The same with a chat of a provider that has no app here, and going on
+  // pressed meanwhile and after.
+  async openedInOther(how = 'comes') {
+    const { page, errors } = await open((p) => p.evaluate((messages, h) => {
+      window.__standIn.keep('chat', { settings: { app_name: 'ChatClaude', group: 'Anthropic', model: 'claude-gone' }, messages, how: h });
+      const press = () => ['start', 'send', 'ai_user'].forEach((id) => {
+        document.getElementById('message').value = 'go on';
+        document.getElementById(id).click();
+      });
+      window.__change = press;
+      window.__sent = [];
+      window.__frames = [];
+      window.HistoryPanel.resume('c_1');
+      press();
+    }, MESSAGES, how));
+    await pause(1500);
+    const before = await shown(page);
+    const asked = await page.evaluate(() => {
+      const dialog = document.getElementById('appChangeConfirmation');
+      const early = dialog.open;
+      document.getElementById('ai_user').click();
+      return [early, dialog.open];
+    });
+    return { ...before, frames: await page.evaluate(() => window.__frames), asked, errors };
+  },
+  openedInOtherHalfway() { return CASES.openedInOther('fails early'); },
+  // Which app stands in for one that is gone.
+  async inPlace() {
+    const { page, errors } = await open();
+    const found = await page.evaluate(() => {
+      const chat = { app_name: 'ChatGone', model: 'gpt-oss:20b' };
+      const none = window.appInPlaceOf({ ...chat, group: 'Ollama' });
+      const byName = window.appInPlaceOf({ ...chat, app_name: 'ChatOllama' }); // as the history keeps it
+      const guessed = window.appInPlaceOf(chat);
+      apps.ChatLocal = { ...apps[guessed], group: 'Ollama' };
+      const own = window.appInPlaceOf({ ...chat, group: 'Ollama' });
+      apps.ChatClaude = { ...apps[guessed], group: 'Anthropic' };
+      apps.ChatGrok = { ...apps[guessed], group: 'xAI' };
+      const labels = { 'Claude': 'ChatClaude', 'xAI Grok': 'ChatGrok', 'Perplexity': 'ChatOpenAI', 'OpenAI': 'ChatOpenAI' };
+      return { none, byName, guessed: apps[guessed].group, own,
+        labels: Object.fromEntries(Object.entries(labels).map(([group, name]) => [group, window.appInPlaceOf({ app_name: name, group })])) };
+    });
+    return { found, errors };
+  },
+  openedInAnother() { return CASES.opened('comes', 'ThirdOpenAI'); },
+  // The request refused: a model chosen meanwhile is told after all.
+  async refused() {
+    const { page, errors } = await open((p) => p.evaluate((messages) => {
+      window.__standIn.keep('messages', messages);
+      window.__standIn.keep('chat', { how: 'refused' });
+      window.__sent = [];
+      window.HistoryPanel.resume('c_1');
+      const model = document.getElementById('model');
+      model.value = window.__models[1];
+      model.dispatchEvent(new Event('change', { bubbles: true }));
+    }, MESSAGES));
+    await pause(700);
+    return { ...await shown(page), models: await models(page), errors };
+  },
+  openedHalfway() { return CASES.opened('fails', 'ThirdOpenAI'); },
+  // A chat of a provider with no app here, opened over an app of another.
+  async takenInOther(settings = { app_name: 'ChatClaude', group: 'Anthropic', model: 'claude-gone' }, again = false) {
+    const { page, errors } = await open((p) => p.evaluate((s, m) => {
+      window.__sent = [];
+      window.__takeIn(s, m);
+    }, settings, MESSAGES));
+    await pause(700);
+    if (again) await reload(page);
+    const pressed = {};
+    for (const id of ['start', 'send', 'ai_user']) {
+      pressed[id] = await page.evaluate((button) => {
+        window.__frames = [];
+        document.getElementById('message').value = 'go on';
+        document.getElementById(button).click();
+        const dialog = document.getElementById('appChangeConfirmation');
+        const asked = dialog.open;
+        window.MonadicDialog.of(dialog).close();
+        return asked;
+      }, id);
+      await pause(200);
+      pressed[id] = { asked: pressed[id], frames: await page.evaluate(() => window.__frames.filter((message) => message !== 'HISTORY_LIST')) };
+    }
+    await choose(page, 'model', (await models(page))[1]);
+    await pause(200);
+    return { pressed, ...await shown(page), errors };
+  },
+  // The same where the app's name is there, of another provider.
+  takenInRenamed() { return CASES.takenInOther({ app_name: 'ChatOpenAI', group: 'Perplexity', model: 'sonar' }); },
+  renamedAgain() { return CASES.takenInOther({ app_name: 'ChatOpenAI', group: 'Perplexity', model: 'sonar' }, true); },
+  // Settings that are 0 in the form, for a model whose default is another.
+  async zeros() {
+    const { page, errors } = await open();
+    const fields = await page.evaluate(() => {
+      const other = (key) => (modelSpec[key].temperature || [])[1];
+      const model = Object.keys(modelSpec).find((key) => other(key));
+      const value = (settings) => {
+        loadParams({ app_name: 'ChatOpenAI', model, ...settings });
+        return Number(document.getElementById('temperature').value);
+      };
+      return { byDefault: value({}) === Number(other(model)), number: value({ temperature: 0 }), text: value({ temperature: '0' }) };
+    });
+    return { fields, errors };
+  },
   // Another connection's answer, of the session before, comes in between:
   // its list, then this one's list, its settings, then this one's.
   crossedAnswers() { return CASES.connectedAgain('ThirdOpenAI', { reasoning_effort: 'high' }, 'an older answer'); },
@@ -315,7 +480,6 @@ const CASES = {
   async cancelled() {
     const { page, errors } = await open((p) => p.evaluate((m) => window.__standIn.keep('messages', m), MESSAGES));
     await reload(page);
-    await page.evaluate(() => { window.userHasInteractedInTab = true; });
     await choose(page, 'apps', 'OtherOpenAI');
     const asked = await page.evaluate(() => document.getElementById('appChangeConfirmation').open === true);
     await page.evaluate(() => window.MonadicDialog.of(document.getElementById('appChangeConfirmation')).close());

@@ -35,6 +35,7 @@
     - The Workflow Viewer and the app's description show `Tools (Always)` and `Tools (Conditional)` closed, with a count; click one to open it
     - In the system settings, `Max Context Size` and `Max Output Tokens` are under `Limits`, beside the initial prompts
     - A finished reply is shown from its first line
+    - Choosing another app while there is a chat always asks first, also after a page reload
     - The buttons to the top and the end of each column are at the right end of its bar
     - A long name of an item on the work screen stays on one line, with its middle left out; point at it for the whole
     - When code the AI ran leaves files, the `Files` tab comes forward at the end of the reply
@@ -251,6 +252,9 @@
     - An app in which the AI speaks first does so when you start it again after its first reply failed and the page was reloaded
     - An app starts with its own default model after the page was reloaded in another app of the same provider
     - The model and the reasoning effort you chose stay after a page reload
+    - A chat opened from the history or a file keeps its reasoning effort
+    - A temperature or penalty of 0 stays 0 when a chat is opened
+    - The information pane always lists the tools of the app shown
     - A chat stays when the page is reloaded after a change of app was cancelled, or when the connection is made again
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out

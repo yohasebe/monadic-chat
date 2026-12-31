@@ -172,8 +172,13 @@
     if (resuming) return;
     const payload = { message: 'HISTORY_RESUME', chat_id: chatId };
     resuming = true;
-    if (send(payload)) showOpening();
-    else resuming = null;
+    window.awaitChat();
+    if (send(payload)) {
+      showOpening();
+      return;
+    }
+    resuming = null;
+    window.endAwaitedChat(false);
   }
 
   // The menu of a row.
@@ -462,6 +467,9 @@
     render();
   }
 
+  // Answers of a request that left the tab's chat as it was.
+  const REFUSED = ['history_off', 'history_not_found', 'history_chat_here', 'history_chat_open'];
+
   // Continued: the conversation is shown (on a narrow screen the side
   // column and the conversation take turns; with the side column alone,
   // both are shown).
@@ -469,6 +477,7 @@
     // One request is on its way at a time on this connection, so this is
     // its answer, whatever chat it names (a failure may name none).
     resuming = null;
+    window.endAwaitedChat(!data.success && !REFUSED.includes(data.error));
     hideOpening();
     setStatus('');
     if (data.success || data.error === 'history_chat_here') {

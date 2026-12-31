@@ -63,6 +63,10 @@ afterEach(() => {
 // Load the module
 const handlers = require('../../docker/services/ruby/public/js/monadic/ws-app-data-handlers');
 
+beforeEach(() => {
+  window.hasAppOf = ({ app_name }) => !!(window.apps || {})[app_name];
+});
+
 describe('ws-app-data-handlers', () => {
   describe('handleElevenLabsVoices', () => {
     let voiceSelect;
@@ -658,6 +662,7 @@ describe('ws-app-data-handlers', () => {
     });
 
     it('sets isProcessingImport on import', () => {
+      window.appInPlaceOf = ({ app_name }) => app_name;
       const data = {
         content: { app_name: 'ChatOpenAI', model: 'gpt-4o' },
         from_import: true
@@ -670,35 +675,16 @@ describe('ws-app-data-handlers', () => {
       expect(global.setAutoSpeechSuppressed).toHaveBeenCalledWith(true, { reason: 'parameters import' });
     });
 
-    it('takes the imported chat\'s app and model into params, so the app change keeps them', () => {
-      global.params = { app_name: 'ChatOpenAI', model: 'chat-model', auto_speech: true };
-      handlers.handleParametersMessage({
-        content: { app_name: 'ImageGeneratorOpenAI', model: 'image-model', auto_speech: false,
-                   initial_prompt: 'not kept here' },
-        from_import: true
-      });
-      expect(global.params).toEqual({ app_name: 'ImageGeneratorOpenAI', model: 'image-model', auto_speech: false });
-    });
-
-    it('takes the imported chat\'s prompt too, in an app whose prompt is shown read-only', () => {
-      global.params = { app_name: 'ChatOpenAI', initial_prompt: 'of the app shown before' };
-      window.apps = Object.assign({}, window.apps, { TakingApp: { allow_own_instructions: true } });
-      handlers.handleParametersMessage({
-        content: { app_name: 'TakingApp', initial_prompt: 'saved with the chat' },
-        from_import: true
-      });
-      expect(global.params).toEqual({ app_name: 'TakingApp', initial_prompt: 'saved with the chat' });
-    });
-
-    it('does not take the imported chat\'s prompt in an app that is known and does not show it read-only', () => {
-      global.params = { app_name: 'ChatOpenAI' };
-      window.apps = Object.assign({}, window.apps, { PlainApp: { allow_own_instructions: false }, OtherApp: {} });
-      ['PlainApp', 'OtherApp'].forEach((name) => {
-        handlers.handleParametersMessage({
-          content: { app_name: name, initial_prompt: 'saved with the chat' },
-          from_import: true
-        });
-        expect(global.params).toEqual({ app_name: name });
+    it("shows a chat taken in with its own settings, and with its prompt only where that is shown read-only", () => {
+      window.apps = { ReadOnlyApp: { allow_own_instructions: true }, PlainApp: {} };
+      const kept = { model: 'chat-model', reasoning_effort: 'high', behavior: 'iteration' };
+      window.appInPlaceOf = ({ app_name }) => app_name;
+      const prompts = { initial_prompt: 'saved with the chat', ai_user_initial_prompt: 'saved too' };
+      [['ReadOnlyApp', { initial_prompt: 'saved with the chat' }], ['PlainApp', {}]].forEach(([app_name, prompt]) => {
+        window.proceedWithAppChange = jest.fn();
+        handlers.handleParametersMessage({ content: { app_name, ...kept, ...prompts }, from_import: true });
+        expect(window.proceedWithAppChange.mock.calls).toEqual([[app_name, { settings: { app_name, ...kept, ...prompt } }]]);
+        expect(window.sessionBehavior).toEqual({ app: app_name, name: 'iteration' });
       });
     });
 

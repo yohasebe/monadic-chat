@@ -111,6 +111,9 @@ Monadic Chat can use [Ollama](https://ollama.com) for local LLMs. Ollama runs on
 - **Configuration and logs**: `/monadic/config` and `/monadic/log` are mounted only in the Ruby container
 - Qdrant keeps its data in the Docker volume `monadic-chat-qdrant-data`
 
+### Time Zone :id=time-zone
+The Ruby, Python and Selenium containers follow the time zone of your computer. The dates and times the AI is given, such as today's date and when a file was changed, are your local ones, and web pages opened in the browser on the work screen can read the name of your time zone (such as `Asia/Tokyo`), as in any browser. After the time zone of your computer changes, quit and start Monadic Chat: the three containers are made again, and packages you installed by hand in the Python container are gone ([Python Container](python-container.md) tells how to keep them).
+
 ## Updates and Rebuilds :id=rebuilding-process
 
 - After an app update, the first Start rebuilds the Ruby container (this reuses the build cache, so it is quick) and updates the other containers whose definitions changed in the update

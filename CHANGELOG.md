@@ -246,6 +246,8 @@
     - The first build of an app started from its source makes the files of the page it needs
     - When the AI explains Monadic Chat, it calls buttons and settings by the names in your interface language
     - The Ollama apps can be chosen when Ollama was started after Monadic Chat: **reload the page**
+    - The AI, the browser on the work screen and the code the AI runs have your local date and time
+    - Claude is told what the lists its tools take are made of
     - An app in which the AI speaks first does so when you start it again after its first reply failed and the page was reloaded
     - An app starts with its own default model after the page was reloaded in another app of the same provider
   - For developers

@@ -553,6 +553,16 @@ RSpec.describe 'A live conversation with no turns' do
       end
     end
 
+    it "tells the user's date and how far their clock is from UTC" do
+      zone = ENV['TZ']
+      ENV['TZ'] = 'Asia/Tokyo'
+      allow(Time).to receive(:now).and_return(Time.utc(2026, 1, 1, 22, 30).localtime)
+      told = WebSocketHelper::STS_TOOLS.fetch('get_current_time')[:call].call({}, {})
+      expect(told).to eq('Current date and time: 2026-01-02 07:30:00 JST (UTC+09:00, Friday)')
+    ensure
+      ENV['TZ'] = zone
+    end
+
     it 'asks for none where no model is set for the backend' do
       allow(SystemDefaults).to receive(:get_default_model).with('openai').and_return(nil)
       Async do

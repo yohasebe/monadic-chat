@@ -130,6 +130,20 @@ RSpec.describe "AutoForge, from the tool to the file" do
         expect(projects.map { |path| File.read(file(project: path)) }).to eq(["#{page('one')}\n", "#{page('fresh')}\n"])
       end
 
+      it "takes the later project for the newer when the local clock went back between the two" do
+        zone = ENV["TZ"]
+        ENV["TZ"] = "America/New_York"
+        reply
+        allow(Time).to receive(:now).and_return(Time.utc(2026, 11, 1, 5, 55).localtime)
+        build("Counter", page("one"))
+        allow(Time).to receive(:now).and_return(Time.utc(2026, 11, 1, 6, 5).localtime)
+        build("Counter", page("fresh"), start_over: true)
+        build("Counter", page("changed"), kind: nil)
+        expect(projects.map { |path| File.read(file(project: path)) }).to eq(["#{page('one')}\n", "#{page('changed')}\n"])
+      ensure
+        ENV["TZ"] = zone
+      end
+
       it "leaves the application as it was when what it is given is no whole page, or the same" do
         reply
         build("Counter", page("one"))

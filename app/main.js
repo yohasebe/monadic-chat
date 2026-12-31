@@ -28,7 +28,7 @@ const { copyAddressItems } = require('./context_menu_copy');
 const { createPullProgress } = require('./pull_progress');
 const { statusAfterClose } = require('./command_status');
 const { writeStreamNoFollow, readStreamNoFollow, openReadNoFollow } = require('./no_follow_files');
-const { monadicShEnv, monadicInvocation } = require('./monadic_env');
+const { monadicShEnv, clockEnv, monadicInvocation } = require('./monadic_env');
 const { keepWarnings, createLineBuffer, versionsIn, translateConsole } = require('./build_output');
 const designTokens = require('./design_tokens');
 const { createThemeSync, fileStore } = require('./theme_sync');
@@ -936,6 +936,7 @@ class DockerManager {
               shell: true,
               env: {
                 ...process.env,           // Keep existing environment variables
+                ...clockEnv(),            // The time zone the containers follow
                 ...monadicShEnv(envConfig), // Only the settings monadic.sh reads, never API keys
                 ...buildEnv               // Add FORCE_REBUILD for build commands
               }
@@ -3728,7 +3729,7 @@ function refreshServiceContainersForLangChange(prevLangs, newEnv) {
     const after = newEnv[key] ?? '';
     if (String(before) === String(after)) return;
     const cmd = monadicCmd(`refresh-service ${service}`);
-    exec(cmd, { env: { ...process.env, ...monadicShEnv(newEnv) } }, (err, stdout) => {
+    exec(cmd, { env: { ...process.env, ...clockEnv(), ...monadicShEnv(newEnv) } }, (err, stdout) => {
       if (err) {
         console.error(`refresh-service ${service} failed:`, err.message);
         return;

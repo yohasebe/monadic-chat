@@ -15,6 +15,7 @@ services:
     container_name: monadic-chat-ruby-container
     environment:
       HOST_OS: ${HOST_OS:-}
+      TZ: ${MONADIC_TZ:-UTC}
       PRIVACY_FILTER: ${PRIVACY_FILTER:-true}
       PRIVACY_LANGS: ${PRIVACY_LANGS:-en}
       EXTRACTOR_SERVICE: ${EXTRACTOR_SERVICE:-}

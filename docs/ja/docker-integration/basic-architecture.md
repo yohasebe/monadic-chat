@@ -111,6 +111,9 @@ Monadic Chat は、ローカルの LLM として [Ollama](https://ollama.com) �
 - **設定とログ**：`/monadic/config` と `/monadic/log` は、Ruby コンテナだけにマウントされます
 - Qdrant は、データを Docker のボリューム `monadic-chat-qdrant-data` に保存します
 
+### 時間帯 :id=time-zone
+Ruby・Python・Selenium のコンテナは、コンピュータの時間帯に合わせて動きます。今日の日付やファイルの更新時刻など、AI に伝わる日時も、あなたの地域のものになります。作業画面のブラウザーで開いた Web ページは、ふつうのブラウザーと同じように、時間帯の名前（`Asia/Tokyo` など）を読むことができます。コンピュータの時間帯を変えたときは、Monadic Chat を終了して起動し直してください。3 つのコンテナが作り直され、Python コンテナに手で入れたパッケージは消えます（残す方法は[Python コンテナ](python-container.md)を参照）。
+
 ## 更新と再ビルド :id=rebuilding-process
 
 - アプリを更新した後の最初の Start で、Ruby コンテナが再ビルドされます（ビルドのキャッシュを使うので短時間です）。ほかのコンテナは、更新で定義が変わったものだけが更新されます

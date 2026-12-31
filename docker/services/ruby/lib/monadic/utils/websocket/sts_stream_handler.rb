@@ -511,7 +511,7 @@ module WebSocketHelper
       available?: ->(_provider, _session) { true },
       call: lambda { |_args, _session|
         now = Time.now
-        "Current date and time: #{now.strftime('%Y-%m-%d %H:%M:%S %Z (%A)')}"
+        "Current date and time: #{now.strftime('%Y-%m-%d %H:%M:%S %Z (UTC%:z, %A)')}"
       }
     },
     "search_web" => {

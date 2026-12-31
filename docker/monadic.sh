@@ -31,6 +31,67 @@ fi
 
 export HOST_OS=$(uname -s)
 
+# True when this computer's list of time zones has $1, or there is no list.
+_zoneinfo=/usr/share/zoneinfo
+zone_known() {
+  [ ! -d "${_zoneinfo}" ] || [ -f "${_zoneinfo}/$1" ]
+}
+
+# Time zones by their former and present names. Browsers and Node.js still
+# answer with the former, which newer systems (and containers) do not know.
+ZONES_RENAMED="Africa/Asmera=Africa/Asmara
+America/Buenos_Aires=America/Argentina/Buenos_Aires
+America/Catamarca=America/Argentina/Catamarca
+America/Cordoba=America/Argentina/Cordoba
+America/Godthab=America/Nuuk
+America/Indianapolis=America/Indiana/Indianapolis
+America/Jujuy=America/Argentina/Jujuy
+America/Louisville=America/Kentucky/Louisville
+America/Mendoza=America/Argentina/Mendoza
+Asia/Calcutta=Asia/Kolkata
+Asia/Katmandu=Asia/Kathmandu
+Asia/Rangoon=Asia/Yangon
+Asia/Saigon=Asia/Ho_Chi_Minh
+Atlantic/Faeroe=Atlantic/Faroe
+Europe/Kiev=Europe/Kyiv
+Pacific/Enderbury=Pacific/Kanton
+Pacific/Ponape=Pacific/Pohnpei
+Pacific/Truk=Pacific/Chuuk"
+
+# Puts the time zone $1 in _settled, by its present name; fails when it is not
+# one. This computer may know a renamed zone by either name only.
+settle_zone() {
+  local pair
+  [ "${#1}" -le 64 ] || return 1
+  [[ "$1" =~ ^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$ ]] || return 1
+  for pair in ${ZONES_RENAMED}; do
+    [ "$1" = "${pair%=*}" ] || [ "$1" = "${pair#*=}" ] || continue
+    zone_known "${pair%=*}" || zone_known "${pair#*=}" || return 1
+    _settled="${pair#*=}"
+    return 0
+  done
+  zone_known "$1" && _settled="$1"
+}
+
+# The time zone a link such as /etc/localtime points to.
+zone_of_link() {
+  local target
+  target=$(readlink "$1") || return 1
+  [[ "${target}" == */zoneinfo/* ]] || return 1
+  target="${target##*/zoneinfo/}"
+  target="${target#posix/}"
+  echo "${target#right/}"
+}
+
+# The containers' clock follows the user's time zone (TZ in the compose
+# files): the app's answer first, then this computer's own setting.
+_settled=UTC
+for _zone in "${MONADIC_TZ}" "${TZ#:}" "$(zone_of_link /etc/localtime)" "$(head -n 1 /etc/timezone 2>/dev/null)"; do
+  settle_zone "${_zone}" && break
+done
+export MONADIC_TZ="${_settled}"
+unset _zone _settled _zoneinfo
+
 RETRY_INTERVAL=4
 RETRY_COUNT=20
 DOCKER_CHECK_INTERVAL=1

@@ -29,6 +29,8 @@ services:
       secrets:
         - pysetup
     container_name: monadic-chat-python-container
+    environment:
+      TZ: ${MONADIC_TZ:-UTC}
     volumes:
       # The named-volume line below is inert cruft: the bind mount that
       # follows targets the same container path and wins, so no named

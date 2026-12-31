@@ -68,7 +68,8 @@ module AutoForge
     # A new project called name, made by the running reply. The block writes
     # its file; when it fails, nothing is left of the project.
     def create(name)
-      folder = "#{safe_name(name)}_#{Time.now.strftime('%Y%m%d_%H%M%S')}"
+      # In UTC: the time in the name orders the projects, and a local clock can go back
+      folder = "#{safe_name(name)}_#{Time.now.utc.strftime('%Y%m%d_%H%M%S')}"
       project = Project.new(name: folder, path: File.join(base, folder))
       raise Refused, "A project named #{folder} is in this chat already." if File.exist?(project.path)
 

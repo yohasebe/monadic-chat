@@ -5,7 +5,7 @@
 // nothing that looks like a secret may be listed.
 const fs = require('fs');
 const path = require('path');
-const { MONADIC_SH_ENV, monadicShEnv, monadicInvocation } = require('../../app/monadic_env');
+const { MONADIC_SH_ENV, monadicShEnv, clockEnv, monadicInvocation } = require('../../app/monadic_env');
 
 const ROOT = path.join(__dirname, '../..');
 const MONADIC_SH = fs.readFileSync(path.join(ROOT, 'docker/monadic.sh'), 'utf8');
@@ -27,7 +27,9 @@ const SET_BY_THE_SCRIPTS = new Set([
   'MONADIC_PYSETUP_FILE', 'MONADIC_RBSETUP_FILE', 'MONADIC_PYSETUP_SHA', 'MONADIC_RBSETUP_SHA',
   // Docker's own choice of engine, from the app's environment like Docker's
   // CLI reads it (not from the env file)
-  'DOCKER_CONTEXT'
+  'DOCKER_CONTEXT',
+  // The shell's time zone
+  'TZ'
 ]);
 
 function readFromEnvironment() {
@@ -71,5 +73,33 @@ describe('running a monadic.sh subcommand without a shell', () => {
       .toEqual({ cmd: '/Apps/Monadic Chat/docker/monadic.sh', argv: ['deliver-secrets'] });
     expect(monadicInvocation('C:\\Program Files\\Monadic\\docker\\monadic.sh', ['ruby-started-at'], { platform: 'win32', toUnixPath }))
       .toEqual({ cmd: 'wsl', argv: ['--exec', '/mnt/c/program files/monadic/docker/monadic.sh', 'ruby-started-at'] });
+  });
+});
+
+describe("telling monadic.sh the user's time zone", () => {
+  const told = (env, zone, platform = 'darwin') => clockEnv({ env, platform, detect: () => zone });
+
+  test('names the zone this computer has now, whatever the environment says', () => {
+    expect(told({}, 'Asia/Tokyo')).toEqual({ MONADIC_TZ: 'Asia/Tokyo' });
+    expect(told({ MONADIC_TZ: 'Asia/Tokyo' }, 'Europe/Paris')).toEqual({ MONADIC_TZ: 'Europe/Paris' });
+  });
+
+  test('leaves it to monadic.sh when this computer names none', () => {
+    const env = { MONADIC_TZ: 'Foo/Bar' };
+    const failing = () => { throw new Error('no zone'); };
+    expect(told(env, undefined)).toEqual({ MONADIC_TZ: '' });
+    expect(clockEnv({ env, platform: 'darwin', detect: failing })).toEqual({ MONADIC_TZ: '' });
+  });
+
+  test('has WSL receive it on Windows, beside what WSLENV names already', () => {
+    expect(told({}, 'Asia/Tokyo', 'win32')).toEqual({ MONADIC_TZ: 'Asia/Tokyo', WSLENV: 'MONADIC_TZ/u' });
+    expect(told({ WSLENV: 'GOPATH/l:MONADIC_TZ/p:USERPROFILE/up' }, 'Asia/Tokyo', 'win32').WSLENV).toBe('GOPATH/l:USERPROFILE/up:MONADIC_TZ/u');
+  });
+
+  test('is done wherever the app hands monadic.sh its settings', () => {
+    const main = fs.readFileSync(path.join(ROOT, 'app/main.js'), 'utf8');
+    const handed = [...main.matchAll(/^.*\.\.\.monadicShEnv\(.*$/gm)];
+    expect(handed.length).toBeGreaterThan(0);
+    for (const match of handed) expect(main.slice(match.index - 120, match.index + match[0].length)).toContain('...clockEnv()');
   });
 });

@@ -547,7 +547,21 @@ function getDefaultModelForApp(appConfig, availableModels) {
   }
 }
 
+/**
+ * The model the page had before it was loaded again (window.restoredModel),
+ * given once and only to the app it was chosen in.
+ * @param {String} appName - The app being shown
+ * @param {Array} availableModels - Array of available models
+ * @returns {String|null}
+ */
+function takeRestoredModel(appName, availableModels) {
+  const restored = window.restoredModel;
+  delete window.restoredModel;
+  if (!restored || restored.app !== appName || !availableModels.includes(restored.name)) return null;
+  return restored.name;
+}
+
 // Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { getModelsForApp, getDefaultModelForApp, isModelDeprecated, getModelSuccessor, isModelUiHidden, filterModelsForAllMode, appOffersSpeechToSpeech };
+  module.exports = { getModelsForApp, getDefaultModelForApp, isModelDeprecated, getModelSuccessor, isModelUiHidden, filterModelsForAllMode, appOffersSpeechToSpeech, takeRestoredModel };
 }

@@ -128,6 +128,14 @@ describe('ws-message-renderer', () => {
       expect(window.isRestoringSession).toBe(false);
     });
 
+    it('keeps the model shown together with its app', () => {
+      window.SessionState.app = {};
+      document.getElementById('apps').innerHTML = '<option value="ChatA" selected>A</option>';
+      document.getElementById('model').innerHTML = '<option value="second" selected>second</option>';
+      handlers.handlePastMessages({ content: [] });
+      expect(window.SessionState.app.model).toEqual({ app: 'ChatA', name: 'second' });
+    });
+
     it('syncs with SessionState', () => {
       const data = {
         content: [

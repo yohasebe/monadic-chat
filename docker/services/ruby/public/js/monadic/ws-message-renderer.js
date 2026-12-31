@@ -60,8 +60,8 @@ function handlePastMessages(data) {
 
   var modelEl = $id("model");
   var currentModel = modelEl ? modelEl.value : null;
-  if (currentModel && window.SessionState) {
-    window.SessionState.app.model = currentModel;
+  if (currentApp && currentModel && window.SessionState) {
+    window.SessionState.app.model = { app: currentApp, name: currentModel };
   }
 
   const numbers = data.turn_numbers || [];

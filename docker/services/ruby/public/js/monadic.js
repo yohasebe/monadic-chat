@@ -2084,11 +2084,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       // Override with restored model if available (from session restoration)
-      if (window.restoredModel && models.includes(window.restoredModel)) {
-        model = window.restoredModel;
-        // Clear the restored model flag so it's only used once
-        delete window.restoredModel;
-      }
+      model = takeRestoredModel(appValue, models) || model;
 
       // Get provider from app group
       const provider = getProviderFromGroup(apps[appValue]["group"]);

@@ -357,3 +357,27 @@ describe('Model Utils - Curated vs All Models (showAll toggle)', () => {
     });
   });
 });
+
+describe('Model Utils - the model kept over a reload', () => {
+  const { takeRestoredModel } = require('../../docker/services/ruby/public/js/monadic/model_utils.js');
+  const models = ['first', 'second'];
+
+  afterEach(() => { delete window.restoredModel; });
+
+  it('is given once to the app it was chosen in', () => {
+    window.restoredModel = { app: 'ChatA', name: 'second' };
+    expect(takeRestoredModel('ChatA', models)).toBe('second');
+    expect(takeRestoredModel('ChatA', models)).toBeNull();
+  });
+
+  it('is not carried over to another app, nor kept for a later one', () => {
+    window.restoredModel = { app: 'ChatA', name: 'second' };
+    expect(takeRestoredModel('CoderA', models)).toBeNull();
+    expect(takeRestoredModel('ChatA', models)).toBeNull();
+  });
+
+  it('is left out when the app no longer offers it', () => {
+    window.restoredModel = { app: 'ChatA', name: 'gone' };
+    expect(takeRestoredModel('ChatA', models)).toBeNull();
+  });
+});

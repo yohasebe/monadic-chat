@@ -148,7 +148,7 @@
       current: null,
       params: {},
       originalParams: {},
-      model: null,
+      model: null, // { app, name }: the model shown and the app it was shown in
       modelOptions: []
     },
     

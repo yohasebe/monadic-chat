@@ -34,7 +34,7 @@
 | Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Jupyter Notebook | ✅ | ✅ | | | ✅ | ✅ | ✅ | | |
-| Auto Forge | ✅ | ✅ | | | | | ✅ | | |
+| Auto Forge | ✅ | ✅ | | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Music Tutor | ✅ | ✅ | | | ✅ | ✅ | ✅ | | |
 | Music Analyst | | | | | ✅ | | | | |
 | Document Generator | | ✅ | | | | | | | |

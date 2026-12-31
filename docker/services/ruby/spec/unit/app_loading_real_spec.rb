@@ -117,7 +117,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
       mdsl_files = Dir.glob(File.join(app_base_dir, "**/*.mdsl"))
       
       mdsl_files.each do |mdsl_file|
-        content = File.read(mdsl_file)
+        content = MdslSource.own(mdsl_file)
         next unless content.include?("tools do")
         
         # Extract tool names using regex
@@ -477,7 +477,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
           
           # Check if tools are mentioned in system prompts
           mdsl_files.each do |mdsl_file|
-            content = File.read(mdsl_file)
+            content = MdslSource.own(mdsl_file)
             system_prompt_match = content.match(/system_prompt\s+<<~TEXT(.*?)TEXT/m)
             
             if system_prompt_match
@@ -620,7 +620,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
   end
 
   def extract_tools_from_mdsl(mdsl_file)
-    content = File.read(mdsl_file)
+    content = MdslSource.own(mdsl_file)
 
     # Extract explicitly defined tools
     explicit_tools = content.scan(/define_tool\s+"([^"]+)"/).flatten
@@ -642,7 +642,7 @@ RSpec.describe "App Loading and Initialization (Real Implementation)" do
   end
 
   def has_auto_completion_comment(mdsl_file)
-    content = File.read(mdsl_file)
+    content = MdslSource.own(mdsl_file)
     # Check for auto-completion comments that indicate reliance on auto-completion system
     auto_completion_patterns = [
       /Tool definitions will be auto-completed/,

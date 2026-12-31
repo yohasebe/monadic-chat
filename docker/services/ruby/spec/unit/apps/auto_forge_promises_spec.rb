@@ -9,7 +9,8 @@ require_relative "../../../lib/monadic/utils/websocket/message_editor"
 # What AutoForge promises for each provider, through the tools the model
 # calls.
 RSpec.describe "AutoForge, from the tool to the file" do
-  apps = { "openai" => "AutoForgeOpenAI", "claude" => "AutoForgeClaude", "grok" => "AutoForgeGrok" }
+  apps = { "openai" => "AutoForgeOpenAI", "claude" => "AutoForgeClaude", "grok" => "AutoForgeGrok",
+           "gemini" => "AutoForgeGemini", "deepseek" => "AutoForgeDeepSeek", "meta" => "AutoForgeMeta", "mistral" => "AutoForgeMistral" }
 
   around do |example|
     Dir.mktmpdir("autoforge-promises-") do |dir|
@@ -100,6 +101,17 @@ RSpec.describe "AutoForge, from the tool to the file" do
         expect(told["next"]).to include("not been opened", "debug_application")
         expect(Dir.children(projects.first)).to eq(["index.html"])
         expect(File.read(file)).to eq("#{given}\n")
+      end
+
+      it "tells the kind of a new application from its content when it is not given" do
+        reply
+        expect(JSON.parse(build("Counter", page("one"), kind: nil))["file"]).to end_with("/index.html")
+        expect(JSON.parse(build("Fenced", "```html\n#{page('one')}\n```", kind: ""))["file"]).to end_with("/index.html")
+        expect(JSON.parse(build("Tool", script, kind: nil))["file"]).to end_with(".sh")
+        expect(build("Cut", page("one").delete_suffix("</html>"), kind: nil)).to start_with("❌").and include("not a whole HTML page")
+        expect(build("Tag", page("one").sub("html>", "htmlx>"), kind: nil)).to start_with("❌").and include("kind is one of: web, cli")
+        expect(build("Neither", "print('one')", kind: nil)).to start_with("❌").and include("kind is one of: web, cli")
+        expect(projects.length).to eq(3)
       end
 
       it "writes the application of the same name anew, in its place" do

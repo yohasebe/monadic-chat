@@ -8,8 +8,8 @@ All in `apps/auto_forge/`:
 
 | File | Holds |
 |------|-------|
-| `auto_forge_{openai,claude,grok}.mdsl` | The app of each provider: its model and settings, and the tool definitions |
-| `auto_forge_constants.rb` | Icon, descriptions and the prompt added to Chat's with the rules for a page and a script, the same for every provider |
+| `auto_forge_*.mdsl` | The app of each provider: its model and settings, where they differ from Chat's |
+| `auto_forge_constants.rb` | Icon, descriptions, the tool definitions (`TOOLS`) and the prompt added to Chat's with the rules for a page and a script, the same for every provider |
 | `auto_forge_tools.rb` | The tools (`AutoForgeTools`), the same for every provider |
 | `auto_forge_projects.rb` | Where projects are, finding and making them, and what is recorded for deleting a turn |
 | `auto_forge_writer.rb` | Taking a page or a script only when it is whole, and saving |
@@ -19,7 +19,7 @@ All in `apps/auto_forge/`:
 
 | Tool | Does |
 |------|------|
-| `generate_application` | Saves the whole file given as a new project, or as the new file of the newest one of the name (or the one of the folder named); `start_over` makes another |
+| `generate_application` | Saves the whole file given as a new project, or as the new file of the newest one of the name (or the one of the folder named); `start_over` makes another. A new project is told to be a page or a script from its first line when `kind` is not given |
 | `list_projects` | Lists the chat's projects with their files |
 | `add_project_file` | Saves a text file that goes with a command-line tool |
 | `debug_application` | Opens the page of a web project and gives errors, warnings and the loading time; the screenshot goes on the work screen. With `steps` it operates the page first |

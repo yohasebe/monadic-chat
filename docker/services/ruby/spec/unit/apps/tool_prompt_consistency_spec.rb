@@ -16,6 +16,7 @@
 # - Tools are defined but not documented in prompt
 
 require 'spec_helper'
+require_relative '../../support/mdsl_source'
 
 RSpec.describe 'Tool-Prompt Consistency Validation' do
   let(:app_base_dir) { File.expand_path('../../../apps', __dir__) }
@@ -94,7 +95,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
           # Extract tool definitions from MDSL
           mdsl_tools = {}
           mdsl_files.each do |mdsl_file|
-            content = File.read(mdsl_file)
+            content = MdslSource.own(mdsl_file)
             extract_mdsl_tools(content).each do |tool_name, params|
               mdsl_tools[tool_name] = params
             end
@@ -147,7 +148,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
           skip "No MDSL files found for #{app_dir}" if mdsl_files.empty?
 
           mdsl_files.each do |mdsl_file|
-            content = File.read(mdsl_file)
+            content = MdslSource.own(mdsl_file)
 
             # Extract system prompt
             system_prompt = extract_system_prompt(content)
@@ -185,7 +186,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
       errors = []
 
       Dir.glob(File.join(app_base_dir, '**/*.mdsl')).each do |mdsl_file|
-        content = File.read(mdsl_file)
+        content = MdslSource.own(mdsl_file)
 
         # Find define_tool calls
         content.scan(/define_tool\s+"(\w+)"\s*,\s*"([^"]*)"/) do |tool_name, description|
@@ -204,7 +205,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
       errors = []
 
       Dir.glob(File.join(app_base_dir, '**/*.mdsl')).each do |mdsl_file|
-        content = File.read(mdsl_file)
+        content = MdslSource.own(mdsl_file)
 
         # Find parameter definitions with empty descriptions
         content.scan(/parameter\s+:(\w+)\s*,\s*"[^"]*"\s*,\s*"([^"]*)"/) do |param_name, description|
@@ -241,7 +242,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
         # Extract tool names from MDSL
         mdsl_tool_names = []
         mdsl_files.each do |mdsl_file|
-          content = File.read(mdsl_file)
+          content = MdslSource.own(mdsl_file)
           mdsl_tool_names.concat(extract_tool_names(content))
         end
         mdsl_tool_names.uniq!
@@ -271,7 +272,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
       errors = []
 
       Dir.glob(File.join(app_base_dir, '**/*.mdsl')).each do |mdsl_file|
-        content = File.read(mdsl_file)
+        content = MdslSource.own(mdsl_file)
 
         # Find parameter definitions
         content.scan(/parameter\s+:(\w+)\s*,\s*"([^"]*)"/) do |param_name, type|
@@ -290,7 +291,7 @@ RSpec.describe 'Tool-Prompt Consistency Validation' do
       tool_param_counts = {}
 
       Dir.glob(File.join(app_base_dir, '**/*.mdsl')).each do |mdsl_file|
-        content = File.read(mdsl_file)
+        content = MdslSource.own(mdsl_file)
 
         # Count parameters per tool
         current_tool = nil

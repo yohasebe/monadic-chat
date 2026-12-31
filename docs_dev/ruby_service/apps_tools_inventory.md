@@ -45,7 +45,7 @@ Groups without a note are always visible. A provider list after a group or tool 
 
 | App | Providers | Imported groups | App tools |
 |---|---|---|---|
-| Auto Forge | OpenAI, Claude, Grok | those of Chat | `generate_application`, `list_projects`, `add_project_file`, `debug_application` |
+| Auto Forge | OpenAI, Claude, Gemini, Grok, Mistral, DeepSeek, Meta | those of Chat | `generate_application`, `list_projects`, `add_project_file`, `debug_application` |
 | Chat | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | `session_context`, `file_operations`, `python_execution` (conditional) | — |
 | Code Interpreter | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek | those of Chat, with `python_execution` always visible, and `file_reading`, `planning`, `verification`, `parallel_python_execution`, `image_analysis` (conditional) | `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |
 | Coding Assistant | OpenAI, Claude, Gemini, Grok, Mistral, Cohere, DeepSeek, Ollama | `file_operations`, `planning`, `python_execution` (conditional, from Chat) | `grok_code_agent` (Grok), `openai_code_agent` (OpenAI) |

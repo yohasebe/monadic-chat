@@ -19,15 +19,18 @@ module AutoForgeTools
                     Monadic::Utils::SharedPathGuard::InvalidPath, SystemCallError].freeze
   FORGE_FILE = /\A[\p{L}\p{N}_][\p{L}\p{N}_ .-]{0,99}\z/
 
-  # A new project, or the newest one called name written anew.
+  # A new project, or the newest one called name written anew. The kind of a
+  # new one, when it is not given, is what the content is.
   def generate_application(name: nil, kind: nil, content: nil, start_over: false, workbench: nil)
     return "❌ Give the application's name." if name.to_s.strip.empty?
 
     there = start_over.to_s == 'true' ? nil : AutoForge::Projects.find(name)
-    refusal = forge_refusal(there, kind.to_s)
+    kind = kind.to_s
+    kind = AutoForge::Writer.kind_of(content).to_s if kind.empty? && !there
+    refusal = forge_refusal(there, kind)
     return "❌ #{refusal}" if refusal
 
-    project = there ? AutoForge::Writer.replace(there, content) : AutoForge::Writer.create(name: name, kind: kind.to_s, content: content)
+    project = there ? AutoForge::Writer.replace(there, content) : AutoForge::Writer.create(name: name, kind: kind, content: content)
     forge_told(project, project.main, workbench, done: there ? 'changed' : 'made')
   rescue *FORGE_FAILURES => e
     "❌ #{forge_reason(e)} #{there ? 'The application is as it was.' : 'Nothing was made.'}"

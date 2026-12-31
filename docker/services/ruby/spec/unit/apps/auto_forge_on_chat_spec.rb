@@ -20,6 +20,11 @@ RSpec.describe "AutoForge, built on Chat" do
                                         "add_project_file", "debug_application")
       end
 
+      it "is read with its own tools by the checks that read definitions as text" do
+        expect(MdslSource.own(file).scan(/define_tool "(\w+)"/).flatten)
+          .to match_array(%w[generate_application list_projects add_project_file debug_application])
+      end
+
       it "has the calls that carry a whole file begin with a sentence for the user" do
         says = MonadicDSL.tool_entries(state.settings[:tools]).to_h { |tool| [MonadicDSL.tool_name_of(tool), tool.to_s] }
         waiting = %w[generate_application add_project_file]
@@ -37,6 +42,10 @@ RSpec.describe "AutoForge, built on Chat" do
         expect(item["properties"].keys - ["action"]).to match_array(Monadic::WorkScreen::AppSteps::ACTIONS.values.flatten.uniq)
         expect(item.dig("properties", "action", "enum")).to eq(Monadic::WorkScreen::AppSteps::ACTIONS.keys)
         expect(item.dig("properties", "dialog", "enum")).to eq(Monadic::WorkScreen::AppSteps::DIALOGS)
+      end
+
+      it "has the provider's own limit of tool rounds" do
+        expect(state.features[:max_tool_rounds]).to eq(0)
       end
 
       it "hides no words, as its files hold them" do

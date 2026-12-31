@@ -15,7 +15,7 @@ module AutoForge
     'de' => 'Erstellt Webanwendungen in einer einzigen Datei und Kommandozeilenwerkzeuge nach Ihrer Beschreibung. <a href="https://yohasebe.github.io/monadic-chat/#/apps/auto_forge" target="_blank"><i class="fa-solid fa-circle-info"></i></a>'
   }.freeze
 
-  # The steps of debug_application, as each provider's definition gives them
+  # The steps of debug_application, as its definition gives them
   # (WorkScreen::AppSteps reads them).
   STEPS = {
     description: 'What to do on the page, in order (20 at most). Every call opens the page anew, with nothing saved. It stops at the first step that does not succeed. Leave it out to look at the page only.',
@@ -34,6 +34,33 @@ module AutoForge
       required: ['action']
     }
   }.freeze
+
+  # The tools of the app, the same for every provider: `tools(&AutoForge::TOOLS)`
+  # in a definition.
+  TOOLS = proc do
+    define_tool "generate_application", "Save a web application or a command-line tool you have written as a project of this chat, or the whole new file of the one of the same name. It is shown on the work screen." do
+      parameter(*MonadicSharedTools::SayFirst::PARAMETER.values_at(:name, :type, :description), required: true)
+      parameter :name, "string", "The application's name, the same in every call for it; or the folder an earlier result gave, for that one", required: true
+      parameter :content, "string", "The whole file, from its first line to its last", required: true
+      parameter :kind, "string", "For a new application: 'web' (one HTML file) or 'cli' (one script)", required: false
+      parameter :start_over, "boolean", "true to put it in another folder and keep the one there is", required: false
+    end
+
+    define_tool "list_projects", "List the projects of this chat with their files" do
+    end
+
+    define_tool "add_project_file", "Save a file that goes with a command-line tool (a README, a settings file, a dependency list), new or written anew." do
+      parameter(*MonadicSharedTools::SayFirst::PARAMETER.values_at(:name, :type, :description), required: true)
+      parameter :file_name, "string", "Its name, without a folder (e.g. 'README.md')", required: true
+      parameter :content, "string", "The whole file", required: true
+      parameter :name, "string", "The project's name or folder (default: the newest)", required: false
+    end
+
+    define_tool "debug_application", "Open a web application of this chat in a browser: gives JavaScript errors, warnings and loading time, and puts a picture of the page on the work screen. With steps it also operates the application, in a copy of its own, and tells what each step changed." do
+      parameter :name, "string", "The project's name or folder (default: the newest)", required: false
+      parameter :steps, "array", STEPS[:description], required: false, items: STEPS[:items]
+    end
+  end
 
   PROMPT = <<~TEXT
     ## Building applications

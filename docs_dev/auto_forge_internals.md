@@ -22,11 +22,21 @@ All in `apps/auto_forge/`:
 | `generate_application` | Saves the whole file given as a new project, or as the new file of the newest one of the name (or the one of the folder named); `start_over` makes another |
 | `list_projects` | Lists the chat's projects with their files |
 | `add_project_file` | Saves a text file that goes with a command-line tool |
-| `debug_application` | Opens the page of a web project and gives errors, warnings and the loading time; the screenshot goes on the work screen |
+| `debug_application` | Opens the page of a web project and gives errors, warnings and the loading time; the screenshot goes on the work screen. With `steps` it operates the page first |
 
 The check (`AutoForge::PageCheck`) opens the page as the work screen runs it: both use `WorkScreen::SealedPage`, which holds everything that keeps a page off the network. The check has a browser session of its own, started with `--sealed` in a slot of its own (`BrowserOwner.with_job`) and closed however the check ends, so it touches neither the chat's browser nor the data of an application running there. It needs the server to run in its container, as the work screen does.
 
 `WorkScreen::AppCheck` reads the browser's events in one task and takes its steps in another, each with a time limit: a page may never end a script, open dialogs without end, load itself again, or go elsewhere. `CheckFindings` says from which event each finding is taken. What could not be looked at is left out of the result; an empty list means that nothing was found.
+
+### Operating the page
+
+`steps` are read as a whole before anything is opened (`WorkScreen::AppSteps`): a wrong one means that none is done. `WorkScreen::AppOperation` does them on the page of the check, `AppParts` finds the part a step names, and `AppHand` is what acts:
+
+- `AppHand` takes a `SealedPage` and nothing else. That is why no consent is asked for: the page has no network, no saved data and nobody else in it. An ordinary page is operated by `PageControls` after the user agreed, and the application the user has open (`AppPage`) is not operated by the AI.
+- `app_hand.js` is the page's side, one fixed script in an isolated world. Its functions are called by name; what the model wrote is only ever an argument (`Runtime.callFunctionOn`) or typed text. Presses, keys and text go as input events through `Input.checked!`; only the value of a select, slider, date or color is set by the script.
+- A part is named by its label, the words on it or `#id`. A name that fits none or several does nothing, and the parts that could be meant are told. The part is looked at again right before it is pressed, with the pointer on it: still there, still of that name, enabled, not covered. One that does not come to rest is not pressed.
+- `AppOperation` lists what each `result` means. What changed on the page since the step began, its errors and its dialogs are told with it, however it ended. What a password field was given or holds is not told. Nothing is repeated. After a step that did not succeed, or once the page is another, the others are not done.
+- Dialogs are closed; `confirm` and `prompt` are accepted when the step says so, `AppCheck::ACCEPTED` times at most. The file chooser is cancelled (`SealedPage`).
 
 `debug_application` is one of the tool names that make `ContainerDependencies` start the Selenium container.
 
@@ -68,4 +78,5 @@ What shows or looks at the browser (the stream, `look_at_workbench`, the picture
 - `spec/unit/apps/auto_forge_on_chat_spec.rb`: what the apps share with Chat
 - `spec/unit/utils/text_edits_spec.rb`, `spec/unit/utils/code_reply_spec.rb`
 - `spec/unit/work_screen/app_check_spec.rb`, `spec/unit/apps/auto_forge_page_check_spec.rb`: the check of a page
+- `spec/unit/work_screen/app_steps_spec.rb`, `spec/unit/work_screen/app_operation_spec.rb`, `test/frontend/app-hand-browser.test.js`: operating a page
 - `spec/integration/app_check_spec.rb`: the check in the Chrome of the Selenium container, and that no packet leaves it

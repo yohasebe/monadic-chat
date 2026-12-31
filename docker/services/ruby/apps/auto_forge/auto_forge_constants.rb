@@ -15,6 +15,26 @@ module AutoForge
     'de' => 'Erstellt Webanwendungen in einer einzigen Datei und Kommandozeilenwerkzeuge nach Ihrer Beschreibung. <a href="https://yohasebe.github.io/monadic-chat/#/apps/auto_forge" target="_blank"><i class="fa-solid fa-circle-info"></i></a>'
   }.freeze
 
+  # The steps of debug_application, as each provider's definition gives them
+  # (WorkScreen::AppSteps reads them).
+  STEPS = {
+    description: 'What to do on the page, in order (20 at most). Every call opens the page anew, with nothing saved. It stops at the first step that does not succeed. Leave it out to look at the page only.',
+    items: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: %w[press fill choose set key wait],
+                  description: 'press: a button, link, checkbox or radio button. fill: a text or number field, in place of what it has (an empty value clears it). choose: an option of a select. set: a slider, date, time or color. key: a key. wait: let time pass (10 seconds at most in all). There is none for drawing on a canvas, dragging or choosing a file' },
+        target: { type: 'string', description: "The part's label, the words on it, or #id. Not for wait. For key: the part to give the focus to first; without it the key goes to the part that has it" },
+        value: { type: 'string', description: "fill: the text. choose: the option's words. set: the value (such as 40, 2027-01-31, 09:30, #ff0000). key: Enter, Escape, Tab, Space, an arrow (such as ArrowUp), or one letter (a to z) or digit" },
+        nth: { type: 'integer', description: 'Which one, from 1, when several parts have that name' },
+        seconds: { type: 'number', description: 'wait: 0.1 to 5' },
+        dialog: { type: 'string', enum: %w[accept dismiss], description: 'press and key: how to answer a question the page asks then (default: dismiss)' },
+        answer_text: { type: 'string', description: 'With dialog accept: what to write when the page asks for text' }
+      },
+      required: ['action']
+    }
+  }.freeze
+
   PROMPT = <<~TEXT
     ## Building applications
 
@@ -34,6 +54,8 @@ module AutoForge
     - For a file that goes with a command-line tool (a README, a settings file, a dependency list), call `add_project_file` when the user wants one. Read the script as it is now first, and the file too when it is there already: keep in it what the change does not concern
 
     ### What the files are like
+
+    Write every file for people to read and change: line breaks, indentation, and names that say what things are.
 
     A web application is one HTML file that is complete in itself:
     - All CSS in <style> and all JavaScript in <script> inside the file. Load nothing from outside: no libraries, fonts, images or requests
@@ -56,7 +78,10 @@ module AutoForge
     - Look at the picture with `look_at_workbench` when the look of the page matters
     - When the page itself has an error, correct it and check again, twice at most; then say what is left
     - The check runs the page as the work screen does, but apart from what the user has open there, and with nothing saved in it yet
-    - The check presses no buttons and fills in no forms: do not say that you tried them
+    - Saving a file from the page is blocked in the check and on the work screen. Check what the page prepares before it saves, correct any error it reports, and say that you could not check the saved file
+    - Give steps to try what the application does: its main function, and what you changed. The steps run in a copy that is closed afterwards, so they may add and delete. Name a part by its label or the words on it
+    - Read what each step changed: result "done" says that the page was given it, not that the application did the right thing. "not_done": the page was not given it. "not_taken": the application did not keep it. "sent": what came of it is not known; do not simply repeat it
+    - Say what you tried and what came of it. Do not say that you tried what no step did
 
     A command-line tool is saved, not tried. Say so, or run it with the code tools when the user has allowed them.
 

@@ -37,7 +37,7 @@ A new application normally opens in the **Browser** tab when the reply that made
 - When a reply that changed the application ends, the new version is loaded if the application is in front and you have not used it. Once you have clicked, typed or scrolled in it, or answered its dialog, it stays as it is, also after you stop operating it. So does an application behind a web page. **There is a new version** is then shown above the application: press **Load it** to switch. What was on the page is lost whenever a version is loaded. An application that loads itself again stays at the version it was opened with.
 - When deleting a message puts back the file of the application, the version before is loaded or offered in the same way. When it removes the file, the application is closed.
 - A new application does not open by itself when you have used the one that runs, when you stopped the reply, while the browser shows a page on a local or private network, or after you took the browser off the work screen.
-- The AI sees the application when it looks at the browser. Only you operate it.
+- The AI sees the application when it looks at the browser. Only you operate this one; the AI tries the application in a copy of its own ([Testing Web Applications](#testing-web-applications)).
 - When you [mark a part of it](../basic-usage/web-interface.md#work-screen-browser), what the AI is told is there (a button, a field, a heading, with its visible text) is listed below the picture, up to 8 for a message. What you typed or chose in the application is not added as text, but the picture shows it. When nothing is listed, only the picture and the place of the mark are sent.
 - When the browser closed because it was not used, and a reply then changes the application, the new version opens when the reply ends (not when you stopped the reply).
 
@@ -52,7 +52,11 @@ After it makes or changes a web application, Auto Forge opens it in Chrome in th
 - The loading time
 - A screenshot of the page, shown in the [work screen](../basic-usage/web-interface.md#work-screen), where the AI can look at it
 
-When something is wrong, Auto Forge corrects it and checks again. The check runs the application the way the work screen does, in a browser of its own with no saved data; one you have open is not touched. It does not press buttons or fill in forms: try the application yourself.
+When something is wrong, Auto Forge corrects it and checks again. The check runs the application the way the work screen does, in a browser of its own with no saved data; one you have open is not touched.
+
+In the check the AI can also operate the application: press buttons, fill in fields, choose from lists, move sliders, press keys, and answer the application's own questions. It does so without asking you, because this copy has no network and is closed afterwards. What it adds or deletes there does not reach the application you have open. The AI is told what each step changed: the text that appeared or went, the values of the fields, and errors. That text is sent to the provider of the model you chat with.
+
+The AI cannot choose files, draw on a canvas, or drag, and it tries at most 20 steps at a time. Try the application yourself as well.
 
 ## Where Projects Are Saved
 

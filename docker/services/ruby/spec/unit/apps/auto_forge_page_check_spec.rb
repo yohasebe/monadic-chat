@@ -23,8 +23,8 @@ RSpec.describe AutoForge::PageCheck do
     allow(owner).to receive(:navigator) { |args, **| asked << args; JSON.generate(started) }
     allow(owner).to receive(:with_job) { |&block| block.call(->(id) { events << [:named, id] }) }
     allow(owner).to receive(:close_quietly) { |id| events << [:closed, id] }
-    allow(Monadic::WorkScreen::AppCheck).to receive(:run) do |session, html|
-      events << [:checked, session, html]
+    allow(Monadic::WorkScreen::AppCheck).to receive(:run) do |session, html, steps:|
+      events << [:checked, session, html, *steps]
       { loaded: true, errors: [], picture: "PNG" }
     end
     FileUtils.mkdir_p(File.join(data, folder))
@@ -41,6 +41,11 @@ RSpec.describe AutoForge::PageCheck do
     expect(events).to eq([[:named, "own"], [:checked, "own", "<p>timer</p>"], [:closed, "own"]])
     expect(result).to eq(loaded: true, errors: [], screenshot: pictures.first.delete_prefix("#{root}/data/"))
     expect(File.binread(pictures.first)).to eq("PNG")
+  end
+
+  it "passes the steps on" do
+    check.call(path, chat: chat, steps: [:step])
+    expect(events[1]).to eq([:checked, "own", "<p>timer</p>", :step])
   end
 
   it "writes a picture over no other, and tells what it found then too" do

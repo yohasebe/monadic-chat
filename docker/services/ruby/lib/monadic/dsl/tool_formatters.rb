@@ -69,6 +69,10 @@ module MonadicDSL
             type: param[:type],
             description: param[:description]
           }
+          # Add items specification for array types
+          if param[:type] == "array" && param[:items]
+            props[name][:items] = param[:items]
+          end
           props[name][:enum] = tool.enum_values[name] if tool.enum_values[name]
         end
         props

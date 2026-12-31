@@ -5,12 +5,14 @@ require 'base64'
 require_relative 'cdp'
 require_relative 'sealed_page'
 require_relative 'check_findings'
+require_relative 'app_operation'
 
 module Monadic
   module WorkScreen
     # Opens a web application the AI made as the work screen runs it
     # (SealedPage), in a page and a browser session of its own, watches it
-    # for a moment, and says what came of it. It presses nothing.
+    # for a moment, does the steps it is given (AppSteps), and says what came
+    # of it. Without steps it presses nothing.
     #
     # The page is code a model wrote: it may never end a script, load itself
     # over and over, open dialogs without end, write more than can be read,
@@ -35,6 +37,11 @@ module Monadic
       SETTLE_LIMIT = 10
       ANSWER_LIMIT = 3
       TOTAL_LIMIT = 40
+      TOTAL_WITH_STEPS = 60
+      # A dialog that comes back again and again is accepted so many times.
+      ACCEPTED = 3
+      DIALOGS_TOLD = 5
+      DIALOG_CHARS = 200
       TICK = 0.05
       EVENT_LIMIT = 4096
       WORLD_NAME = 'monadic-app-check'
@@ -54,12 +61,14 @@ module Monadic
       CRASHED = 'The page crashed: what it shows was not looked at.'
       LEFT = 'The page left the application or loaded itself again and again: what it shows was not looked at.'
 
-      def self.run(session, html, connector: ->(url) { Cdp.open(url, event_limit: EVENT_LIMIT) })
-        new(session, html, connector).run
+      # steps: AppSteps.read's.
+      def self.run(session, html, steps: nil, connector: ->(url) { Cdp.open(url, event_limit: EVENT_LIMIT) })
+        new(session, html, steps, connector).run
       end
 
-      def initialize(session, html, connector)
+      def initialize(session, html, steps, connector)
         @session = session
+        @steps = steps
         @load = SealedPage::Load.new(html)
         @connector = connector
         @address = SealedPage.new_address
@@ -69,10 +78,11 @@ module Monadic
         @shown = 0
         @left = nil
         @failed = []
+        @marks = @passed = 0
       end
 
       # { loaded:, errors:, load_ms:, javascript_errors:, requests_outside:,
-      # warnings:, elements:, picture: (PNG) }, without what was not looked
+      # warnings:, elements:, steps:, picture: (PNG) }, without what was not looked
       # at; raises Unavailable.
       def run
         raise Unavailable, 'The page is too large to open.' if @load.html.bytesize > SealedPage::HTML_LIMIT
@@ -84,7 +94,57 @@ module Monadic
         raise Unavailable, 'The browser could not be made ready for it.'
       end
 
+      # What AppOperation asks of the page, and what it needs heard.
+
+      # How many documents the page has shown; whether the newest is still
+      # loading; whether the page is not the application any more.
+      attr_reader :shown
+
+      def loading? = @loaded_at.nil?
+      def left? = !@left.nil?
+
+      # Whether the page has begun to go elsewhere, or to load itself again.
+      def moving? = @moving
+
+      # As caught_up, also for a page that is gone: raises Cdp::Timeout when
+      # what the browser said is not read in the time an answer may take.
+      def read_events
+        @marks += 1
+        @cdp.mark(:passed)
+        by = clock + answer_limit
+        until @passed >= @marks
+          raise Cdp::Error, 'closed' if @cdp.closed?
+          raise Cdp::Timeout, 'events' if clock > by
+
+          sleep(TICK)
+        end
+      end
+
+      def said_until_now = @found.tally
+      def said_since(said) = @found.errors_since(said)
+
+      # Answers the dialogs that open during the block as step says, and
+      # puts them in dialogs.
+      def answering(step, dialogs)
+        @answer = step.dialog == 'accept' ? { text: step.answer_text, left: ACCEPTED } : nil
+        @dialogs = dialogs
+        yield
+      ensure
+        @answer = @dialogs = nil
+      end
+
+      def remaining = [@ends - clock, 0].max
+
       private
+
+      def answer_limit = remaining.clamp(0.1, ANSWER_LIMIT)
+
+      # What the browser said until now is read before what comes next.
+      def caught_up
+        @marks += 1
+        @cdp.mark(:passed)
+        wait(ANSWER_LIMIT, LEFT) { @passed >= @marks }
+      end
 
       def check(task)
         @cdp = @connector.call(WorkScreen.cdp_url(@session))
@@ -100,7 +160,7 @@ module Monadic
         rescue StandardError
           @cdp.close
         end
-        @ends = clock + TOTAL_LIMIT
+        @ends = clock + (@steps ? TOTAL_WITH_STEPS : TOTAL_LIMIT)
         look
         @result
       ensure
@@ -120,7 +180,8 @@ module Monadic
         wait(LOAD_LIMIT, "The page did not finish loading in #{LOAD_LIMIT} seconds: #{ENDLESS}") { @loaded_at }
         @result[:loaded] = true
         @result[:load_ms] = ((@loaded_at - begun) * 1000).round
-        wait(SETTLE_LIMIT, LEFT) { @loaded_at && clock - @loaded_at >= WATCH }
+        settle
+        operate if @steps
         collect
         heard
       rescue Stopped => e
@@ -133,6 +194,17 @@ module Monadic
         raise unless @cdp.closed?
 
         cut
+      end
+
+      def settle
+        wait(SETTLE_LIMIT, LEFT) { @loaded_at && clock - @loaded_at >= WATCH }
+      end
+
+      # A page the steps made load itself again is looked at once it is there.
+      def operate
+        document = @shown
+        AppOperation.new(@page, self, @steps, @result[:steps] = []).run
+        settle if @shown != document || @loaded_at.nil?
       end
 
       # What was said until now, which is all of it only while the browser
@@ -155,8 +227,7 @@ module Monadic
         document = @shown
         seen = { elements: part(NOT_COUNTED) { counted }, picture: part(NO_PICTURE) { picture } }.compact
         # What the browser said of the page until then is read first.
-        @cdp.mark(:collected)
-        wait(ANSWER_LIMIT, LEFT) { @collected }
+        caught_up
         raise Stopped, @left || LEFT if @left || @loaded_at.nil? || @shown != document
 
         @result.merge!(seen)
@@ -214,15 +285,27 @@ module Monadic
 
       def read
         event = @cdp.next_event(TICK)
-        @collected = true if event == :collected
+        @passed += 1 if event == :passed
         return unless event.is_a?(Hash)
 
         if @page.own_event?(event)
           @found.take(event)
           close_dialog(event) if event['method'] == 'Page.javascriptDialogOpening'
+          @found.file_asked if event['method'] == 'Page.fileChooserOpened'
           return leave(CRASHED) if event['method'] == 'Inspector.targetCrashed'
+
+          moves(event)
         end
         became(@page.handle(event))
+      end
+
+      def moves(event)
+        return unless event.dig('params', 'frameId') == @page.window
+
+        case event['method']
+        when 'Page.frameStartedLoading', 'Page.frameRequestedNavigation' then @moving = true
+        when 'Page.frameStoppedLoading' then @moving = false
+        end
       end
 
       # Once left, the page is not the application again.
@@ -246,14 +329,22 @@ module Monadic
         @found.finish
       end
 
+      # Closed, but for a question of the application (confirm, prompt) that
+      # the step being done answers.
       def close_dialog(event)
-        @found.dialog(event.dig('params', 'type'))
-        @page.notify('Page.handleJavaScriptDialog', accept: false)
+        type, message = event['params'].values_at('type', 'message')
+        # Closed, it keeps the page where it is.
+        @moving = false if type == 'beforeunload'
+        accepted = @answer && @answer[:left].positive? && %w[confirm prompt].include?(type)
+        @found.dialog(type, accepted: accepted)
+        if @dialogs && @dialogs.size < DIALOGS_TOLD
+          @dialogs << { type: type, message: message.to_s[0, DIALOG_CHARS], answer: accepted ? 'accepted' : 'closed' }
+        end
+        return @page.notify('Page.handleJavaScriptDialog', accept: false) unless accepted
+
+        @answer[:left] -= 1
+        @page.notify('Page.handleJavaScriptDialog', accept: true, promptText: @answer[:text].to_s)
       end
-
-      def remaining = [@ends - clock, 0].max
-
-      def answer_limit = remaining.clamp(0.1, ANSWER_LIMIT)
 
       def clock = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     end

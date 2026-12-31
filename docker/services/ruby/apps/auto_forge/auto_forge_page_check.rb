@@ -19,16 +19,17 @@ module AutoForge
     REFUSED = { 'too_large' => 'The page is too large to open.' }.freeze
     PICTURE = 'autoforge_debug_%s.png'
 
-    # path: the page's, from the shared folder. AppCheck's result, with
+    # path: the page's, from the shared folder. steps: what to do on it
+    # (AppSteps.read's), or nil. AppCheck's result, with
     # screenshot (a path as path is) in place of its picture.
-    def call(path, chat:)
+    def call(path, chat:, steps: nil)
       raise Unavailable, 'The browser is reached only when Monadic Chat runs in its container.' unless Monadic::WorkScreen.available?
 
       page = Monadic::WorkScreen::ProjectPage.read(path, { Monadic::Workspace::Chats::SESSION_KEY => chat })
       missing = check_selenium_or_error
       raise Unavailable, missing.values_at(:error, :suggestion).compact.join(' ') if missing
 
-      found = in_session { |session| Monadic::WorkScreen::AppCheck.run(session, page.html) }
+      found = in_session { |session| Monadic::WorkScreen::AppCheck.run(session, page.html, steps: steps) }
       picture = found.delete(:picture)
       picture ? with_picture(found, picture, path) : found
     rescue Monadic::WorkScreen::ProjectPage::Refused => e

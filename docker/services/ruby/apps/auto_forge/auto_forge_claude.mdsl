@@ -49,8 +49,9 @@ app "AutoForgeClaude" do
       parameter :name, "string", "The project's name or folder (default: the newest)", required: false
     end
 
-    define_tool "debug_application", "Open a web application of this chat in a browser: gives JavaScript errors, warnings and loading time, and puts a picture of the page on the work screen. It does not operate the application." do
+    define_tool "debug_application", "Open a web application of this chat in a browser: gives JavaScript errors, warnings and loading time, and puts a picture of the page on the work screen. With steps it also operates the application, in a copy of its own, and tells what each step changed." do
       parameter :name, "string", "The project's name or folder (default: the newest)", required: false
+      parameter :steps, "array", AutoForge::STEPS[:description], required: false, items: AutoForge::STEPS[:items]
     end
   end
 

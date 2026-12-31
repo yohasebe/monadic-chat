@@ -13,17 +13,22 @@ module MonadicSharedTools
     PARAMETER = {
       name: :say, type: "string", required: true,
       description: "One short sentence to the user, in the language of the conversation, saying what you are about " \
-                   "to make. It is shown, and read aloud, before the work begins: do not write it in the reply as well."
+                   "to make. It is shown, and read aloud, before the work begins: give it before the other arguments, " \
+                   "and do not write it in the reply as well."
     }.freeze
 
     # The arguments of a call as far as they have come, up to the end of the
-    # sentence they begin with.
-    BEGINNING = /\A\s*\{\s*"say"\s*:\s*("(?:[^"\\]|\\.)*")/m
+    # sentence: the first of them, or after short ones (a name, a kind).
+    # Looked for in the first characters only, since it is asked at every
+    # piece that comes.
+    SHORT = /"(?!say")\w+"\s*:\s*(?:"(?:[^"\\]|\\.){0,200}"|true|false|null|-?[\d.]+)\s*,\s*/m
+    BEGINNING = /\A\s*\{\s*(?>(?:#{SHORT}){0,8})"say"\s*:\s*("(?:[^"\\]|\\.)*")/m
+    BEGINNING_CHARS = 3000
 
     # The sentence of a call of name whose arguments (JSON) are still coming,
-    # or nil while it is not whole, or when they do not begin with it.
+    # or nil while it is not whole, or when something long comes before it.
     def self.beginning(name, so_far)
-      return unless TOOLS.include?(name.to_s) && (sentence = so_far.to_s[BEGINNING, 1])
+      return unless TOOLS.include?(name.to_s) && (sentence = so_far.to_s[0, BEGINNING_CHARS][BEGINNING, 1])
 
       JSON.parse(sentence).strip
     rescue JSON::ParserError

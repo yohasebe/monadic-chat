@@ -61,18 +61,22 @@ module AutoForgeTools
     "❌ #{forge_reason(e)} The file was not written."
   end
 
-  # Opens the page of a web project in the browser container. The picture
+  # Opens the page of a web project in the browser container, and does steps
+  # on it (WorkScreen::AppSteps) when they are given. The picture
   # goes on the work screen, where the model can look at it.
-  def debug_application(name: nil, workbench: nil)
+  def debug_application(name: nil, steps: nil, workbench: nil)
     project = forge_project(name)
     return "❌ #{forge_none(name)}" unless project
     return '❌ Only web applications are opened in the browser. Run a script with the code tools.' unless project.web?
 
-    found = AutoForge::PageCheck.new.call(AutoForge::Projects.relative(project.file), chat: AutoForge::Projects.current_chat[:id])
+    found = AutoForge::PageCheck.new.call(AutoForge::Projects.relative(project.file), chat: AutoForge::Projects.current_chat[:id],
+                                                                                      steps: Monadic::WorkScreen::AppSteps.read(steps))
     picture = found.delete(:screenshot)
     AutoForge::Projects.made(picture) if picture
     shown = picture && MonadicSharedTools::WorkbenchTools.show_file(picture.to_s, workbench)
     JSON.generate(found.merge(project: project.title, folder: project.name, screenshot: forge_shown(shown)).compact)
+  rescue Monadic::WorkScreen::AppSteps::Invalid => e
+    "❌ #{e.message} Nothing was done: give the steps again."
   rescue AutoForge::PageCheck::Unavailable => e
     "❌ The page was not checked: #{e.message} The application itself is saved."
   rescue *FORGE_FAILURES => e

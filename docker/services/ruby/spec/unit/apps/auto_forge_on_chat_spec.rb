@@ -2,6 +2,7 @@
 
 require "spec_helper"
 require_relative "../../support/mdsl_source"
+require_relative "../../../lib/monadic/work_screen/app_steps"
 
 # AutoForge is Chat of the same provider, with tools that build applications.
 RSpec.describe "AutoForge, built on Chat" do
@@ -24,6 +25,18 @@ RSpec.describe "AutoForge, built on Chat" do
         waiting = %w[generate_application add_project_file]
         expect(MonadicSharedTools::SayFirst::TOOLS).to include(*waiting)
         expect(says.values_at(*waiting)).to all(include(MonadicSharedTools::SayFirst::PARAMETER[:description]))
+      end
+
+      it "tells the provider what a step is made of" do
+        tool = MonadicDSL.tool_entries(state.settings[:tools]).find { |entry| MonadicDSL.tool_name_of(entry) == "debug_application" }
+        sent = JSON.parse(JSON.generate(tool))
+        given = (sent["function"] || sent).then { |own| own["parameters"] || own["input_schema"] }
+        item = given.dig("properties", "steps", "items")
+        expect(given["required"].to_a).not_to include("steps")
+        expect(item["required"]).to eq(["action"])
+        expect(item["properties"].keys - ["action"]).to match_array(Monadic::WorkScreen::AppSteps::ACTIONS.values.flatten.uniq)
+        expect(item.dig("properties", "action", "enum")).to eq(Monadic::WorkScreen::AppSteps::ACTIONS.keys)
+        expect(item.dig("properties", "dialog", "enum")).to eq(Monadic::WorkScreen::AppSteps::DIALOGS)
       end
 
       it "hides no words, as its files hold them" do

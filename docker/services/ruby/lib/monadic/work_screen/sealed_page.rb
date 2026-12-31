@@ -20,6 +20,7 @@ module Monadic
     #   (with what it was given last); the rest fail;
     # - the policy the document is given (POLICY), which also keeps it from
     #   opening windows and downloading;
+    # - its file chooser, which is cancelled;
     # - WebRTC, which none of these stop: the browser is started with
     #   WEBRTC_POLICY (browser_args.py), which it is asked about here, and
     #   its names are taken from the page before a script of it runs.
@@ -40,6 +41,7 @@ module Monadic
         'worker-src blob:', "form-action 'none'", "base-uri 'none'",
         'sandbox allow-scripts allow-same-origin allow-forms allow-modals'
       ].join('; ').freeze
+      PERMISSIONS = 'language-model=(), translator=(), summarizer=()'
       WEBRTC_POLICY = '--webrtc-ip-handling-policy=disable_non_proxied_udp'
       WITHOUT_WEBRTC = <<~JS.freeze
         for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel', 'WebTransport'])
@@ -89,6 +91,7 @@ module Monadic
         @page = @cdp.command('Target.attachToTarget', { targetId: @window, flatten: true }).fetch('sessionId')
         command('Page.enable')
         command('Fetch.enable', patterns: [{ urlPattern: '*' }])
+        command('Page.setInterceptFileChooserDialog', enabled: true, cancel: true)
         command('Page.addScriptToEvaluateOnNewDocument', source: WITHOUT_WEBRTC)
         @cdp.command('Target.setDiscoverTargets', { discover: true })
       end
@@ -209,6 +212,7 @@ module Monadic
       def headers
         [{ name: 'Content-Type', value: 'text/html; charset=utf-8' },
          { name: 'Content-Security-Policy', value: POLICY },
+         { name: 'Permissions-Policy', value: PERMISSIONS },
          { name: 'Referrer-Policy', value: 'no-referrer' }]
       end
     end

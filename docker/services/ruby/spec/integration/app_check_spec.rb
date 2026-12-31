@@ -30,6 +30,26 @@ RSpec.describe "The check of a web application", :integration do
 
     PLAIN = %w[--headless=new --no-sandbox --disable-dev-shm-usage]
 
+    # What the page did when its steps were done, and how many connections
+    # reached this container from it (after one of a plain browser).
+    def operated(body, steps)
+      listener = TCPServer.new("0.0.0.0", 0)
+      reached = 0
+      Thread.new { loop { listener.accept.close; reached += 1 } }
+      host = UDPSocket.new.tap { |out| out.connect(*Monadic::WorkScreen::SELENIUM.split(":")) }.addr[3]
+      address = "http://#{host}:#{listener.addr[1]}/"
+      session(PLAIN) do |id|
+        Net::HTTP.post(URI("http://#{Monadic::WorkScreen::SELENIUM}/session/#{id}/url"), JSON.generate(url: address), "Content-Type" => "application/json")
+      end
+      plain = reached
+      session([*PLAIN, Sealed::WEBRTC_POLICY]) do |id|
+        found = Check.run(id, "<!DOCTYPE html><title>t</title><body>#{body.gsub('SINK', address)}", steps: Monadic::WorkScreen::AppSteps.read(steps))
+        found.delete(:picture)
+        sleep 0.5
+        found.merge(plain: plain, reached: reached - plain)
+      end
+    end
+
     def results(pages)
       pages.to_h do |name, body|
         session([*PLAIN, Sealed::WEBRTC_POLICY]) do |id|
@@ -80,7 +100,10 @@ RSpec.describe "The check of a web application", :integration do
     end
 
     given = JSON.parse(ARGV[1], symbolize_names: true)
-    puts JSON.generate(given[:pages] ? results(given[:pages]) : packets(**given[:packets]))
+    puts JSON.generate(if given[:pages] then results(given[:pages])
+                       elsif given[:steps] then operated(given[:body], given[:steps])
+                       else packets(**given[:packets])
+                       end)
   RUBY
 
   define_method(:ask) do |given|
@@ -116,6 +139,33 @@ RSpec.describe "The check of a web application", :integration do
     expect(results["endless"]).to include("errors" => [include("stopped answering")], "size" => nil)
     expect(results["dialogs"]).to include("errors" => [], "size" => [1280, 900])
     expect(results.values_at("again", "away")).to all(include("errors" => [include("left the application")], "size" => nil))
+  end
+
+  it "operates an application" do
+    found = ask(body: <<~HTML, steps: [{ action: "fill", target: "Item", value: "りんご" }, { action: "choose", target: "Kind", value: "Fruit" },
+      <label>Item <input id="item"></label><label>Kind <select id="kind"><option>Bread</option><option>Fruit</option></select></label>
+      <button onclick="add()">Add</button><ul id="list"></ul>
+      <script>function add() { const row = document.createElement('li'); row.innerHTML = `${item.value} (${kind.value}) <button>Delete</button>`;
+        row.querySelector('button').onclick = () => { if (confirm('Delete it?')) row.remove(); }; list.append(row); }</script>
+    HTML
+                                       { action: "press", target: "Add" }, { action: "press", target: "Delete", dialog: "accept" }])
+    expect(found["steps"].map { |step| step["result"] }).to eq(%w[done done done done])
+    expect(found["steps"][2]["appeared"]).to eq(["りんご (Fruit) Delete"])
+    expect(found["steps"][3]).to include("gone" => ["りんご (Fruit) Delete"], "now" => "no longer on the page",
+                                         "dialogs" => [{ "type" => "confirm", "message" => "Delete it?", "answer" => "accepted" }])
+    expect(found).to include("errors" => [], "javascript_errors" => [])
+  end
+
+  it "lets nothing out when it is operated, and gives no file" do
+    found = ask(body: <<~HTML, steps: %w[send window form file down].map { |name| { action: "press", target: name } })
+      <button onclick="fetch('SINKa').catch(() => 0); navigator.sendBeacon('SINKb'); new Image().src = 'SINKc'; window.open('SINKd')">send</button>
+      <a href="SINKe" target="_blank" ping="SINKf">window</a><form action="SINKg" target="_blank"><button>form</button></form>
+      <input type="file" id="pick" style="display:none"><button onclick="pick.click()">file</button><a href="SINKh" download ping="SINKi">down</a>
+    HTML
+    expect(found["steps"].size).to eq(5)
+    expect(found["steps"].map { |step| step["result"] }).to all(eq("done"))
+    expect(found).to include("plain" => be > 0, "reached" => 0)
+    expect(found["warnings"].to_s).to include("asked for a file")
   end
 
   it "lets no packet of WebRTC out, by the browser's policy alone as well" do

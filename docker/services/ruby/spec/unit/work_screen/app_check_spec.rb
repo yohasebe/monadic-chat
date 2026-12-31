@@ -192,6 +192,124 @@ RSpec.describe Monadic::WorkScreen::AppCheck do
     expect(check.keys & %i[elements picture]).to eq([])
   end
 
+  context "with steps" do
+    let(:check) do
+      connection = cdp
+      described_class.run("session", "<p>one</p>", steps: Monadic::WorkScreen::AppSteps.read(steps), connector: ->(_) { connection })
+    end
+    let(:steps) { [{ action: "press", target: "Add", dialog: "accept", answer_text: "milk" }] }
+
+    # A step is what the block does, in place of the page's side.
+    def during
+      allow(Monadic::WorkScreen::AppOperation).to receive(:new) do |page, own, given, told|
+        instance_double(Monadic::WorkScreen::AppOperation).tap do |operation|
+          allow(operation).to receive(:run) { yield(own, given, told, page) }
+        end
+      end
+    end
+
+    def ask(type, message = "Sure?")
+      before = cdp.named("Page.handleJavaScriptDialog").size
+      cdp.push("Page.javascriptDialogOpening", "type" => type, "message" => message)
+      100.times { cdp.named("Page.handleJavaScriptDialog").size > before ? break : sleep(0.01) }
+      cdp.named("Page.handleJavaScriptDialog").last
+    end
+
+    it "does them once the page is still, tells what became of them, and takes the picture afterwards" do
+      during do |own, given, told, page|
+        expect([own.shown, own.loading?, own.left?, page.class, given.map(&:target)]).to eq([1, false, false, Monadic::WorkScreen::SealedPage, ["Add"]])
+        expect(cdp.named("Page.captureScreenshot")).to eq([])
+        told << { step: 1, result: "done" }
+      end
+      expect(check).to include(steps: [{ step: 1, result: "done" }], picture: "PNG", errors: [])
+    end
+
+    it "answers what the application asks as the step says, so many times and during that step only" do
+      stub_const("#{described_class}::ACCEPTED", 2)
+      during do |own, given|
+        expect(ask("confirm")).to eq({ accept: false })
+        said = []
+        own.answering(given.first, said) do
+          expect([ask("prompt"), ask("alert"), ask("beforeunload"), ask("confirm"), ask("confirm")])
+            .to eq([{ accept: true, promptText: "milk" }, { accept: false }, { accept: false }, { accept: true, promptText: "milk" }, { accept: false }])
+        end
+        expect(said.map { |dialog| dialog.values_at(:type, :answer) })
+          .to eq([%w[prompt accepted], %w[alert closed], %w[beforeunload closed], %w[confirm accepted], %w[confirm closed]])
+        expect(ask("confirm")).to eq({ accept: false })
+        expect(said.size).to eq(5)
+      end
+      check
+    end
+
+    it "tells the errors since a moment, also those said before and those not kept any more" do
+      stub_const("Monadic::WorkScreen::CheckFindings::LIMIT", 2)
+      cdp.on["Fetch.fulfillRequest"] = -> { thrown("one") }
+      during do |own, *|
+        said = own.said_until_now
+        %w[one two].each { |text| thrown(text) }
+        own.read_events
+        expect(own.said_since(said)).to eq(%w[one two])
+        said = own.said_until_now
+        expect(own.said_since(said)).to eq([])
+        thrown("three")
+        own.read_events
+        expect(own.said_since(said)).to eq([Monadic::WorkScreen::CheckFindings::NOT_LISTED])
+      end
+      check
+    end
+
+    it "knows when the page is on its way elsewhere, and when it stays" do
+      during do |own, given|
+        cdp.push("Page.frameRequestedNavigation", "frameId" => "window")
+        own.read_events
+        expect(own.moving?).to be(true)
+        own.answering(given.first, []) { ask("beforeunload") }
+        expect(own.moving?).to be(false)
+        cdp.push("Page.frameStartedLoading", "frameId" => "another")
+        own.read_events
+        expect(own.moving?).to be(false)
+      end
+      check
+    end
+
+    it "looks at the page as it is after it loaded itself again" do
+      during { |*| cdp.ask; 100.times { cdp.named("Fetch.fulfillRequest").size > 1 ? break : sleep(0.01) }; sleep 0.05 }
+      expect(check).to include(errors: [], picture: "PNG", loaded: true)
+    end
+
+    it "reads what was said also of a page that is gone" do
+      during do |own, *|
+        thrown("before")
+        cdp.push("Page.frameNavigated", "frame" => { "id" => "window", "url" => "about:blank" })
+        own.read_events
+        expect([own.left?, own.said_since([{}, 0])]).to eq([true, ["before"]])
+      end
+      expect(check).to include(errors: [described_class::LEFT], steps: [])
+    end
+
+    it "does not take for read what is not" do
+      stub_const("#{described_class}::ANSWER_LIMIT", 0.2)
+      during do |own, *|
+        allow(cdp).to receive(:mark)
+        expect { own.read_events }.to raise_error(Monadic::WorkScreen::Cdp::Timeout)
+      end
+      check
+    end
+
+    it "says that the page asked for a file" do
+      during { |*| cdp.push("Page.fileChooserOpened", "mode" => "selectSingle") }
+      expect(check[:warnings]).to eq([{ "message" => "The page asked for a file to be chosen, which was cancelled" }])
+    end
+  end
+
+  it "keeps the page from the file chooser and from the browser's own models" do
+    check
+    expect(cdp.named("Page.setInterceptFileChooserDialog")).to eq([{ enabled: true, cancel: true }])
+    expect(cdp.sent.map(&:first).index("Page.setInterceptFileChooserDialog")).to be < cdp.sent.map(&:first).index("Page.navigate")
+    given = cdp.named("Fetch.fulfillRequest").first[:responseHeaders]
+    expect(given).to include(name: "Permissions-Policy", value: "language-model=(), translator=(), summarizer=()")
+  end
+
   it "looks at a page that loaded itself again once it has been still" do
     again = false
     cdp.on["Fetch.fulfillRequest"] = -> { Thread.new { sleep 0.1; cdp.ask } unless again.tap { again = true } }
@@ -290,7 +408,7 @@ RSpec.describe Monadic::WorkScreen::AppCheck do
   end
 
   it "does not say that there was nothing when the browser went away at the end" do
-    cdp.on[:collected] = -> { cdp.close }
+    cdp.on[:passed] = -> { cdp.close }
     expect(check).to include(picture: "PNG", errors: [described_class::CUT])
     expect(check.keys & %i[javascript_errors requests_outside warnings]).to eq([])
   end
@@ -300,7 +418,7 @@ RSpec.describe Monadic::WorkScreen::AppCheck do
     expect(check).to eq(errors: [described_class::CUT])
   end
 
-  %w[Target.createBrowserContext Fetch.enable Page.addScriptToEvaluateOnNewDocument Audits.enable].each do |step|
+  %w[Target.createBrowserContext Fetch.enable Page.setInterceptFileChooserDialog Page.addScriptToEvaluateOnNewDocument Audits.enable].each do |step|
     it "does not run when #{step} is refused" do
       cdp.failing = step
       expect { check }.to raise_error(described_class::Unavailable)

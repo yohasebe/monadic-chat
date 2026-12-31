@@ -24,6 +24,7 @@ module Monadic
       TEXT_CHARS = 500
       ADDRESS_CHARS = 200
       POLICY_TEXT = /Content Security Policy/i
+      NOT_LISTED = 'An error that is not listed any more'
       CONTROL = /[\p{Cc}\p{Cf}\u2028\u2029]+/
 
       Kind = Struct.new(:said, :more)
@@ -40,6 +41,17 @@ module Monadic
 
       def errors = list(:errors)
       def requests = list(:requests)
+
+      # How often each error was said until now, for errors_since.
+      def tally = [@kinds[:errors].said.dup, @kinds[:errors].more]
+
+      # What of the errors was said since tally, also when it was said before.
+      def errors_since(tally)
+        said, more = tally
+        kind = @kinds[:errors]
+        again = kind.said.filter_map { |message, times| message if times > said.fetch(message, 0) }
+        kind.more > more ? again + [NOT_LISTED] : again
+      end
 
       # The warnings, and that a list is not whole.
       def warnings
@@ -66,9 +78,14 @@ module Monadic
         note(:requests, "#{params['resourceType'].to_s.downcase}: #{shown(url)}") unless url == @address
       end
 
-      # A dialog the page opened, which was closed.
-      def dialog(type)
-        note(:warnings, "The page opened a dialog (#{type}), which was closed")
+      # The page asked for a file, which it does not get.
+      def file_asked
+        note(:warnings, 'The page asked for a file to be chosen, which was cancelled')
+      end
+
+      # A dialog the page opened, which was closed, or accepted for a step.
+      def dialog(type, accepted: false)
+        note(:warnings, "The page opened a dialog (#{type}), which was #{accepted ? 'accepted' : 'closed'}")
       end
 
       private

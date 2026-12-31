@@ -77,7 +77,11 @@ RSpec.describe "The sentence of a call whose arguments are still coming" do
         .to eq(['A "counter", then.', :rest, [:ran, "<p>one</p>"]])
     end
 
-    it "waits for the tool on #{provider} when the arguments do not begin with it" do
+    it "is shown at once on #{provider} also after short arguments" do
+      expect(run(*how, "generate_application", { name: 'A "b"', start_over: false, say: "A counter.", content: "<p>one</p>" }).first(2)).to eq(["A counter.", :rest])
+    end
+
+    it "waits for the tool on #{provider} when a long argument comes before it" do
       expect(run(*how, "generate_application", { content: "<p>one</p>", say: "A counter." }))
         .to eq([:rest, "A counter.", [:ran, "<p>one</p>"]])
     end

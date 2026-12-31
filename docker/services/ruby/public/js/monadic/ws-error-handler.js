@@ -10,6 +10,8 @@
 (function() {
 'use strict';
 
+const STILL_RUNNING = 'The previous answer is still running. Send again when it has finished, or stop it first.';
+
 /**
  * Handle "error" WebSocket message.
  * Resets all streaming state, translates error messages, and restores UI.
@@ -26,7 +28,7 @@ function handleError(data) {
     // A tool's offer the message agreed to is still open: its button and
     // what was typed before it was pressed are back.
     if (window.ToolOffer) window.ToolOffer.reopen();
-    setAlert(getTranslation('ui.messages.answerStillRunning', 'The previous answer is still running. Send again when it has finished, or stop it first.'), 'info');
+    setAlert(getTranslation('ui.messages.answerStillRunning', STILL_RUNNING), 'info');
     return;
   }
 
@@ -83,6 +85,7 @@ function handleError(data) {
   } else if (typeof errorContent === 'string') {
     // Map translation keys to translated messages
     const errorTranslations = {
+      'answer_still_running': 'ui.messages.answerStillRunning',
       'ai_user_requires_conversation': 'ui.messages.aiUserRequiresConversation',
       'message_not_found_for_editing': 'ui.messages.messageNotFoundForEditing',
       'voice_input_empty': 'ui.messages.voiceInputEmpty',
@@ -99,6 +102,7 @@ function handleError(data) {
 
     if (errorTranslations[errorContent]) {
       const fallbacks = {
+        'answer_still_running': STILL_RUNNING,
         'ai_user_requires_conversation': 'AI User requires an existing conversation. Please start a conversation first.',
         'message_not_found_for_editing': 'Message not found for editing',
         'voice_input_empty': 'Voice input is empty',

@@ -517,6 +517,7 @@ module WebSocketHelper
             send_error("answer_still_running", ws_session_id, { "not_accepted" => true, "busy" => true })
             next
           end
+          next if first_reply_refused?(connection, obj, session)
 
           # A message that is not accepted (attachments that do not check
           # out, a privacy or voice-only refusal) starts no thread; the

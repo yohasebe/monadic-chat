@@ -4,7 +4,13 @@
 (function () {
   'use strict';
 
-  // steps.fresh(): whether the chat still has no message. steps.stay(view):
+  // Whether the chat holds more than the system prompt it begins with.
+  function begun(messages) {
+    const [first, ...rest] = messages || [];
+    return rest.length > 0 || (!!first && first.role !== 'system');
+  }
+
+  // steps.fresh(): whether nothing was said in the chat yet. steps.stay(view):
   // the message box stays, with the settings view shown when view is
   // 'settings'. steps.begin(): the page shows that a reply is being made.
   // steps.send(): the request goes. Returns what was done.
@@ -25,7 +31,7 @@
     return 'asked';
   }
 
-  const api = { request: request };
+  const api = { begun: begun, request: request };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.FirstReply = api;
 })();

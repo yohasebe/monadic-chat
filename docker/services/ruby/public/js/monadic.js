@@ -2422,6 +2422,60 @@ document.addEventListener("DOMContentLoaded", function () {
       window.SessionState.clearForceNewSession();
     }
     
+    // Only initiate from assistant if it's a fresh conversation (nothing but its system prompt)
+    // This prevents auto-generation when importing conversations.
+    // Speech-to-speech apps are excluded EXPLICITLY: they declare
+    // initiate_from_assistant too (it is their greeting toggle), but their
+    // greeting runs over the STS bridge from the Live Conversation Start
+    // button. Driving the normal pipeline here hits the server's
+    // voice-only guard and opens the session with an error card.
+    const lcModeActive = !!(window.LiveConversation &&
+      typeof window.LiveConversation.isLcMode === 'function' &&
+      window.LiveConversation.isLcMode());
+    const greets = () => ($id("initiate-from-assistant") || {}).checked &&
+      !window.FirstReply.begun(messages) && !shouldSkipAssistant && !lcModeActive &&
+      !(window.BackgroundReply && window.BackgroundReply.isWaiting());
+    const askForGreeting = () => {
+      // Asked for once nothing waits to be decided in the Anonymize panel
+      // (first-reply.js); while something does, the message box stays.
+      window.FirstReply.request({
+        fresh: () => !window.FirstReply.begun(messages),
+        stay: (view) => {
+          $show($id("user-panel"));
+          ensureControlsEnabled();
+          if (view === "settings") window.MainTabs.show("settings");
+        },
+        begin: () => {
+          $show($id("temp-card"));
+          $hide($id("user-panel"));
+          $show($id("monadic-spinner")); // Show spinner for initial assistant message
+          setAlert(`<i class='fas fa-spinner fa-spin'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.generatingResponse') : 'Generating response from assistant...'}`, "progress");
+          $id('cancel_query').style.setProperty('display', 'flex', 'important');
+        },
+        send: () => {
+          reconnect_websocket(window.ws, function (_ws) {
+            // Ensure critical parameters are correctly set based on checkboxes
+            params["auto_speech"] = ($id("check-auto-speech") || {}).checked;
+            params["initiate_from_assistant"] = true;
+            // The field as it is now: it may have changed while this waited.
+            if (window.OwnInstructions) window.OwnInstructions.intoParams(params);
+            // params has no `message` field, so the server falls
+            // through to `handle_ws_streaming` and triggers a fresh
+            // LLM call. Non-idempotent — fail-fast is the right
+            // posture even though reconnect_websocket has already
+            // re-established the socket above.
+            const startResult = window.BackgroundReply ? window.BackgroundReply.sendReply(params) : window.safeWsSend(params);
+            if (!(startResult && startResult.sent)) {
+              if (typeof window.restoreAfterUnsentMessage === 'function') window.restoreAfterUnsentMessage();
+              $show($id("user-panel"));
+            } else if (window.OwnInstructions) {
+              window.OwnInstructions.sentWith(params);
+            }
+          });
+        }
+      });
+    };
+
     if (messages.length > 0) {
       enterConversationMode();
       $show($id("discourse"));
@@ -2430,6 +2484,8 @@ document.addEventListener("DOMContentLoaded", function () {
       $show($id("user-panel"));
       setInputFocus();
       ensureControlsEnabled();
+      // A chat whose first reply failed holds its system prompt alone.
+      if (greets()) askForGreeting();
     } else {
       // SYSTEM_PROMPT is non-idempotent — the server appends a new
       // system message with a fresh `mid` to session[:messages] each
@@ -2455,56 +2511,8 @@ document.addEventListener("DOMContentLoaded", function () {
       enterConversationMode();
       $show($id("discourse"));
 
-      // Only initiate from assistant if it's a fresh conversation (no existing messages)
-      // This prevents auto-generation when importing conversations.
-      // Speech-to-speech apps are excluded EXPLICITLY: they declare
-      // initiate_from_assistant too (it is their greeting toggle), but their
-      // greeting runs over the STS bridge from the Live Conversation Start
-      // button. Driving the normal pipeline here hits the server's
-      // voice-only guard and opens the session with an error card.
-      const lcModeActive = !!(window.LiveConversation &&
-        typeof window.LiveConversation.isLcMode === 'function' &&
-        window.LiveConversation.isLcMode());
-      if (($id("initiate-from-assistant") || {}).checked && messages.length === 0 &&
-          !shouldSkipAssistant && !lcModeActive) {
-        // Asked for once nothing waits to be decided in the Anonymize panel
-        // (first-reply.js); while something does, the message box stays.
-        window.FirstReply.request({
-          fresh: () => messages.length === 0,
-          stay: (view) => {
-            $show($id("user-panel"));
-            ensureControlsEnabled();
-            if (view === "settings") window.MainTabs.show("settings");
-          },
-          begin: () => {
-            $show($id("temp-card"));
-            $hide($id("user-panel"));
-            $show($id("monadic-spinner")); // Show spinner for initial assistant message
-            setAlert(`<i class='fas fa-spinner fa-spin'></i> ${typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.generatingResponse') : 'Generating response from assistant...'}`, "progress");
-            $id('cancel_query').style.setProperty('display', 'flex', 'important');
-          },
-          send: () => {
-            reconnect_websocket(window.ws, function (_ws) {
-              // Ensure critical parameters are correctly set based on checkboxes
-              params["auto_speech"] = ($id("check-auto-speech") || {}).checked;
-              params["initiate_from_assistant"] = true;
-              // The field as it is now: it may have changed while this waited.
-              if (window.OwnInstructions) window.OwnInstructions.intoParams(params);
-              // params has no `message` field, so the server falls
-              // through to `handle_ws_streaming` and triggers a fresh
-              // LLM call. Non-idempotent — fail-fast is the right
-              // posture even though reconnect_websocket has already
-              // re-established the socket above.
-              const startResult = window.BackgroundReply ? window.BackgroundReply.sendReply(params) : window.safeWsSend(params);
-              if (!(startResult && startResult.sent)) {
-                if (typeof window.restoreAfterUnsentMessage === 'function') window.restoreAfterUnsentMessage();
-                $show($id("user-panel"));
-              } else if (window.OwnInstructions) {
-                window.OwnInstructions.sentWith(params);
-              }
-            });
-          }
-        });
+      if (greets()) {
+        askForGreeting();
       } else {
         $show($id("user-panel"));
         ensureControlsEnabled();

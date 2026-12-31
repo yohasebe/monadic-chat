@@ -456,6 +456,36 @@ RSpec.describe "Stopping an answer" do
     end
   end
 
+  describe "the reply a chat begins with" do
+    it "is not asked for again while it runs for another connection of the chat, and can be once it ended" do
+      began = Queue.new
+      release = Queue.new
+      thread = start_turn(held_app(began: began, release: release))
+      began.pop
+      copied = session.merge(_ws_generation: 2)
+      other = session.merge(chat_id: Monadic::Workspace::Ids.generate(:chat))
+      told = []
+      allow(WebSocketHelper).to receive(:write_to) { |connection, json| told << [connection, JSON.parse(json)] }
+      sent
+      refused = ->(obj, rack) { host.send(:first_reply_refused?, :second, obj, rack) }
+      expect(refused.call({ "app_name" => "FakeApp" }, copied)).to be(true)
+      expect(told).to eq([[:second, { "type" => "error", "content" => "answer_still_running", "not_accepted" => true }]])
+      expect(sent).to eq([])
+      expect(refused.call({ "message" => "Hi" }, copied)).to be(false)
+      expect(refused.call({ "message" => true }, copied)).to be(false)
+      expect(refused.call({ "message" => "", "images" => [{ "title" => "a.png" }] }, copied)).to be(false)
+      expect(refused.call({}, other)).to be(false)
+      host.send(:stop_reply_work, thread)
+      expect(refused.call({}, copied)).to be(false)
+      expect(told.length).to eq(1)
+    end
+
+    it "is looked at before a request starts a reply" do
+      source = File.read(File.expand_path("../../../../lib/monadic/utils/websocket.rb", __dir__))
+      expect(source).to match(/next if first_reply_refused\?\(connection, obj, session\)\n(?:(?!\bwhen\b).)*started = handle_ws_streaming\(/m)
+    end
+  end
+
   describe "what waits for an answer" do
     it "a suggestion is not written for an answer that was cancelled" do
       session[:messages] = [{ "role" => "user", "text" => "a" }, { "role" => "assistant", "text" => "b" }]

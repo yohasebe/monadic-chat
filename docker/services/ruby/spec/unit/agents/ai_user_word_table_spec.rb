@@ -47,6 +47,17 @@ RSpec.describe 'The AI User in a chat with a word table' do
       expect(result).to include('type' => 'ai_user', 'content' => 'Tell me more about Ada Lovelace.')
     end
 
+    it 'is told by the time of each post whether another word was hidden meanwhile' do
+      current = []
+      suggest(lambda do
+        current << words.sending_current?
+        table.confirm!('literal', 'OTHER')
+        current << words.sending_current?
+        'x'
+      end)
+      expect(current).to eq([true, false])
+    end
+
     it "sends nothing when the chat's table is not there" do
       words::LOCK.synchronize { words::TABLES.clear }
       result = suggest('x')

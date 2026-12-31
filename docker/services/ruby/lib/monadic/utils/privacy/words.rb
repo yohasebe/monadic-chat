@@ -260,7 +260,7 @@ module Monadic
         # replies the block returns are noted with it (note_reply). The
         # request of a round of tool calls is a request of its own.
         REQUEST_KEY = :monadic_word_table_request
-        Request = Struct.new(:snapshot, :prompts)
+        Request = Struct.new(:snapshot, :prompts, :made)
 
         def request
           before = Fiber[REQUEST_KEY]
@@ -274,10 +274,37 @@ module Monadic
           note_reply(replies, frame.snapshot)
         end
 
+        # The chat and the revision of its words (nil: no table) a text to be
+        # sent was hidden with. The chat may be taken over by another
+        # connection meanwhile, whose session alone is marked when it gets a
+        # table: the table is asked by the chat.
+        Made = Struct.new(:chat_id, :revision) do
+          def current? = revision == LOCK.synchronize { TABLES[chat_id] }&.revision
+        end
+
+        def made(session, snapshot)
+          Made.new((session[Monadic::Workspace::Chats::SESSION_KEY] if session.respond_to?(:[])), snapshot&.revision)
+        end
+
         # The request being made was hidden with snapshot.
         def sent_with(snapshot)
           frame = Fiber[REQUEST_KEY]
           frame.snapshot = snapshot if frame
+        end
+
+        # The body of the request being made is session's chat, hidden with
+        # snapshot (nil: the chat has no table).
+        def body_made(session, snapshot)
+          frame = Fiber[REQUEST_KEY]
+          frame.made = made(session, snapshot) if frame
+        end
+
+        # Whether the words of the chat are those the request being made was
+        # hidden with: each post of it asks, as a word may be added while a
+        # failed one waits to be sent again.
+        def request_current?
+          made = Fiber[REQUEST_KEY]&.made
+          made.nil? || made.current?
         end
 
         # A text of the prompt of the request being made was hidden with
@@ -297,6 +324,28 @@ module Monadic
         # What the request being made was hidden with, or nil.
         def current_snapshot
           Fiber[REQUEST_KEY]&.snapshot
+        end
+
+        # Texts of session's chat sent in the block by a request that is not
+        # the chat's own (send_query, the summary of a long chat), hidden
+        # with snapshot (nil: the chat has no table).
+        SENDING_KEY = :monadic_word_table_sending
+
+        def sending(session, snapshot)
+          before = Fiber[SENDING_KEY]
+          begin
+            Fiber[SENDING_KEY] = session.equal?(Outbound::NOT_FOR_A_CHAT) ? nil : made(session, snapshot)
+            yield
+          ensure
+            Fiber[SENDING_KEY] = before
+          end
+        end
+
+        # Whether the texts being sent (sending) are hidden with the words
+        # their chat hides now: asked before each post, as request_current?.
+        def sending_current?
+          made = Fiber[SENDING_KEY]
+          made.nil? || made.current?
         end
 
         # Texts sent outside a chat request (a second opinion, the context

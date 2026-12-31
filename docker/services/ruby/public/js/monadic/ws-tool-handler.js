@@ -77,6 +77,21 @@ function handleMessage(data) {
   }
 }
 
+// The icon a waiting message may begin with, as the server writes it.
+const LEADING_ICON = /^\s*<i class=(['"])fas(?: fa-[a-z-]+)+\1><\/i>/;
+
+/**
+ * A waiting message as HTML: its leading icon, and the rest as text (it may
+ * hold names a model or the user wrote).
+ * @param {string} content
+ * @returns {string}
+ */
+function waitHtml(content) {
+  const text = String(content === undefined || content === null ? '' : content);
+  const icon = (LEADING_ICON.exec(text) || [''])[0];
+  return icon.trim() + window.escapeHtml(text.slice(icon.length));
+}
+
 /**
  * Handle "wait" WebSocket message.
  * Displays progress information during tool execution, agent processing,
@@ -112,7 +127,8 @@ function handleWait(data) {
   );
 
   if (isAgentProgress) {
-    let displayContent = waitContent;
+    const waitText = waitHtml(waitContent);
+    let displayContent = waitText;
     // Code agents send both minutes and step_progress; the step list wins.
     if (data["minutes"] !== undefined && !data["step_progress"]) {
       const minutes = data["minutes"];
@@ -141,7 +157,7 @@ function handleWait(data) {
       }
 
       const _getTranslation = typeof getTranslation === 'function' ? getTranslation : (k, f) => f;
-      let localizedMessage = _getTranslation(`ui.messages.${messageKey}`, waitContent);
+      let localizedMessage = _getTranslation(`ui.messages.${messageKey}`, waitText);
 
       if (minutes > 0) {
         const elapsedText = _getTranslation('ui.messages.elapsedTime', '{minutes} minute(s) elapsed')
@@ -179,7 +195,7 @@ function handleWait(data) {
           spIcon = "fa-laptop-code"; spColor = "#6b7280"; break;
       }
 
-      let spHeader = `<i class="fas ${spIcon}" style="color: ${spColor};"></i> ${data["content"] || "Processing..."}`;
+      let spHeader = `<i class="fas ${spIcon}" style="color: ${spColor};"></i> ${waitText || "Processing..."}`;
       if (data["minutes"] > 0) {
         const _t = typeof getTranslation === 'function' ? getTranslation : (k, f) => f;
         spHeader += ` (${_t('ui.messages.elapsedTime', '{minutes} minute(s) elapsed').replace('{minutes}', data["minutes"])})`;
@@ -199,7 +215,7 @@ function handleWait(data) {
             ? `<i class="fas fa-check" style="color: ${spColor};"></i>`
             : '<span class="parallel-task-spinner"></span>';
         }
-        return `<div style="margin: 2px 0;">${icon} ${name}</div>`;
+        return `<div style="margin: 2px 0;">${icon} ${window.escapeHtml(name)}</div>`;
       }).join('');
       displayContent = `${spHeader}<div style="margin-top: 4px;"><small>${indicators}</small></div>`;
     } else if (data["source"] === "ParallelDispatch" && data["parallel_progress"]) {
@@ -212,11 +228,11 @@ function handleWait(data) {
           const icon = i < completed
             ? '<i class="fas fa-check" style="color: #10b981;"></i>'
             : '<span class="parallel-task-spinner"></span>';
-          return `<div style="margin: 2px 0;">${icon} ${name}</div>`;
+          return `<div style="margin: 2px 0;">${icon} ${window.escapeHtml(name)}</div>`;
         }).join('');
         displayContent += `<div style="margin-top: 4px;"><small>${indicators}</small></div>`;
       }
-    } else if (!waitContent.includes('<i class="fas')) {
+    } else if (!LEADING_ICON.test(waitContent)) {
       let iconHtml = '<i class="fas fa-laptop-code"></i>';
       if (data["source"] === "OpenAICodeAgent") {
         iconHtml = '<i class="fas fa-laptop-code" style="color: #4285f4;"></i>';
@@ -225,7 +241,7 @@ function handleWait(data) {
       } else if (data["source"] === "GrokCodeAgent") {
         iconHtml = '<i class="fas fa-laptop-code" style="color: #6b7280;"></i>';
       }
-      displayContent = `${iconHtml} ${waitContent}`;
+      displayContent = `${iconHtml} ${waitText}`;
     }
 
     // Display agent progress in streaming temp card
@@ -255,7 +271,7 @@ function handleWait(data) {
     $show(tempCardEl);
   } else {
     // Regular wait messages go to status-message
-    setAlert(waitContent, "progress");
+    setAlert(waitHtml(waitContent), "progress");
   }
 
   // Show the spinner and update its message

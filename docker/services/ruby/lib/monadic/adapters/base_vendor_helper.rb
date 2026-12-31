@@ -432,7 +432,12 @@ module BaseVendorHelper
   # not Private, and the model takes images when one is held. Otherwise
   # nothing is sent (Look::Withheld) and they are unsent. Then how far they
   # went is recorded (Look::Attempt).
+  # Nothing is sent either when the words the chat hides are not those the
+  # request was hidden with (Privacy::Words).
   def post_with_workbench_looks(session, provider:, model:, &)
+    privacy = Monadic::Utils::Privacy
+    raise privacy::Outbound::Refused, WORDS_CHANGED_SINCE unless privacy::Words.request_current?
+
     keep_workbench_picture(session)
     ledger = workbench_look_ledger || workbench_look_ledger_held_here
     ids = ledger ? ledger.held : []
@@ -736,6 +741,10 @@ module BaseVendorHelper
     pipeline.process_output(text)
   end
 
+  WORDS_CHANGED = 'the words to hide changed; nothing was sent'
+  # The request may have reached the provider before.
+  WORDS_CHANGED_SINCE = 'the words to hide changed while the request was being made; it was not sent after that'
+
   # A chat that hides its words with a word table (Privacy::Words): the
   # conversation of an OpenAI-shaped request (body["messages"], or
   # body["input"] of the Responses API) changed with one snapshot of the
@@ -753,10 +762,10 @@ module BaseVendorHelper
   def hide_words_in_request!(body, session, keys: %w[messages input], item: method(:hide_words_in_item))
     privacy = Monadic::Utils::Privacy
     table = privacy::Words.table(session)
-    changed = 'the words to hide changed; nothing was sent'
     unless table
-      raise privacy::Outbound::Refused, changed unless privacy::Words.prompt_current?(nil)
+      raise privacy::Outbound::Refused, WORDS_CHANGED unless privacy::Words.prompt_current?(nil)
 
+      privacy::Words.body_made(session, nil)
       return nil
     end
 
@@ -766,10 +775,11 @@ module BaseVendorHelper
       budget = privacy::WordTable::Budget.new
       hidden = original.transform_values { |items| items.map { |entry| item.call(entry, snapshot, budget) } }
       next unless table.revision == snapshot.revision
-      raise privacy::Outbound::Refused, changed unless privacy::Words.prompt_current?(snapshot)
+      raise privacy::Outbound::Refused, WORDS_CHANGED unless privacy::Words.prompt_current?(snapshot)
 
       body.merge!(hidden)
       privacy::Words.sent_with(snapshot)
+      privacy::Words.body_made(session, snapshot)
       return [table, snapshot]
     end
     raise privacy::Outbound::Refused, 'the words to hide kept changing; nothing was sent'
@@ -868,6 +878,13 @@ module BaseVendorHelper
     code.between?(400, 499) && !PASSING_CLIENT_ERRORS.include?(code)
   end
 
+  # Raises Refused when the texts of a chat being sent (Words.sending) are
+  # not hidden with the words the chat hides now.
+  def words_unchanged!
+    privacy = Monadic::Utils::Privacy
+    raise privacy::Outbound::Refused, WORDS_CHANGED_SINCE unless privacy::Words.sending_current?
+  end
+
   # Shared non-streaming POST with retries. Mirrors the inline retry loop
   # vendor helpers use for plain JSON requests: POST, stop as soon as an
   # HTTP-success response arrives or the request is refused
@@ -885,6 +902,7 @@ module BaseVendorHelper
     max_retries.times do |attempt|
       sleep retry_delay if attempt.positive?
       begin
+        words_unchanged!
         post = -> { http.timeout(connect: open_timeout, write: write_timeout, read: read_timeout).post(target_uri, json: body) }
         response = if looks
                      post_with_workbench_looks(looks[:session], provider: looks[:provider], model: looks[:model], &post)

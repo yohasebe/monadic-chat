@@ -124,7 +124,9 @@ module GrokCompaction
       compact_input = compact_body["input"]
     end
 
-    blob = begin
+    # Words that change meanwhile end it: the full history is then hidden
+    # with them by the main request.
+    blob = Monadic::Utils::Privacy::Words.sending(session, hiding&.last) do
       request_compaction(compact_input, model: model, api_key: api_key)
     end
     if blob.nil?

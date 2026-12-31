@@ -70,11 +70,15 @@ module WebSocketHelper
     return unless app.respond_to?(:send_query) && notes_model_ok?(app, job.model)
 
     body = keeper.request_body(job.model, job.user_text, job.reply_text)
+    words = Monadic::Utils::Privacy::Words
+    snapshot = words.table(session)&.snapshot
     # Asking for the model can take a while: a text removed by now is not
     # sent. (One removed later finds the request begun.)
     return unless NOTES_APPLY_LOCK.synchronize { notes_live?(session, job) && notes_exchange?(session, job) }
 
-    raw = Monadic::Utils::ContentFreeLogging.during { app.send_query(body, model: job.model) }
+    raw = Monadic::Utils::ContentFreeLogging.during do
+      words.sending(session, snapshot) { app.send_query(body, model: job.model) }
+    end
     return if Monadic::Utils::ErrorFormatter.error_reply?(raw)
     # The chat began to hide words while it was asked: its notes would be a
     # file, which it no longer keeps.

@@ -246,6 +246,7 @@
     - The first build of an app started from its source makes the files of the page it needs
     - When the AI explains Monadic Chat, it calls buttons and settings by the names in your interface language
     - The Ollama apps can be chosen when Ollama was started after Monadic Chat: **reload the page**
+    - An app in which the AI speaks first does so when you start it again after its first reply failed and the page was reloaded
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out

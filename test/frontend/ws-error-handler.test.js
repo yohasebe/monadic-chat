@@ -210,6 +210,13 @@ describe('ws-error-handler', () => {
       discourse.innerHTML = '';
     });
 
+    it('ends the waiting of a page whose first reply runs for another connection', () => {
+      window.streamingResponse = true;
+      handlers.handleError({ content: 'answer_still_running', not_accepted: true });
+      expect(window.streamingResponse).toBe(false);
+      expect(global.setAlert).toHaveBeenCalledWith(expect.stringContaining('still running'), 'error');
+    });
+
     it('restores message value from params for non-AI-User errors', () => {
       window.params = { message: 'my original message' };
       handlers.handleError({ content: 'error' });

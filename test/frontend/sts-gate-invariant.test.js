@@ -143,9 +143,12 @@ describe('speech-to-speech mode is derived at a single point per side', () => {
     const monadic = fs.readFileSync(
       path.join(ROOT, 'docker/services/ruby/public/js/monadic.js'), 'utf8');
 
-    const branch = monadic.match(/const lcModeActive[\s\S]{0,600}?!lcModeActive\)/);
+    const branch = monadic.match(/const lcModeActive[\s\S]{0,600}?!lcModeActive\b/);
     expect(branch).not.toBeNull();
     expect(branch[0]).toMatch(/isLcMode/);
     expect(branch[0]).toMatch(/initiate-from-assistant/);
+    const asked = monadic.match(/.*\n.*\baskForGreeting\(\);/g);
+    expect(asked).toHaveLength(2);
+    asked.forEach((place) => expect(place).toMatch(/if \(greets\(\)\)/));
   });
 });

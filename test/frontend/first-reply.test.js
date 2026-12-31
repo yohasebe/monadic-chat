@@ -26,6 +26,15 @@ describe('first reply', () => {
     first = require('../../docker/services/ruby/public/js/monadic/first-reply.js');
   });
 
+  it('takes a chat for begun once something was said, not for its system prompt', () => {
+    expect(first.begun([])).toBe(false);
+    expect(first.begun(undefined)).toBe(false);
+    expect(first.begun([{ role: 'system', text: 'prompt' }])).toBe(false);
+    expect(first.begun([{ role: 'system', text: 'prompt' }, { role: 'user', text: 'hello' }])).toBe(true);
+    expect(first.begun([{ role: 'assistant', text: 'hello' }])).toBe(true);
+    expect(first.begun([{ role: 'system', text: 'prompt' }, { role: 'system', text: 'added by the user' }])).toBe(true);
+  });
+
   it('is asked for at once when nothing waits', () => {
     expect(first.request(steps())).toBe('asked');
     expect(done).toEqual(['begin', 'send']);

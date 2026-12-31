@@ -170,6 +170,19 @@ module WebSocketHelper
     handle ? handle.busy? : thread.alive?
   end
 
+  # Refuses obj when it asks for the reply a chat begins with (it brings
+  # nothing of the user's) while a reply of the chat runs already, for
+  # another connection: the page was loaded again, or its tab was copied,
+  # before that one ended. Only the connection that asked is told: the other
+  # one, which can be of the same tab, goes on showing its reply.
+  private def first_reply_refused?(connection, obj, session)
+    return false unless %w[message attachments images].all? { |key| Array(obj[key]).all? { |given| given.to_s.empty? } }
+    return false unless session[:chat_id] && Replies.pending_for?(session[:chat_id])
+
+    send_to_client(connection, { "type" => "error", "content" => "answer_still_running", "not_accepted" => true })
+    true
+  end
+
   # Empties the queue of answers the page has not taken yet (Cancel, Reset,
   # another app, a closed connection): each of them ends without being
   # recorded (an answer's worker ends it once woken; it is waited for).

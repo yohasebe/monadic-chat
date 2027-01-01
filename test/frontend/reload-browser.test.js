@@ -30,6 +30,28 @@ describe('Loading the page again', () => {
     Object.entries(r).forEach(([name, result]) => expect([name, result.errors]).toEqual([name, []]));
   });
 
+  test('a copied tab begins as a new one, and the tab it was made from keeps its chat', () => {
+    const { first, second, after, loadedAgain, copyKept, entered, again, cards } = r.copied;
+    expect(second).not.toBe(first);
+    expect(after).toEqual([second]); // never with the ID it was copied with
+    expect(copyKept).toBe(0);
+    expect(loadedAgain).toEqual([first]); // once, with its own
+    // Entering the address again is no copy.
+    expect(entered).toBe('navigate');
+    expect(again).toEqual([first, second]);
+    expect(cards).toBe(2);
+  });
+
+  test('a tab the browser had ended without telling its page goes on with its chat', () => {
+    const { ids, loadedTwice, cards, loads, undecided, decided } = r.ended;
+    expect(ids[1]).toBe(ids[0]);
+    expect(loadedTwice).toBe(true); // the second time with its own ID from the start
+    expect(cards).toBe(2);
+    expect(undecided).not.toBe('tab-of-before');
+    expect(decided).toBe('tab-of-before'); // also when loaded again before it was known
+    expect(loads).toBe(1); // not again and again when the mark cannot be kept
+  });
+
   test('the information pane names the tools of the app shown', () => {
     const shown = Object.entries(r).filter(([, result]) => result.app);
     expect(shown.length).toBeGreaterThan(20);

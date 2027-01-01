@@ -27,6 +27,7 @@ const PAGE = fs.readFileSync(path.join(ROOT, 'docker/services/ruby/views/index.e
 function standIn() {
   const at = (key, otherwise) => JSON.parse(sessionStorage.getItem(`stand-in:${key}`) || JSON.stringify(otherwise));
   const keep = (key, value) => sessionStorage.setItem(`stand-in:${key}`, JSON.stringify(value));
+  localStorage.setItem('stand-in:loads', Number(localStorage.getItem('stand-in:loads')) + 1);
   window.__sent = [];
   window.__standIn = { at, keep };
   const app = (name, model, more) => ({
@@ -134,6 +135,8 @@ function standIn() {
   window.WebSocket = class {
     static CONNECTING = 0; static OPEN = 1; static CLOSING = 2; static CLOSED = 3;
     constructor() {
+      // Kept for all tabs: which tab's ID each connection was made with.
+      localStorage.setItem('stand-in:connected', JSON.stringify([...JSON.parse(localStorage.getItem('stand-in:connected') || '[]'), sessionStorage.getItem('monadicTabId')]));
       this.readyState = 0;
       this.work = wait(20).then(() => {
         this.readyState = 1;
@@ -494,6 +497,83 @@ const CASES = {
     });
     await reload(page);
     return { ...await shown(page), models: await models(page), errors };
+  },
+  // A tab copied with what it keeps, as the browser copies one; then the
+  // address entered again in each.
+  async copied() {
+    const { page, errors } = await open((p) => p.evaluate((m) => window.__standIn.keep('messages', m), MESSAGES));
+    await reload(page);
+    const id = (p) => p.evaluate(() => sessionStorage.getItem('monadicTabId'));
+    const connected = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('stand-in:connected')));
+    const first = await id(page);
+    const before = await connected(page);
+    // What the browser gives a copied tab (the stand-in has no chat for it), there from its first page on.
+    const copy = await page.browserContext().newPage();
+    copy.on('pageerror', (error) => errors.push(error.message));
+    await copy.evaluateOnNewDocument(standIn);
+    const given = await page.evaluate(() => Object.entries(sessionStorage).filter(([key]) => !key.startsWith('stand-in:')));
+    await copy.goto(`${URL_OF_PAGE}css/monadic.css`);
+    await copy.evaluate((entries) => { sessionStorage.clear(); entries.forEach(([key, value]) => sessionStorage.setItem(key, value)); }, given);
+    await copy.goto(URL_OF_PAGE);
+    await copy.waitForFunction(() => window.initialAppLoaded === true, { timeout: 30000 });
+    await pause(SETTLED);
+    const second = await id(copy);
+    const after = (await connected(page)).slice(before.length);
+    await reload(page);
+    const loadedAgain = (await connected(page)).slice(before.length + after.length);
+    const copyState = await copy.evaluate(() => JSON.parse(sessionStorage.getItem('monadicState') || '{}'));
+    for (const p of [page, copy]) {
+      await p.goto(URL_OF_PAGE);
+      await p.waitForFunction(() => window.initialAppLoaded === true, { timeout: 30000 });
+      await pause(SETTLED);
+    }
+    const entered = await page.evaluate(() => performance.getEntriesByType('navigation')[0].type);
+    return { first, second, after, loadedAgain, copyKept: ((copyState.conversation || {}).messages || []).length, entered, again: [await id(page), await id(copy)], ...await shown(page), errors };
+  },
+  // The browser ended the page without telling it, and opens the tab again.
+  async ended() {
+    const { page, errors } = await open((p) => p.evaluate((m) => window.__standIn.keep('messages', m), MESSAGES));
+    await reload(page);
+    const id = (p) => p.evaluate(() => sessionStorage.getItem('monadicTabId'));
+    const loads = (p) => p.evaluate(() => Number(localStorage.getItem('stand-in:loads')));
+    const first = await id(page);
+    const loadsBefore = await loads(page);
+    await page.evaluate(() => window.addEventListener('pagehide', () => sessionStorage.removeItem('monadicTabHandedOn')));
+    await page.reload();
+    await pause(500);
+    await page.waitForFunction(() => window.initialAppLoaded === true, { timeout: 30000 });
+    await pause(SETTLED);
+    // And where the page can keep no mark at all.
+    await page.evaluateOnNewDocument(() => {
+      localStorage.setItem('loads', Number(localStorage.getItem('loads')) + 1);
+      const keep = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'monadicTabHandedOn') throw new DOMException('full', 'QuotaExceededError');
+        keep.call(this, key, value);
+      };
+    });
+    const back = [await id(page), await shown(page)];
+    const loadedTwice = await loads(page) - loadsBefore === 2;
+    // Loaded again before it is known whose the ID is.
+    const early = await page.browserContext().newPage();
+    await early.evaluateOnNewDocument(standIn);
+    await early.evaluateOnNewDocument(() => {
+      const ask = navigator.locks.request.bind(navigator.locks);
+      const first = !sessionStorage.getItem('stand-in:asked');
+      sessionStorage.setItem('stand-in:asked', 'true');
+      navigator.locks.request = (...args) => (first ? new Promise(() => {}) : ask(...args));
+    });
+    await early.goto(`${URL_OF_PAGE}css/monadic.css`);
+    await early.evaluate(() => { sessionStorage.clear(); sessionStorage.setItem('monadicTabId', 'tab-of-before'); });
+    await early.goto(URL_OF_PAGE);
+    const undecided = await id(early);
+    await early.reload();
+    await early.waitForFunction(() => sessionStorage.getItem('monadicTabId') === 'tab-of-before' && window.initialAppLoaded === true, { timeout: 8000 }).catch(() => {});
+    const decided = await id(early);
+    await page.evaluate(() => window.addEventListener('pagehide', () => sessionStorage.removeItem('monadicTabHandedOn')));
+    await page.reload();
+    await pause(2500);
+    return { ids: [first, back[0]], loadedTwice, undecided, decided, ...back[1], loads: await page.evaluate(() => Number(localStorage.getItem('loads'))), errors };
   },
   // Another app chosen in a chat, and leaving the chat not confirmed.
   async cancelled() {

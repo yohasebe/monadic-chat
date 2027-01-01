@@ -1944,11 +1944,25 @@ const modelSpec = {
   //                              model name. Omitted means OpenAI.
   //   supports_realtime_streaming  eligible for the realtime STT path.
   //
-  // Model names are not a reliable substitute: `gemini-3.5-transcribe` shares
-  // the `gemini-` prefix with the models handled by `gemini_stt_api_request`
-  // but needs the Interactions API, and prefix matching sends it to a path
-  // that returns an empty transcript with no error.
+  //   stt_interactions           a Google transcription model: it answers over
+  //                              the Interactions API only.
+  //   stt_input_rate             the sample rate a streaming model takes, when
+  //                              it is not 24000.
+  //   stt_file_model             where a model that only streams sends a
+  //                              recording or a file.
   // -------------------------------------------------------------------------
+  "gemini-transcribe-1": {
+    "stt_capability": true,
+    "stt_provider": "gemini",
+    "stt_interactions": true
+  },
+  "gemini-transcribe-live-1": {
+    "stt_capability": true,
+    "stt_provider": "gemini",
+    "supports_realtime_streaming": true,
+    "stt_input_rate": 16000,
+    "stt_file_model": "gemini-transcribe-1"
+  },
   "gpt-realtime-whisper": {
     "stt_capability": true,
     "supports_realtime_streaming": true
@@ -2279,7 +2293,7 @@ const providerDefaults = {
   "gemini": {
     "chat": ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-4-neon", "gemini-3.6-flash", "gemini-3.1-pro-preview"],
     "vision": ["gemini-3.8-flash", "gemini-3.6-flash"],
-    "audio_transcription": ["gemini-3.8-flash", "gemini-3.6-flash"],
+    "audio_transcription": ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-transcribe-1"],
     // Imagen 4.0 is retired, so only the conversational image models
     // remain.
     "image": ["gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3-pro-image"],

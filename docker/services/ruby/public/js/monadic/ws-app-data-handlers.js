@@ -82,12 +82,10 @@ function handleGeminiVoices(data) {
   Array.from(($id("tts-provider") || {}).options || []).filter(option =>
     window.TtsProvider.isGemini(option.value)
   ).forEach(option => { option.disabled = voices.length === 0; });
+  ["gemini-stt-flash", "gemini-stt-transcribe", "gemini-stt-transcribe-live"].map(id => $id(id)).filter(Boolean)
+    .forEach(option => { option.disabled = voices.length === 0; });
 
   if (voices.length > 0) {
-    // Enable Gemini STT model
-    const sttFlash = $id("gemini-stt-flash");
-    if (sttFlash) sttFlash.disabled = false;
-
     // Populate the voice selector
     const voiceSelect = $id("gemini-tts-voice");
     if (voiceSelect) {
@@ -108,10 +106,6 @@ function handleGeminiVoices(data) {
         voiceSelect.value = savedVoice;
       }
     }
-  } else {
-    // Disable Gemini STT model
-    const sttFlash = $id("gemini-stt-flash");
-    if (sttFlash) sttFlash.disabled = true;
   }
 
   // Restore saved value for provider if it was gemini

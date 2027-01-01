@@ -241,8 +241,8 @@ function handleSTT(data) {
     // does not append it either.
     const stsModeRT = !!(window.SttGate && typeof window.SttGate.isStsModelSelected === 'function'
       && window.SttGate.isStsModelSelected());
-    if (!stsModeRT) {
-      const finalText = (data && typeof data.content === 'string') ? data.content : '';
+    const finalText = (data && typeof data.content === 'string') ? data.content : '';
+    if (!stsModeRT && finalText.trim()) {
       const existing = messageElRT.value;
       const sep = (existing.length > 0 && !/\s$/.test(existing)) ? ' ' : '';
       messageElRT.value = existing + sep + finalText;
@@ -267,7 +267,8 @@ function handleSTT(data) {
 
   if (!handled) {
     var messageEl = $id('message');
-    if (messageEl && !partialConsumed) messageEl.value = messageEl.value + " " + data["content"];
+    const hasWords = String(data["content"] || "").trim() !== "";
+    if (messageEl && hasWords && !partialConsumed) messageEl.value = (messageEl.value ? messageEl.value + " " : "") + data["content"];
 
     var asrEl = $id('asr-p-value');
     if (data["logprob"] != null) {
@@ -290,7 +291,7 @@ function handleSTT(data) {
     $hide(amplitudeEl);
 
     var easySubmit = $id('check-easy-submit');
-    if (easySubmit && easySubmit.checked) {
+    if (easySubmit && easySubmit.checked && hasWords && !data["incomplete"]) {
       if (typeof window.isForegroundTab === 'function' && !window.isForegroundTab()) {
         if (window.debugWebSocket) console.log('[Send] Ignoring auto-submit: tab is not foreground');
       } else {

@@ -74,12 +74,13 @@ Select the Speech-to-Text model in the web UI's Speech panel. Models are availab
 
 ## Realtime Streaming Transcription :id=realtime-streaming-transcription
 
-A streaming mode is available for the **GPT Realtime Whisper ⚡** entry in the Speech-to-Text Model dropdown. The ⚡ glyph indicates models that emit live partial transcripts during recording. When this model is selected, Speech Input behaves differently from the standard batch path:
+A streaming mode is available for the entries marked ⚡ in the Speech-to-Text Model dropdown, **GPT Realtime Whisper** and **Gemini Transcribe Live 1**. They write live partial transcripts during recording. When one of them is selected, Speech Input behaves differently from the standard batch path:
 
 - As you speak, a live preview of the accumulated transcript appears in the message text area as **grey text**. The preview updates every few hundred milliseconds.
 - You can keep typing in the text area while recording. The grey preview follows your typed cursor — your typed text is never overwritten by partials.
 - When you click **Stop**, the final transcript is appended to whatever you had in the text area, and the grey preview clears.
 - **Easy submit** sends the message once, with the final transcript only — not with intermediate partials.
+- If the connection is interrupted during the recording, the text heard so far is kept. A notice says that a part may be missing, and **Easy submit** does not send it.
 
 ![Live transcript in the message box](../assets/images/figures/realtime-text.svg)
 
@@ -89,9 +90,9 @@ A streaming mode is available for the **GPT Realtime Whisper ⚡** entry in the 
 
 **When to use streaming vs batch.** Streaming mode gives immediate visual feedback during long utterances and is well-suited for live note-taking or dictation flows. The standard batch path is more cost-efficient for short utterances, and every other model in the dropdown uses it.
 
-**Cost note.** Realtime transcription is billed per audio minute by OpenAI, at a higher rate than its batch transcription. The other models on the dropdown are billed by their own providers; refer to each provider's pricing page for current rates.
+**Cost note.** Realtime transcription is billed by the provider of the model, at a higher rate than its batch transcription. Refer to each provider's pricing page for current rates.
 
-**Provider support.** Realtime streaming transcription is available via OpenAI only. Other STT models on the dropdown use the batch path. This transcription feature is separate from the spoken conversation in [Live Conversation](../apps/chat-apps.md#live-conversation) and [Language Practice](../apps/language-apps.md#language-practice).
+**Provider support.** Realtime streaming transcription is available with OpenAI and Google. Other STT models on the dropdown use the batch path. This transcription feature is separate from the spoken conversation in [Live Conversation](../apps/chat-apps.md#live-conversation) and [Language Practice](../apps/language-apps.md#language-practice).
 
 !> **Anonymization.** Audio captured by Speech Input is sent as it is to the provider of the Speech-to-Text model you selected; [Anonymization](../advanced-topics/anonymization.md) hides words only in the text a chat sends, and Speech Input is not available in a chat that hides words. If your audio contains words you do not want to send to that provider, type the message instead of dictating it.
 

@@ -288,7 +288,7 @@ if (!(NativeMediaRecorder && typeof NativeMediaRecorder.isTypeSupported === 'fun
   window.MediaRecorder = OpusMediaRecorder;
 }
 
-// Realtime streaming variant: AudioWorklet captures PCM16 mono 24 kHz and
+// Realtime streaming variant: AudioWorklet captures PCM16 mono and
 // posts ~100 ms chunks as `AUDIO_CHUNK` WebSocket messages. The legacy
 // `startAudioCapture()` (MediaRecorder + one-shot AUDIO at stop) is kept
 // intact for all non-streaming providers and as a fallback.
@@ -324,19 +324,6 @@ async function startAudioStream(start) {
     return;
   }
 
-  const source = audioCtx.createMediaStreamSource(stream);
-  const workletNode = new AudioWorkletNode(audioCtx, 'pcm-encoder', {
-    processorOptions: { targetRate: 24000, frameMs: 100 }
-  });
-  // Keep the worklet alive in the graph without producing audible output:
-  // route through a muted GainNode to destination. Not connecting at all is
-  // implementation-dependent for whether process() is scheduled.
-  const silentGain = audioCtx.createGain();
-  silentGain.gain.value = 0;
-  source.connect(workletNode);
-  workletNode.connect(silentGain);
-  silentGain.connect(audioCtx.destination);
-
   const convLangEl = $id('conversation-language');
   const sttModelEl = $id('stt-model');
   const langCode = convLangEl ? convLangEl.value : '';
@@ -350,6 +337,22 @@ async function startAudioStream(start) {
         && window.providerDefaults.openai.audio_transcription[0])
     || 'gpt-realtime-whisper';
 
+  // Tells a late chunk of the last recording from the first of the next one.
+  const recordingId = `r${Date.now()}`;
+
+  const source = audioCtx.createMediaStreamSource(stream);
+  const workletNode = new AudioWorkletNode(audioCtx, 'pcm-encoder', {
+    processorOptions: { targetRate: window.SttGate.streamingInputRate(sttModel), frameMs: 100 }
+  });
+  // Keep the worklet alive in the graph without producing audible output:
+  // route through a muted GainNode to destination. Not connecting at all is
+  // implementation-dependent for whether process() is scheduled.
+  const silentGain = audioCtx.createGain();
+  silentGain.gain.value = 0;
+  source.connect(workletNode);
+  workletNode.connect(silentGain);
+  silentGain.connect(audioCtx.destination);
+
   workletNode.port.onmessage = function (event) {
     const buf = event.data;
     if (!buf || !buf.byteLength) return;
@@ -362,6 +365,7 @@ async function startAudioStream(start) {
         content: base64,
         stt_model: sttModel,
         lang_code: langCode,
+        recording_id: recordingId,
         // Routing hint: the server decides STT-vs-STS per audio message, and
         // deriving that from session parameters alone races the UPDATE_PARAMS
         // broadcast (which drops silently while the socket is not OPEN or a

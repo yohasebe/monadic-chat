@@ -43,8 +43,8 @@ module MonadicHelper
       audio = record[:path]
     end
 
-    # Get STT model from Web UI settings (stored in session by websocket handler)
-    stt_model = settings["stt_model"] || settings[:stt_model] || model
+    # The model chosen on the page, stored in the session by the websocket handlers.
+    stt_model = settings["stt_model"] || settings[:stt_model] || session&.dig(:parameters, "stt_model") || model
     timed = timed_audio_transcript(audio, stt_model, session, record: record)
     return timed[:answer] if timed && !timed[:fallback]
 

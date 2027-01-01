@@ -35,7 +35,7 @@ window.ws = {};
 window.reconnect_websocket = (ws, fn) => fn();
 window.safeWsSend = (payload) => {
   if (!window.sendWorks) return { sent: false, queued: false };
-  sent.push({ message: payload.message, chat_model: payload.chat_model, stt_model: payload.stt_model, bytes: (payload.content || '').length });
+  sent.push({ message: payload.message, chat_model: payload.chat_model, stt_model: payload.stt_model, recording_id: payload.recording_id, bytes: (payload.content || '').length });
   return { sent: true, queued: false };
 };
 window.OpusMediaRecorder = function () {};

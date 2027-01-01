@@ -8,17 +8,15 @@
  * duplicated the function body and the two had to be hand-kept in
  * sync. The standalone module removes that drift risk.
  *
- * Realtime STT is an OpenAI-only WebSocket transcription path. Its
- * endpoint rejects any non-OpenAI model value (e.g. ElevenLabs
- * "scribe_v2" → 400 "Invalid value"), so a model belonging to another
- * provider must ALWAYS use the batch path — never realtime, not even
- * via the debug back door. Which provider owns a model comes from its
+ * The server streams to OpenAI and to Google (RealtimeSttWire). A model of
+ * another provider must ALWAYS use the batch path — never realtime, not
+ * even via the debug back door, which is for OpenAI models only. Which provider owns a model comes from its
  * `stt_provider` declaration in model_spec.js, the same source the Ruby
  * batch router reads.
  *
  * Decision policy (single source of truth):
- *   0. If the selected STT model is not an OpenAI STT model, return
- *      false immediately — realtime is OpenAI-only.
+ *   0. If the selected STT model is of a provider the server does not
+ *      stream to, return false immediately.
  *   1. If the selected STT model declares
  *      `supports_realtime_streaming: true` in model_spec.js, streaming
  *      is on.
@@ -53,17 +51,20 @@ function isOpenAiSttModel(model) {
 function isRealtimeSttEnabled() {
   const sttModelEl = (typeof $id === 'function') ? $id('stt-model') : document.getElementById('stt-model');
   const model = sttModelEl ? sttModelEl.value : '';
-  // Realtime is an OpenAI-only path. Non-OpenAI STT models (ElevenLabs
-  // Scribe, Gemini, Cohere, Mistral Voxtral, xAI) must fall back to the
-  // batch path regardless of the model-spec flag or the debug back door.
-  if (!isOpenAiSttModel(model)) return false;
-  if (typeof window !== 'undefined' && window.modelSpec
-      && window.modelSpec[model]
-      && window.modelSpec[model].supports_realtime_streaming) {
-    return true;
-  }
+  const spec = (typeof window !== 'undefined' && window.modelSpec && window.modelSpec[model]) || {};
+  const openAi = isOpenAiSttModel(model);
+  if (!openAi && spec.stt_provider !== 'gemini') return false;
+  if (spec.supports_realtime_streaming) return true;
+  if (!openAi) return false;
   try { return localStorage.getItem('stt_realtime') === '1'; }
   catch (_) { return false; }
+}
+
+// The sample rate the recording is sent at: the one the transcription model
+// takes, or the usual one while the chat model listens itself.
+function streamingInputRate(sttModel) {
+  const spec = (typeof window !== 'undefined' && window.modelSpec && window.modelSpec[sttModel]) || {};
+  return (!isStsModelSelected() && spec.stt_input_rate) || 24000;
 }
 
 // The chat model selected on the page. Sent with each audio message: the
@@ -175,7 +176,7 @@ if (typeof document !== 'undefined') {
   }
 }
 
-const SttGate = { isRealtimeSttEnabled, selectedChatModel, isStsModelSelected, isSttModelAvailable, updateSttEmptyState, isSttChosenByPage, initSttEmptyStateObserver };
+const SttGate = { isRealtimeSttEnabled, streamingInputRate, selectedChatModel, isStsModelSelected, isSttModelAvailable, updateSttEmptyState, isSttChosenByPage, initSttEmptyStateObserver };
 
 if (typeof window !== 'undefined') {
   window.SttGate = SttGate;

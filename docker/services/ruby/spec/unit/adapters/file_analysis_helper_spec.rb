@@ -142,6 +142,17 @@ RSpec.describe MonadicHelper do
       expect(call[:model]).to eq("gpt-transcribe")
     end
 
+    it 'uses the model chosen on the page, for the timed and the whole way' do
+      helper.settings.delete("stt_model")
+      session = { parameters: { "stt_model" => "gemini-transcribe-live-1" } }
+      expect(helper).to receive(:timed_audio_transcript)
+        .with("/tmp/test_audio.mp3", "gemini-transcribe-live-1", session, record: nil).and_return(nil)
+
+      helper.analyze_audio(audio: "/tmp/test_audio.mp3", session: session)
+
+      expect(helper.audio_agent_calls.last[:model]).to eq("gemini-transcribe-live-1")
+    end
+
     it 'falls back to nil when STT model not in settings (SSOT resolves downstream)' do
       helper.settings.delete("stt_model")
 

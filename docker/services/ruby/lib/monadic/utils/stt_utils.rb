@@ -5,6 +5,7 @@ require 'base64'
 require 'tempfile'
 
 require_relative "gemini_request"
+require_relative "gemini_transcription"
 require_relative "meta_transcription"
 require_relative 'extra_logger'
 require_relative 'model_spec'
@@ -56,6 +57,8 @@ module InteractionUtils
   end
 
   def gemini_stt_api_request(blob, format, lang_code, model)
+    return gemini_transcription_model_request(blob, format, lang_code, model) if Monadic::Utils::GeminiTranscription.serves?(model)
+
     # Base64 encode the audio data
     base64_audio = Base64.strict_encode64(blob)
 
@@ -132,20 +135,8 @@ module InteractionUtils
         result = JSON.parse(response.body)
         text = result.dig("candidates", 0, "content", "parts", 0, "text")&.strip || ""
 
-        # Remove morpheme-level spacing for Japanese only
-        # Japanese text from Gemini STT often has spaces between morphemes (tokens)
-        # which is not standard Japanese writing convention
-        if lang_code == "ja"
-          # Remove spaces between Japanese characters (Hiragana, Katakana, Kanji)
-          loop do
-            new_text = text.gsub(/([\p{Hiragana}\p{Katakana}\p{Han}])\s+([\p{Hiragana}\p{Katakana}\p{Han}])/, '\1\2')
-            break if new_text == text
-            text = new_text
-          end
-        end
-
         return {
-          "text" => text,
+          "text" => lang_code == "ja" ? Monadic::Utils::GeminiTranscription.tidy(text) : text,
           "logprobs" => [] # Gemini does not support logprobs for STT
         }
       else
@@ -173,6 +164,18 @@ module InteractionUtils
         "content" => "ERROR: #{e.message}"
       }
     end
+  end
+
+  def gemini_transcription_model_request(blob, format, lang_code, model)
+    text, problem = Monadic::Utils::GeminiTranscription.transcribe(
+      blob, format, model, CONFIG["GEMINI_API_KEY"], lang_code,
+      timeout: { connect: OPEN_TIMEOUT, write: WRITE_TIMEOUT, read: READ_TIMEOUT }, retries: MAX_RETRIES
+    )
+    return { "type" => "error", "content" => "Gemini API error #{problem}" } if problem
+
+    { "text" => text, "logprobs" => [] }
+  rescue StandardError => e
+    { "type" => "error", "content" => "ERROR: #{e.message}" }
   end
 
   # Mistral Speech-to-Text API request (Voxtral Transcribe)
@@ -568,7 +571,7 @@ module InteractionUtils
   # (unsupportedProviders): the audio never goes to another company instead.
   def stt_request_model(model)
     model ||= Monadic::Utils::ModelSpec.default_audio_model("openai")
-    model = Monadic::Utils::ModelSpec.resolve_deprecated_model(model)
+    model = Monadic::Utils::ModelSpec.stt_file_model(Monadic::Utils::ModelSpec.resolve_deprecated_model(model))
     Monadic::Utils::ModelSpec.provider_offered?(stt_provider_for(model)) ? model : nil
   end
 

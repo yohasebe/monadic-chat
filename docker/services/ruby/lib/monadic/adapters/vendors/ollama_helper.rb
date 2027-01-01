@@ -162,6 +162,54 @@ module OllamaHelper
     end
   end
 
+  # Ollama drops the beginning of a request longer than the context the model
+  # is loaded with, without an error, and its default on a computer with little
+  # GPU memory is shorter than an app's instructions and tools.
+  MIN_CONTEXT = 16_384
+
+  # The context a request asks for: the one the model is loaded with (any other
+  # would load it again), or MIN_CONTEXT where that is shorter, as far as the
+  # model goes. nil, and no model loaded, when it cannot be known.
+  def self.context_for(model)
+    endpoint = find_endpoint
+    return nil unless endpoint && model.is_a?(String) && !model.empty?
+
+    loaded = loaded_context(endpoint, model)
+    if loaded == :none
+      # With no prompt the model is only loaded, with the user's own default.
+      HTTP.timeout(connect: ENDPOINT_PROBE_TIMEOUT, read: read_timeout)
+          .post("#{endpoint}/generate", json: { "model" => model }).flush
+      loaded = loaded_context(endpoint, model)
+    end
+    return nil unless loaded.is_a?(Integer)
+    return loaded if loaded >= MIN_CONTEXT
+
+    most = fetch_model_capabilities(model)&.dig(:context_length)
+    [MIN_CONTEXT, most].min if most.is_a?(Integer) && most.positive?
+  rescue HTTP::Error, JSON::ParserError, SystemCallError, SocketError => e
+    Monadic::Utils::ExtraLogger.log { "[Ollama] context_for(#{model}) failed: #{e.class}" }
+    nil
+  end
+
+  # The context the model is loaded with; :none when it is not loaded, nil when
+  # the server does not say.
+  def self.loaded_context(endpoint, model)
+    res = HTTP.timeout(connect: ENDPOINT_PROBE_TIMEOUT, read: ENDPOINT_PROBE_TIMEOUT).get("#{endpoint}/ps")
+    return nil unless res.status.success?
+
+    name = model.include?(":") ? model : "#{model}:latest"
+    parsed = JSON.parse(res.body.to_s)
+    models = parsed["models"] if parsed.is_a?(Hash)
+    return nil unless models.is_a?(Array) && models.all? { |one| one.is_a?(Hash) && one["name"].to_s.strip != "" }
+
+    entry = models.find { |one| one["name"] == name }
+    return :none unless entry
+
+    length = entry["context_length"]
+    length if length.is_a?(Integer) && length.positive?
+  end
+  private_class_method :loaded_context
+
   # Where it is looked for first; where it is, find_endpoint says.
   API_ENDPOINT = ENDPOINT_CANDIDATES.first
 
@@ -284,6 +332,9 @@ module OllamaHelper
     if limit
       body["options"] = { "num_predict" => limit.to_i }.merge(body["options"].is_a?(Hash) ? body["options"] : {})
     end
+    given = body["options"].is_a?(Hash) ? body["options"] : {}
+    context = OllamaHelper.context_for(body["model"]) unless given.key?("num_ctx")
+    body["options"] = given.merge("num_ctx" => context) if context
     http = HTTP.headers(headers)
 
     res = nil
@@ -962,6 +1013,8 @@ module OllamaHelper
   def chat_options(turn)
     options = { "temperature" => turn.temperature || 0.0 }
     options["num_predict"] = turn.max_tokens if turn.max_tokens
+    context = OllamaHelper.context_for(turn.model)
+    options["num_ctx"] = context if context
     options
   end
 

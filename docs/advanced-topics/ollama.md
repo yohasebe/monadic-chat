@@ -98,4 +98,5 @@ These apps are defined as for the other providers. Their tool features need a mo
 
 - **Default model**: the model chosen when you open an Ollama app. To change it, set `OLLAMA_DEFAULT_MODEL` in `~/monadic/config/env`.
 - **Connection**: The backend connects to `host.docker.internal:11434`, and to `localhost:11434` when that fails.
+- **Context length**: Ollama drops the beginning of a request longer than the context its model is loaded with. Monadic Chat uses the length set in Ollama, and asks for 16,384 tokens when that is shorter, as far as the model allows. A longer context takes more memory. For long chats and for Auto Forge, set a longer one in the Ollama app's settings or with `OLLAMA_CONTEXT_LENGTH`.
 - **Model list**: The list of models is read from Ollama when the web interface loads and each time an Ollama app is chosen.

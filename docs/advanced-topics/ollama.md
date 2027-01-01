@@ -87,6 +87,7 @@ The following apps are available in the Ollama group:
 
 | App | Description |
 |-----|-------------|
+| **Auto Forge** | Builds web applications and command-line tools. Needs a model with the `tools` capability. The results depend on the model, its settings and the computer it runs on. See [Auto Forge](../apps/auto_forge.md). |
 | **Chat** | General conversation. Keeps the topics, people and notes of the conversation on the work screen. Accepts images when a vision model is selected. |
 | **Coding Assistant** | Help with programming, including file operations in the shared folder. |
 | **Mail Composer** | Help with writing emails, including file operations in the shared folder. |

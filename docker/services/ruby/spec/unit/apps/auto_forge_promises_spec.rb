@@ -10,7 +10,8 @@ require_relative "../../../lib/monadic/utils/websocket/message_editor"
 # calls.
 RSpec.describe "AutoForge, from the tool to the file" do
   apps = { "openai" => "AutoForgeOpenAI", "claude" => "AutoForgeClaude", "grok" => "AutoForgeGrok",
-           "gemini" => "AutoForgeGemini", "deepseek" => "AutoForgeDeepSeek", "meta" => "AutoForgeMeta", "mistral" => "AutoForgeMistral" }
+           "gemini" => "AutoForgeGemini", "deepseek" => "AutoForgeDeepSeek", "meta" => "AutoForgeMeta", "mistral" => "AutoForgeMistral",
+           "ollama" => "AutoForgeOllama" }
 
   around do |example|
     Dir.mktmpdir("autoforge-promises-") do |dir|

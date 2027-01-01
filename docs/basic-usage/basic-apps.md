@@ -34,7 +34,7 @@ The table below shows which apps are available for which AI model providers.
 | Code Interpreter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | Coding Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Jupyter Notebook | ✅ | ✅ | | | ✅ | ✅ | ✅ | | |
-| Auto Forge | ✅ | ✅ | | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Auto Forge | ✅ | ✅ | | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Music Tutor | ✅ | ✅ | | | ✅ | ✅ | ✅ | | |
 | Music Analyst | | | | | ✅ | | | | |
 | Document Generator | | ✅ | | | | | | | |

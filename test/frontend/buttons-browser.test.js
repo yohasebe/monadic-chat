@@ -18,9 +18,6 @@ const token = (name) => {
 };
 const HEIGHT = parseFloat(token('--btn-h'));
 const GROUPED = 24; // in a group: 30 less its padding and border
-// In the header's groups, and the groups themselves: as the columns' tabs
-// (--side-pane-tabs-height), a button in its padding and border.
-const TABS = HEIGHT + 2 * 3 + 2;
 const RADIUS = token('--btn-radius');
 const DISABLED = token('--opacity-disabled');
 
@@ -68,7 +65,7 @@ describe('The shared buttons in a browser', () => {
     buttons.forEach((b) => {
       const label = `${b.id}`;
       // A link is as tall as its line.
-      const least = b.grouped && (!b.inHeader || name === 'narrow') ? GROUPED : HEIGHT;
+      const least = b.grouped ? GROUPED : HEIGHT;
       if (!b.link) expect({ label, at: b.height >= least - 0.5 }).toEqual({ label, at: true });
       if (b.icon) near(b.width, least);
       expect({ label, cut: b.cut }).toEqual({ label, cut: 0 });
@@ -80,13 +77,12 @@ describe('The shared buttons in a browser', () => {
     });
   });
 
-  test('Cancel is as tall as the other buttons, the header\'s groups as the columns\' tabs, and a group\'s buttons fit inside it', () => {
+  test('Cancel is as tall as the other buttons, the header\'s groups too, and a group\'s buttons fit inside it', () => {
     const { bar } = r.view.wide;
     expect(bar.map((b) => b.id)).toEqual(['cancel_query', 'layout-mode', 'header-menus', 'left', 'both', 'right']);
     const [cancel, group, menus, ...buttons] = bar;
-    near(cancel.height, HEIGHT);
-    [group, menus].forEach((b) => near(b.height, TABS));
-    buttons.forEach((b) => near(b.height, HEIGHT));
+    [cancel, group, menus].forEach((b) => near(b.height, HEIGHT));
+    buttons.forEach((b) => near(b.height, GROUPED));
   });
 
   test.each(['1400', '1024', '820', '390', '320'])('at %s px the header\'s parts are apart and an open menu is inside the window under its button', (width) => {

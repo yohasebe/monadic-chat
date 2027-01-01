@@ -5922,22 +5922,18 @@ body.side-pane-resizing {
   margin-right: var(--spacing-md);
   background: var(--bg-panel);
 }
-/* The header's groups are as large as the columns' tabs below them; on a
-   narrow screen, as the small controls. */
+/* The groups' sizes are the shared ones (btn-panel); the text is the page's. */
 @media (min-width: 768px) {
-  .header-menus,
-  #layout-mode {
-    min-block-size: var(--side-pane-tabs-height);
-    padding: var(--side-pane-tabs-pad);
-  }
   .header-menus .btn,
   #layout-mode .btn {
-    min-block-size: var(--btn-h);
     font-size: var(--font-size-base);
   }
-  #layout-mode .btn {
-    min-inline-size: var(--btn-h);
-  }
+}
+/* The layout's own icons: a person and a robot, and a desk. */
+.layout-icon {
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  fill: currentColor;
 }
 .row-menu-check {
   margin-inline-start: auto;

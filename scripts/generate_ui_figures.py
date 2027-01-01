@@ -142,16 +142,20 @@ def page_buttons(ids):
 
 
 def layout_buttons():
-    """The top bar's layout buttons, in the page's order: [(mode, style, icon, pressed)]."""
+    """The top bar's layout buttons, in the page's order: [(pressed, icon)], an icon either
+    (style, name) of the icon font or the shapes of one drawn in the page, in a 16 by 16 box."""
     html = read('views', 'index.erb')
     group = re.search(r'<div\b[^>]*\bid="layout-mode"[^>]*>(.*?)</div>', html, re.S)
     if not group:
         raise SystemExit('views/index.erb no longer has the layout buttons')
-    found = re.findall(r'<button\b[^>]*\bdata-layout="([a-z]+)"[^>]*\baria-pressed="(true|false)"[^>]*>\s*'
-                       r'<i class="(fas|far|fa-solid|fa-regular) (fa-[a-z0-9-]+)', group.group(1))
-    if len(found) != 3:
+    found = re.findall(r'<button\b[^>]*\bdata-layout="([a-z]+)"[^>]*\baria-pressed="(true|false)"[^>]*>(.*?)</button>',
+                       group.group(1), re.S)
+    icons = [re.search(ICON, face) or re.search(r'<svg\b[^>]*\bviewBox="0 0 16 16"[^>]*>(.*?)</svg>', face, re.S)
+             for _, _, face in found]
+    if len(found) != 3 or not all(icons):
         raise SystemExit('views/index.erb has the layout buttons in a way the figure does not read')
-    return [(mode, style, icon, pressed == 'true') for mode, pressed, style, icon in found]
+    return [(pressed == 'true', icon.groups() if len(icon.groups()) == 2 else icon.group(1))
+            for (_, pressed, _), icon in zip(found, icons)]
 
 
 def header_menus():
@@ -808,13 +812,16 @@ def web_interface(table, color, title):
     # The layout buttons at the right, one group, the mode chosen filled
     figure.add('<rect x="%.1f" y="45" width="%d" height="24" rx="4" fill="%s" stroke="%s"/>'
                % (gx, gw, color('tool-panel-bg'), line))
-    for i, (_, style, icon, pressed) in enumerate(buttons):
+    for i, (pressed, icon) in enumerate(buttons):
         bx = gx + 26 * i
         if pressed:
             figure.add('<rect x="%.1f" y="46" width="26" height="22" rx="3" fill="%s"/>' % (bx, color('tool-active-bg')))
-        key = figure.icons.use(style, icon)
-        iw = 12 * figure.icons.ratio(key)
-        figure.icon(style, icon, bx + (26 - iw) / 2, 51, 12, color('tool-active-fg') if pressed else color('tool-fg'))
+        tint = color('tool-active-fg') if pressed else color('tool-fg')
+        if isinstance(icon, str):
+            figure.add('<g transform="translate(%.1f 50) scale(0.875)" fill="%s">%s</g>' % (bx + 6, tint, icon))
+            continue
+        iw = 12 * figure.icons.ratio(figure.icons.use(*icon))
+        figure.icon(*icon, bx + (26 - iw) / 2, 51, 12, tint)
     figure.callout(gx + gw / 2, 21)
 
     # The conversation's side

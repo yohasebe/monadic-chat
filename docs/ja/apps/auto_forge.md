@@ -2,7 +2,7 @@
 
 Auto Forge は、説明をもとに、1 つのファイルでできた Web アプリケーションやコマンドラインのツールを作るアプリです。会話の相手のモデルが、作業を計画し、コードを書き、確かめます。
 
-Auto Forge は OpenAI、Anthropic（Claude）、DeepSeek、Google Gemini、Meta、xAI（Grok）、Mistral で使えます。使うプロバイダーの API キーが必要です。
+Auto Forge は OpenAI、Anthropic（Claude）、DeepSeek、Google Gemini、Meta、xAI（Grok）、Mistral、Ollama で使えます。使うプロバイダーの API キーが必要です。Ollama では、ツールを呼び出せるモデルが必要です。
 
 ## 作れるもの
 

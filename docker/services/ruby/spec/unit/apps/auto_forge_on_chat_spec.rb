@@ -52,6 +52,10 @@ RSpec.describe "AutoForge, built on Chat" do
         expect(state.features[:anonymize]).to be(false)
       end
 
+      it "begins with thinking on where the toggle decides whether the model thinks" do
+        expect(state.features[:show_thinking]).to be(true) if state.settings[:provider] == "ollama"
+      end
+
       it "names in its prompt only tools it has" do
         named = state.prompts[:initial].scan(/`([a-z]+(?:_[a-z]+)+)[`(]/).flatten.uniq
         expect(named - tools(state) - ["saved_as"]).to eq([])

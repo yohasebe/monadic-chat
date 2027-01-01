@@ -22,7 +22,7 @@ RSpec.describe 'Comprehensive Tool Validation' do
     'auto_forge' => {
       tools: %w[generate_application list_projects add_project_file debug_application],
       agents: [],
-      providers: %w[OpenAI Claude Gemini Grok Mistral DeepSeek Meta]
+      providers: %w[OpenAI Claude Gemini Grok Mistral DeepSeek Meta Ollama]
     },
     'code_interpreter' => {
       tools: [],

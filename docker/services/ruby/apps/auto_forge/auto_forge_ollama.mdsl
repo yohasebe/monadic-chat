@@ -1,0 +1,28 @@
+app "AutoForgeOllama" do
+  # Chat of the same provider, with tools that build applications
+  based_on "ChatOllama"
+
+  icon AutoForge::ICON
+  description AutoForge::DESCRIPTION
+  display_name "Auto Forge"
+
+  include_modules "AutoForgeTools"
+
+  prompt_addition AutoForge::PROMPT
+
+  features do
+    # Building and checking take many steps: the provider's limit of tool rounds, not Chat's.
+    max_tool_rounds 0
+    # The files hold the user's words as they are: none are hidden in this app.
+    anonymize false
+    # Without thinking, a local model can write the code in the chat instead of calling the tools.
+    show_thinking true
+    initiate_from_assistant true
+  end
+
+  tools(&AutoForge::TOOLS)
+
+  desk do
+    second_opinion false
+  end
+end

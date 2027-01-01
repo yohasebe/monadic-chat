@@ -207,6 +207,8 @@ describe('ws-app-data-handlers', () => {
         document.getElementById('tts-provider').appendChild(option);
       });
       createDOMOption('gemini-stt-flash');
+      createDOMOption('gemini-stt-transcribe');
+      createDOMOption('gemini-stt-transcribe-live');
     });
 
     it('populates voice selector with voices', () => {
@@ -234,6 +236,8 @@ describe('ws-app-data-handlers', () => {
       expect(document.getElementById('gemini-flash-provider-option').disabled).toBe(false);
       expect(document.getElementById('gemini-flash-lite-provider-option').disabled).toBe(false);
       expect(document.getElementById('gemini-stt-flash').disabled).toBe(false);
+      expect(document.getElementById('gemini-stt-transcribe').disabled).toBe(false);
+      expect(document.getElementById('gemini-stt-transcribe-live').disabled).toBe(false);
     });
 
     it('disables all options when no voices', () => {
@@ -244,6 +248,8 @@ describe('ws-app-data-handlers', () => {
       expect(document.getElementById('gemini-flash-provider-option').disabled).toBe(true);
       expect(document.getElementById('gemini-flash-lite-provider-option').disabled).toBe(true);
       expect(document.getElementById('gemini-stt-flash').disabled).toBe(true);
+      expect(document.getElementById('gemini-stt-transcribe').disabled).toBe(true);
+      expect(document.getElementById('gemini-stt-transcribe-live').disabled).toBe(true);
     });
 
     it('restores saved voice from cookie', () => {

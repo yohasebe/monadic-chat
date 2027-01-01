@@ -723,19 +723,22 @@ function handleSTTMessage(data) {
     const stsMode = !!(window.SttGate && typeof window.SttGate.isStsModelSelected === 'function'
       && window.SttGate.isStsModelSelected());
 
+    // Silence gives a transcript without words.
+    const hasWords = String(data.content || '').trim() !== '';
+
     // Update message input with transcribed text.
     // Skip the append when the caller (Realtime STT path in
     // ws-session-handler.js#handleSTT) has already written the final
     // transcript into the textarea — without this guard the value
     // would receive the same content twice. The flag is opt-in so the
     // legacy batch path is unaffected.
-    if (!data._alreadyAppended && !stsMode) {
+    if (hasWords && !data._alreadyAppended && !stsMode) {
       const msgEl = $id('message');
-      if (msgEl) msgEl.value = (msgEl.value || '') + ' ' + data.content;
+      if (msgEl) msgEl.value = (msgEl.value ? msgEl.value + ' ' : '') + data.content;
     }
 
     // Update p-value display if logprob is available
-    if (data.logprob !== undefined) {
+    if (data.logprob !== undefined && data.logprob !== null) {
       const pValueEl = $id('asr-p-value');
       if (pValueEl) pValueEl.textContent = 'Last Speech-to-Text p-value: ' + data.logprob;
     }
@@ -758,18 +761,23 @@ function handleSTTMessage(data) {
     // Nothing is left to cancel, unless the server is replying to the turn.
     if (!stsMode) $hide($id('cancel_query'));
 
-    // Auto submit if enabled — never in STS mode, where the server has
+    // Auto submit if enabled — only words just heard, with no part missing, and never in STS mode, where the server has
     // already taken the turn (see stsMode above).
     const easySubmitEl = $id('check-easy-submit');
-    if (easySubmitEl && easySubmitEl.checked && !stsMode) {
+    if (easySubmitEl && easySubmitEl.checked && !stsMode && hasWords && !data.incomplete) {
       const sendEl = $id('send');
       if (sendEl) sendEl.click();
     }
 
     // Show success alert if function is available
     if (typeof setAlert === 'function') {
-      const voiceMsg = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.voiceRecognitionFinished') : 'Voice recognition finished';
-      setAlert(`<i class="fa-solid fa-circle-check"></i> ${voiceMsg}`, 'secondary');
+      if (data.incomplete) {
+        const incompleteMsg = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.voiceRecognitionIncomplete') : 'The connection was interrupted. Some of what you said may be missing.';
+        setAlert(`<i class="fas fa-exclamation-triangle"></i> ${incompleteMsg}`, 'warning');
+      } else {
+        const voiceMsg = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.messages.voiceRecognitionFinished') : 'Voice recognition finished';
+        setAlert(`<i class="fa-solid fa-circle-check"></i> ${voiceMsg}`, 'secondary');
+      }
     }
 
     // Make sure amplitude chart is hidden

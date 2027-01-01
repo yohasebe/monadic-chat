@@ -181,7 +181,7 @@ RSpec.describe 'A tainted chat at each way out' do
         it 'takes none for a tainted chat' do
           Thread.current[:rack_session] = tainted_chat
           expect(host).not_to receive(:process_transcription)
-          expect(host).not_to receive(:ensure_realtime_stt_state!)
+          expect(host).not_to receive(:new_realtime_recording)
 
           host.handle_audio_message(nil, audio)
           host.handle_audio_chunk(nil, { 'content' => 'x' })

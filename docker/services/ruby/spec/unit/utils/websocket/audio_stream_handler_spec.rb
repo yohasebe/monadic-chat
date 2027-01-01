@@ -2,8 +2,6 @@
 
 require 'spec_helper'
 require 'async'
-require 'async/queue'
-require 'async/condition'
 require 'async/semaphore'
 require 'json'
 require 'monadic/utils/extra_logger'
@@ -11,55 +9,20 @@ require 'monadic/utils/websocket/audio_stream_handler'
 require 'monadic/utils/websocket/sts_stream_handler'
 require 'monadic/utils/websocket'
 
-# Unit tests for the synchronous, side-effect-free parts of the Realtime
-# STT bridge in WebSocketHelper. The full bridge (Async fibers, OpenAI WS
-# connection, session.update → session.updated ack → flush → commit →
-# completed) is not covered here. These tests pin the wire contract — the `session.update` payload
-# shape and the message-parsing edges — that any future refactor must
-# preserve.
+# The `session.update` payload sent to OpenAI and the cap on connections; the
+# recording itself is in realtime_stt_recording_spec.rb.
 RSpec.describe "WebSocketHelper realtime STT bridge — wire contract" do
-  let(:host) do
-    Class.new do
-      include WebSocketHelper
-    end.new
-  end
-
-  describe "#parse_realtime_payload" do
-    it "parses a JSON string message" do
-      payload = host.send(:parse_realtime_payload, '{"type":"session.updated"}')
-      expect(payload).to eq({ "type" => "session.updated" })
-    end
-
-    it "uses #buffer when the message responds to it (async-websocket frame)" do
-      frame = double(:frame, buffer: '{"type":"session.updated","session":{"id":"sess_1"}}')
-      payload = host.send(:parse_realtime_payload, frame)
-      expect(payload["type"]).to eq("session.updated")
-      expect(payload.dig("session", "id")).to eq("sess_1")
-    end
-
-    it "returns nil on malformed JSON instead of raising" do
-      expect(host.send(:parse_realtime_payload, "not json")).to be_nil
-    end
-  end
-
-  describe "#send_realtime_session_update" do
-    let(:writes) { [] }
-    let(:conn) do
-      c = Object.new
-      writes_ref = writes
-      c.define_singleton_method(:write) { |body| writes_ref << body }
-      c.define_singleton_method(:flush) { nil }
-      c
+  describe "the session setup" do
+    def setup_of(model:, lang:)
+      JSON.parse(Monadic::Utils::RealtimeSttWire::OpenAI.setup(model, lang).to_json)
     end
 
     def parsed_audio_input(model:, lang:)
-      host.send(:send_realtime_session_update, conn, { model: model, lang: lang })
-      JSON.parse(writes.first).dig("session", "audio", "input")
+      setup_of(model: model, lang: lang).dig("session", "audio", "input")
     end
 
     it "emits a session.update envelope with type=transcription" do
-      host.send(:send_realtime_session_update, conn, { model: "gpt-realtime-whisper", lang: nil })
-      body = JSON.parse(writes.first)
+      body = setup_of(model: "gpt-realtime-whisper", lang: nil)
       expect(body["type"]).to eq("session.update")
       expect(body.dig("session", "type")).to eq("transcription")
     end
@@ -111,213 +74,15 @@ RSpec.describe "WebSocketHelper realtime STT bridge — wire contract" do
     end
   end
 
-  describe "#handle_audio_commit (defensive surface)" do
-    # Host with a stubbed session hash so we can exercise the commit
-    # handler without the full Async bridge.
-    let(:host_with_session) do
-      Class.new do
-        include WebSocketHelper
-
-        def initialize
-          @session = {}
-          @broadcasts = []
-        end
-        attr_reader :session, :broadcasts
-
-        # Capture instead of broadcasting over a real WS.
-        def send_or_broadcast(payload, _ws_session_id)
-          @broadcasts << payload
-        end
-      end.new
-    end
-
-    it "broadcasts a no-audio error when no bridge exists (commit without prior chunk)" do
-      # session[:_realtime_stt] is nil — bridge was never opened.
-      host_with_session.handle_audio_commit(nil, {})
-
-      expect(host_with_session.broadcasts.length).to eq(1)
-      payload = JSON.parse(host_with_session.broadcasts.first)
-      expect(payload["type"]).to eq("error")
-      expect(payload["content"]).to match(/no audio/i)
-    end
-
-    it "broadcasts a no-audio error when state exists but cmd_queue is missing" do
-      host_with_session.session[:_realtime_stt] = { partial: "" } # malformed; no cmd_queue
-
-      host_with_session.handle_audio_commit(nil, {})
-
-      expect(host_with_session.broadcasts.length).to eq(1)
-      payload = JSON.parse(host_with_session.broadcasts.first)
-      expect(payload["type"]).to eq("error")
-    end
-
-    it "enqueues :commit when the bridge state is healthy (no error broadcast)" do
-      queue = double(:queue)
-      expect(queue).to receive(:enqueue).with([:commit])
-      host_with_session.session[:_realtime_stt] = { cmd_queue: queue }
-
-      host_with_session.handle_audio_commit(nil, {})
-
-      expect(host_with_session.broadcasts).to be_empty
-    end
-  end
-
-  describe "#handle_audio_abort fast-abort race" do
-    # Regression for the 15s freeze observed when the user clicks Stop
-    # before OpenAI's session.updated arrives. Before the fix, the
-    # writer fiber was blocked inside wait_for_ready on
-    # state[:ready].wait, and :abort enqueued on cmd_queue could not be
-    # dequeued until the wait timed out. The fix:
-    #   1. handle_audio_abort signals state[:ready] / state[:done] and
-    #      sets state[:aborted] = true before enqueueing :abort, so
-    #      any wait point wakes up immediately.
-    #   2. wait_for_ready / wait_for_completion check :aborted on both
-    #      sides of #wait to cover the signal-before-wait race
-    #      (Async::Condition#signal is a no-op when no fiber waits).
-    let(:host_with_session) do
-      Class.new do
-        include WebSocketHelper
-
-        def initialize
-          @session = {}
-          @broadcasts = []
-        end
-        attr_reader :session, :broadcasts
-
-        def send_or_broadcast(payload, _ws_session_id)
-          @broadcasts << payload
-        end
-      end.new
-    end
-
-    def fresh_state
-      {
-        cmd_queue: Async::Queue.new,
-        partial: +"",
-        session_ready: false,
-        aborted: false,
-        ready: Async::Condition.new,
-        done: Async::Condition.new
-      }
-    end
-
-    it "sets :aborted, signals :ready / :done, and enqueues :abort" do
-      state = fresh_state
-      host_with_session.session[:_realtime_stt] = state
-
-      host_with_session.handle_audio_abort(nil, {})
-
-      expect(state[:aborted]).to be(true)
-      expect(state[:cmd_queue].dequeue).to eq([:abort])
-    end
-
-    it "wakes a fiber blocked in #wait_for_ready when abort arrives" do
-      state = fresh_state
-      host_with_session.session[:_realtime_stt] = state
-
-      result = nil
-      elapsed = nil
-
-      Async do |task|
-        # Writer fiber: enters wait_for_ready before any signal arrives.
-        # Without the abort fix, this would block for 15s (the commit
-        # timeout). With the fix, handle_audio_abort signals :ready and
-        # the call returns false within milliseconds.
-        waiter = task.async do
-          start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-          result = host_with_session.send(:wait_for_ready, state, "ws-test")
-          elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - start
-        end
-
-        # Yield once so the waiter actually parks on state[:ready].wait
-        # before we fire the abort signal. Without this, signal happens
-        # while @waiting is still empty and the :aborted flag is what
-        # rescues us — both paths are exercised across the two specs
-        # in this group.
-        task.sleep(0.005)
-
-        host_with_session.handle_audio_abort(nil, {})
-
-        waiter.wait
-      end
-
-      expect(result).to be(false)
-      expect(elapsed).to be < 1.0 # was 15s before the fix
-    end
-
-    it "returns false from #wait_for_ready when :aborted was set before #wait" do
-      # Covers the signal-before-wait race: the abort handler fires its
-      # signal while no fiber is parked on state[:ready], so the signal
-      # is dropped. The :aborted flag check on the front of the method
-      # is what makes this safe.
-      state = fresh_state
-      state[:aborted] = true
-
-      Async do
-        result = host_with_session.send(:wait_for_ready, state, "ws-test")
-        expect(result).to be(false)
-      end
-    end
-
-    it "returns from #wait_for_completion silently when :aborted is set" do
-      # commit was sent but the user aborted before .completed arrived.
-      # The previous code path would have waited the full 15s and then
-      # broadcast a "timed out waiting for transcript" error to the
-      # client; with the fix the call returns immediately and no
-      # spurious error reaches the UI.
-      state = fresh_state
-      state[:aborted] = true
-
-      Async do
-        host_with_session.send(:wait_for_completion, state, "ws-test")
-      end
-
-      expect(host_with_session.broadcasts).to be_empty
-    end
-
-    it "no-ops cleanly when no bridge state exists" do
-      # abort can arrive on a stale page reload before any AUDIO_CHUNK.
-      # The handler must tolerate session[:_realtime_stt] = nil.
-      expect { host_with_session.handle_audio_abort(nil, {}) }.not_to raise_error
-    end
-
-    it "does NOT broadcast a session-setup-timeout error when abort races the timeout" do
-      # Edge case: user clicks Stop just as the 15s wait_for_ready
-      # timeout fires. Without this guard the user sees
-      # "Realtime STT session setup timeout" on top of an intentional
-      # abort, which is confusing UX. The aborted-flag check inside
-      # the timeout rescue branch suppresses that broadcast.
-      state = fresh_state
-      state[:aborted] = true
-      host_with_session.session[:_realtime_stt] = state
-
-      stub_const(
-        "WebSocketHelper::REALTIME_STT_COMMIT_TIMEOUT",
-        0.01
-      )
-
-      Async do
-        result = host_with_session.send(:wait_for_ready, state, "ws-test")
-        expect(result).to be(false)
-      end
-
-      expect(host_with_session.broadcasts).to be_empty
-    end
-  end
-
   describe "constants" do
     it "uses the documented OpenAI Realtime transcription endpoint" do
-      expect(WebSocketHelper::REALTIME_STT_URL).to eq(
+      expect(Monadic::Utils::RealtimeSttWire::OpenAI::URL).to eq(
         "wss://api.openai.com/v1/realtime?intent=transcription"
       )
     end
 
     it "defaults to gpt-realtime-whisper (the natively-streaming variant)" do
       expect(WebSocketHelper::REALTIME_STT_DEFAULT_MODEL).to eq("gpt-realtime-whisper")
-    end
-
-    it "bounds the commit-completion wait to 15 seconds" do
-      expect(WebSocketHelper::REALTIME_STT_COMMIT_TIMEOUT).to eq(15)
     end
 
     it "caps concurrent upstream WS connections at 8 by default" do

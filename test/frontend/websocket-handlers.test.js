@@ -509,6 +509,38 @@ describe('WebSocket Handlers', () => {
       expect(cancel.style.display).toBe('');
     });
 
+    it('says that a part may be missing, and leaves sending to the user', () => {
+      const send = jest.spyOn(document.getElementById('send'), 'click');
+      document.getElementById('check-easy-submit').checked = true;
+      handlers.handleSTTMessage({ type: 'stt', content: 'words', incomplete: true });
+      expect(send).not.toHaveBeenCalled();
+      expect(document.getElementById('message').value).toContain('words');
+      expect(global.setAlert).toHaveBeenLastCalledWith(expect.any(String), 'warning');
+      handlers.handleSTTMessage({ type: 'stt', content: 'words' });
+      expect(send).toHaveBeenCalledTimes(1);
+      send.mockRestore();
+    });
+
+    it('shows no p-value without one, and puts no space before the first words', () => {
+      document.getElementById('message').value = '';
+      document.getElementById('asr-p-value').textContent = '';
+      handlers.handleSTTMessage({ type: 'stt', content: 'words', logprob: null });
+      expect(document.getElementById('asr-p-value').textContent).toBe('');
+      expect(document.getElementById('message').value).toBe('words');
+    });
+
+    it('leaves a draft as it is, unsent, after silence', () => {
+      const send = jest.spyOn(document.getElementById('send'), 'click');
+      const msgEl = document.getElementById('message');
+      msgEl.value = 'A draft';
+      document.getElementById('check-easy-submit').checked = true;
+      ['', '  '].forEach(content => handlers.handleSTTMessage({ type: 'stt', content }));
+      expect(send).not.toHaveBeenCalled();
+      expect(msgEl.value).toBe('A draft');
+      expect(document.getElementById('send').disabled).toBe(false);
+      send.mockRestore();
+    });
+
     it('should return false for non-STT messages', () => {
       const result = handlers.handleSTTMessage({ type: 'something-else' });
       expect(result).toBe(false);

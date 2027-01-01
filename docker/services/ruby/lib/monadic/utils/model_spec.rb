@@ -193,12 +193,18 @@ module Monadic
           prop.nil? ? true : !!prop
         end
 
-        # True when the STT model emits delta events over the OpenAI Realtime
-        # WS endpoint (`?intent=transcription`). Drives the client-side gate
-        # that picks the AudioWorklet PCM capture path over the batch
-        # MediaRecorder path. Today only `gpt-realtime-whisper`.
+        # True when the STT model writes the text while the user speaks.
+        # Drives the client-side gate that picks the AudioWorklet PCM capture
+        # path over the batch MediaRecorder path.
         def supports_realtime_streaming?(model_name)
           get_model_property(model_name, "supports_realtime_streaming") == true
+        end
+
+        # The model a recording or a file is sent to when a model that only
+        # streams is chosen (stt_file_model); the model itself otherwise.
+        def stt_file_model(model_name)
+          named = get_model_property(model_name, "stt_file_model")
+          named.is_a?(String) && !named.empty? ? named : model_name
         end
 
         # True when the STT model transcribes client-committed audio in a

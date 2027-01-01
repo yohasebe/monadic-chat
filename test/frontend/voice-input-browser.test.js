@@ -32,6 +32,9 @@ describe('Voice input in a browser', () => {
       expect(s.bytes).toBeGreaterThan(0);
       expect(s).toMatchObject({ stt_model: 'realtime-model', chat_model: 'chat-model' });
     });
+    const idsOf = (state) => [...new Set(state.sent.filter((s) => s.message === 'AUDIO_CHUNK').map((s) => s.recording_id))];
+    expect(idsOf(r.recorded)).toEqual([expect.stringMatching(/./)]);
+    expect(idsOf(r.notSent)).not.toEqual(idsOf(r.recorded));
     expect(sent[sent.length - 1]).toMatchObject({ message: 'AUDIO_COMMIT', chat_model: 'chat-model' });
     expect(errors).toEqual([]);
     expect(r.recorded.live).toBe(false);

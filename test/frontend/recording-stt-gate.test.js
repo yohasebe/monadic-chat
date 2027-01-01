@@ -82,11 +82,9 @@ describe('isRealtimeSttEnabled (capability gate)', () => {
     expect(SttGate.isRealtimeSttEnabled()).toBe(true);
   });
 
-  // Realtime STT is an OpenAI-only WebSocket path. A non-OpenAI STT model
-  // (ElevenLabs Scribe, Gemini, Cohere, Mistral Voxtral, xAI) must ALWAYS use
-  // the batch path — the realtime endpoint 400s on its model value
-  // ("Realtime STT: Invalid value: 'scribe_v2'"). This must hold even when the
-  // stale localStorage debug back door is set from a prior OpenAI-realtime run.
+  // The server streams to OpenAI and to Google. A model of another provider
+  // must ALWAYS use the batch path, even when the stale localStorage debug
+  // back door is set from a prior OpenAI-realtime run.
   describe('non-OpenAI STT models never enter realtime (batch fallback)', () => {
     const nonOpenAiModels = [
       'scribe_v2', 'scribe_v1', 'gemini-2.5-flash', 'cohere-transcribe-2.0',
@@ -109,6 +107,32 @@ describe('isRealtimeSttEnabled (capability gate)', () => {
       sel.value = 'scribe_v2';
       window.modelSpec['scribe_v2'] = { supports_realtime_streaming: true };
       expect(SttGate.isRealtimeSttEnabled()).toBe(false);
+    });
+  });
+
+  describe('a Gemini transcription model', () => {
+    const choose = (model, spec) => {
+      const sel = document.getElementById('stt-model');
+      sel.innerHTML = `<option value="${model}" selected>${model}</option>`;
+      sel.value = model;
+      window.modelSpec[model] = spec;
+    };
+
+    it('streams only when it declares that it does', () => {
+      choose('gemini-live-stt', { stt_provider: 'gemini', supports_realtime_streaming: true });
+      expect(SttGate.isRealtimeSttEnabled()).toBe(true);
+      choose('gemini-file-stt', { stt_provider: 'gemini' });
+      localStorage.setItem('stt_realtime', '1');
+      expect(SttGate.isRealtimeSttEnabled()).toBe(false);
+    });
+
+    it('is recorded at the rate it takes, unless the chat model listens itself', () => {
+      window.modelSpec['gemini-live-stt'] = { stt_input_rate: 16000 };
+      expect(SttGate.streamingInputRate('gemini-live-stt')).toBe(16000);
+      expect(SttGate.streamingInputRate('gpt-realtime-whisper')).toBe(24000);
+      document.body.insertAdjacentHTML('beforeend', '<select id="model"><option value="voice-chat" selected></option></select>');
+      window.modelSpec['voice-chat'] = { supports_speech_to_speech: true };
+      expect(SttGate.streamingInputRate('gemini-live-stt')).toBe(24000);
     });
   });
 

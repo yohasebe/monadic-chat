@@ -2,6 +2,7 @@
 
 require "timeout"
 require_relative "../error_formatter"
+require_relative "../gemini_transcription"
 require_relative "../error_pattern_detector"
 require_relative "../../workbench/caller"
 require_relative "../../adapters/tool_run"
@@ -2381,7 +2382,7 @@ module WebSocketHelper
   # and "the cat" keep their space. Consecutive spaces collapse into one
   # decision; a pending space is held across delta boundaries so the
   # decision always sees both neighbors.
-  STS_GEMINI_CJK_CHAR = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\u3000-\u303F\uFF01-\uFF60]/.freeze
+  STS_GEMINI_CJK_CHAR = Monadic::Utils::GeminiTranscription::CJK_CHAR
   STS_GEMINI_LATIN_CHAR = /[A-Za-z]/.freeze
 
   def sts_gemini_normalize_input_spacing(g, text)

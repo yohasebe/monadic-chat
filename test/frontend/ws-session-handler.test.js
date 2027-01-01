@@ -185,6 +185,27 @@ describe('ws-session-handler', () => {
       expect(messageEl.value).toBe('existing hello');
     });
 
+    it('sends only words just heard, with no part missing', () => {
+      const messageEl = document.getElementById('message');
+      const send = document.getElementById('send') || document.body.appendChild(Object.assign(document.createElement('button'), { id: 'send' }));
+      const easy = document.getElementById('check-easy-submit') || document.body.appendChild(Object.assign(document.createElement('input'), { id: 'check-easy-submit', type: 'checkbox' }));
+      const click = jest.spyOn(send, 'click');
+      easy.checked = true;
+      messageEl.value = 'A draft';
+
+      handlers.handleSTT({ content: '' });
+      handlers.handleSTT({ content: '  ' });
+      expect(messageEl.value).toBe('A draft');
+      expect(click).not.toHaveBeenCalled();
+
+      handlers.handleSTT({ content: 'cut short', incomplete: true });
+      expect(messageEl.value).toBe('A draft cut short');
+      expect(click).not.toHaveBeenCalled();
+
+      handlers.handleSTT({ content: 'whole' });
+      expect(click).toHaveBeenCalledTimes(1);
+    });
+
     it('leaves messageEl.value untouched when overlay is not active (legacy batch path)', () => {
       var overlay = document.getElementById('message-partial-overlay');
       var messageEl = document.getElementById('message');

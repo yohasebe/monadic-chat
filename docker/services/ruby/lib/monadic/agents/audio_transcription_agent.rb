@@ -4,6 +4,7 @@ require "base64"
 require "stringio"
 require "http"
 require_relative "../utils/gemini_request"
+require_relative "../utils/gemini_transcription"
 require_relative "../utils/environment"
 require_relative "../utils/model_spec"
 require_relative "../utils/shared_path_guard"
@@ -13,7 +14,7 @@ require_relative "../utils/provider_capabilities"
 #
 # Supported providers:
 #   - OpenAI: Dedicated /v1/audio/transcriptions endpoint (Whisper, gpt-4o-transcribe models)
-#   - Gemini: Multimodal generateContent with audio inline_data
+#   - Gemini: Multimodal generateContent with audio inline_data, or the Interactions API for its transcription models
 #   - xAI: /v1/stt file transcription
 #
 # Only the app's own provider is used (Monadic::Utils::ProviderCapabilities,
@@ -45,7 +46,7 @@ module AudioTranscriptionAgent
     return audio_model_for(provider) unless canonical
 
     # A selection saved before a model was retired resolves to its successor.
-    resolved = Monadic::Utils::ModelSpec.resolve_deprecated_model(requested)
+    resolved = Monadic::Utils::ModelSpec.stt_file_model(Monadic::Utils::ModelSpec.resolve_deprecated_model(requested))
     return resolved if Monadic::Utils::ModelSpec.stt_provider(resolved) == canonical
 
     audio_model_for(provider)
@@ -231,6 +232,14 @@ module AudioTranscriptionAgent
   end
 
   def gemini_transcription_request(raw, mime_type, model, api_key, lang_code, retries: AUDIO_MAX_RETRIES)
+    if Monadic::Utils::GeminiTranscription.serves?(model)
+      text, problem = Monadic::Utils::GeminiTranscription.transcribe(
+        raw, mime_type, model, api_key, lang_code, retries: retries,
+        timeout: { connect: AUDIO_CONNECT_TIMEOUT, write: AUDIO_WRITE_TIMEOUT, read: AUDIO_READ_TIMEOUT }
+      )
+      return problem ? "ERROR: Gemini STT API error #{problem}" : text
+    end
+
     uri = "https://generativelanguage.googleapis.com/v1beta/models/#{model}:generateContent"
     base64_data = Base64.strict_encode64(raw)
 

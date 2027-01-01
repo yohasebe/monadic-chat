@@ -8,6 +8,7 @@ Each browser tab has its own conversation, parameters and chat state. The tab id
 
 - `ensureMonadicTabId()` reads `monadicTabId` from sessionStorage, or creates one (`crypto.randomUUID()`, otherwise `tab-<time>-<random>`) and stores it. The ID survives reloads of the tab and differs between tabs; it is gone when the tab closes.
 - It runs once when the bundle loads and sets `window.monadicTabId`. `window.getMonadicTabId` re-reads it; `window.monadicTabQuery()` returns `?tab_id=<id>` for HTTP requests that read the tab's chat (export, the app's graph, `/attachments`).
+- `settleTab()` runs before that and tells a copied tab from one loaded again, since the browser copies sessionStorage with the tab. A page that goes leaves `monadicTabHandedOn` (on `pagehide`) for the next page of its tab. A page that finds an ID without it begins as a new tab, with an ID of its own and no `monadicState`. Each page holds a Web Lock named after its ID; when the lock of the ID found is free, the browser had ended the page without `pagehide` (a crash, a discarded tab): the ID and the state are put back and the page loads again. Without `navigator.locks` (an address other than `localhost`, over HTTP) a copy keeps the ID it found.
 - `connect_websocket()` (`websocket.js`) appends `tab_id=<id>` to the WebSocket URL.
 
 ## Server Side
@@ -50,4 +51,4 @@ With `EXTRA_LOGGING=true`, the log shows `[WebSocket] Session initialized: <id> 
 
 ## Tests
 
-`spec/integration/websocket_tab_isolation_spec.rb` tests the store directly: isolation between tab IDs, restoration for the same tab ID, deep copies, concurrent access and app switching.
+`test/frontend/reload-browser.test.js` copies a tab in a real browser. `spec/integration/websocket_tab_isolation_spec.rb` tests the store directly: isolation between tab IDs, restoration for the same tab ID, deep copies, concurrent access and app switching.

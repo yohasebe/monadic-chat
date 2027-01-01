@@ -89,7 +89,7 @@ module WebSocketHelper
     # filter out any messages of type "search"
     # Filter messages by current app_name to prevent cross-app conversation leakage
     current_app_name = obj["app_name"] || session.dig("parameters", "app_name") || session.dig(:parameters, "app_name")
-    messages = session[:messages].filter { |m| m["type"] != "search" && m["app_name"] == current_app_name }
+    messages = session[:messages].filter { |m| m["type"] != "search" && Monadic::Workspace::TurnRange.of_app?(m, current_app_name) }
 
     res = false
     max_input_tokens = obj["max_input_tokens"].to_i
@@ -510,11 +510,10 @@ module WebSocketHelper
     # A chat read from the history or a file, and one a new connection goes
     # on with, says its language only with its messages.
     language = Monadic::Utils::LanguageConfig.settled(obj, session[:parameters])
-    (session[:runtime_settings] ||= {})[:language] = language
     obj["conversation_language"] = language
 
     answered_in = Monadic::OwnInstructions.app_of(obj, session[:parameters])
-    session[:parameters].merge!(Monadic::OwnInstructions.settings_of(obj, answered_in))
+    taken = Monadic::OwnInstructions.settings_of(obj, answered_in)
 
     # Guard: STS realtime models are voice-only — they have no chat
     # completions endpoint, so any normal-pipeline entry that still routes
@@ -524,11 +523,15 @@ module WebSocketHelper
     # Derived via the session gate (single-point rule: sts_session_capable?
     # is the one server-side reader of the capability; the invariant test
     # fails on any new direct read of the flag).
-    if sts_session_capable?(session)
+    if sts_session_capable?({ parameters: session[:parameters].merge(taken) })
       send_error("This model is voice-only (speech-to-speech). " \
                  "Please use the microphone to talk with it.", ws_session_id, { "not_accepted" => true })
       return nil
     end
+
+    Monadic::ChatApp.continue!(session, answered_in)
+    session[:parameters].merge!(taken)
+    (session[:runtime_settings] ||= {})[:language] = language
 
     # The message is accepted: the user's own instructions it is answered
     # with are the ones a next message is sent with, until it names

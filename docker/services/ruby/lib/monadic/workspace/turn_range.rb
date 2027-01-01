@@ -23,10 +23,16 @@ module Monadic
         nil
       end
 
+      # The messages of app's chat; also those of an app that is gone, whose
+      # chat goes on in this one.
       def visible(messages, app)
         return [] if app.to_s.empty?
 
-        messages.select { |m| m["type"] != "search" && m["app_name"] == app }
+        messages.select { |m| m["type"] != "search" && of_app?(m, app) }
+      end
+
+      def of_app?(message, app)
+        message["app_name"] == app || (!app.nil? && message[Monadic::ChatApp::CONTINUED] == app)
       end
 
       # The deletion groups and the page badges use the same first card.

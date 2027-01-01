@@ -66,7 +66,7 @@ RSpec.describe "Speech across a chat change" do
         during&.call
         { "type" => "text", "content" => "Next question?" }
       end
-      host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_1" } }, session, nil)
+      host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_1", "params" => { "ai_user_provider" => "openai" } } }, session, nil)
     end
 
     it "goes into the input box when the chat stays the same, naming the request it answers" do
@@ -89,7 +89,7 @@ RSpec.describe "Speech across a chat change" do
       allow(host).to receive(:send_or_broadcast) { |msg, *_| notices << JSON.parse(msg) }
       writing = Thread.new { sleep 5 }
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      second = host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_3" } }, session, nil, writing)
+      second = host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_3", "params" => { "ai_user_provider" => "openai" } } }, session, nil, writing)
       expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 0.5
       expect(second).to be_nil
       expect(notices).to eq([{ "type" => "ai_user_error", "content" => "ai_user_busy", "request_id" => "aiu_3" }])
@@ -101,7 +101,7 @@ RSpec.describe "Speech across a chat change" do
       reply = Thread.new { sleep 5 }
       allow(host).to receive(:process_ai_user).and_return({ "type" => "text", "content" => "Next?" })
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      writing = host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_4" } }, session, reply)
+      writing = host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_4", "params" => { "ai_user_provider" => "openai" } } }, session, reply)
       expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 0.5
       expect(writing).to be_alive # waiting for the reply, in its own thread
       expect(sent).not_to include("ai_user_started")
@@ -114,7 +114,7 @@ RSpec.describe "Speech across a chat change" do
       notices = []
       allow(host).to receive(:send_or_broadcast) { |msg, *_| notices << JSON.parse(msg) }
       allow(host).to receive(:process_ai_user).and_return({ "type" => "error", "content" => "AI User error: quota" })
-      host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_5" } }, session, nil).join(5)
+      host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_5", "params" => { "ai_user_provider" => "openai" } } }, session, nil).join(5)
       notices.reject! { |n| n["type"] == "reply_state" }
       expect(notices.last).to eq("type" => "ai_user_error", "content" => "AI User error: quota", "request_id" => "aiu_5")
       expect(notices.map { |n| n["type"] }).not_to include("error", "wait")
@@ -129,7 +129,7 @@ RSpec.describe "Speech across a chat change" do
         sleep 5
         { "type" => "text", "content" => "Old suggestion" }
       end
-      writing = host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_2" } }, session, nil)
+      writing = host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "aiu_2", "params" => { "ai_user_provider" => "openai" } } }, session, nil)
       started.pop
       host.send(:stop_running_reply, writing, Queue.new)
       host.send(:handle_ws_reset, session)

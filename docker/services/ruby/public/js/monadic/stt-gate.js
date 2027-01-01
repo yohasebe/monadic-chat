@@ -74,6 +74,13 @@ function selectedChatModel() {
   return modelEl ? modelEl.value : '';
 }
 
+// The app shown on the page. Sent with what begins or feeds a live
+// conversation: the server refuses it for a chat of another app.
+function shownApp() {
+  const appsEl = document.getElementById('apps');
+  return appsEl ? appsEl.value : '';
+}
+
 // ─── Speech-to-speech session gate ───
 //
 // True when the selected CHAT model runs a speech-to-speech session
@@ -176,7 +183,7 @@ if (typeof document !== 'undefined') {
   }
 }
 
-const SttGate = { isRealtimeSttEnabled, streamingInputRate, selectedChatModel, isStsModelSelected, isSttModelAvailable, updateSttEmptyState, isSttChosenByPage, initSttEmptyStateObserver };
+const SttGate = { isRealtimeSttEnabled, streamingInputRate, selectedChatModel, isStsModelSelected, isSttModelAvailable, updateSttEmptyState, isSttChosenByPage, initSttEmptyStateObserver, shownApp };
 
 if (typeof window !== 'undefined') {
   window.SttGate = SttGate;

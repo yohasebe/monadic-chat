@@ -137,9 +137,10 @@ RSpec.describe 'What the handlers write to the history' do
     expect(stored_bytes).not_to include(marker)
   end
 
-  it 'does not carry a chat into the next app when the app changes without Reset' do
+  it 'does not carry a chat into the next app' do
     session = chat_session(marker, generation: 1)
     sync(session)
+    host.send(:handle_ws_reset, session)
     host.send(:handle_ws_update_params, nil, { 'params' => { 'app_name' => 'ChatClaude' } }, session)
     session[:messages] << { 'mid' => 'm2', 'role' => 'user', 'text' => 'first words in the new app' }
     sync(session)

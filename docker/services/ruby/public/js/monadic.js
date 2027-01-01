@@ -94,6 +94,7 @@ function sanitizeParamsForSync(source) {
   return clone;
 }
 
+// Whether the settings were sent.
 function broadcastParamsUpdate(reason = null) {
   // Refresh the persistent header summary on every UI param change. This must
   // run before the early-return guards: the header is a local UI mirror, not a
@@ -103,16 +104,16 @@ function broadcastParamsUpdate(reason = null) {
     try { window.updateConfigSummary(); } catch (_) { /* never let UI sync break param flow */ }
   }
 
-  if (isParamBroadcastSuppressed()) return;
+  if (isParamBroadcastSuppressed()) return false;
   // Until the page has the session's settings of this connection
   // (setUpShownApp), what the form holds is not the session's.
-  if (!window.settingsInSync) return;
-  if (window.chatAwaited && window.holdsForChat()) return;
-  if (typeof window.ws === 'undefined' || !window.ws || window.ws.readyState !== WebSocket.OPEN) return;
-  if (typeof params === 'undefined' || !params) return;
+  if (!window.settingsInSync) return false;
+  if (window.chatAwaited && window.holdsForChat()) return false;
+  if (typeof window.ws === 'undefined' || !window.ws || window.ws.readyState !== WebSocket.OPEN) return false;
+  if (typeof params === 'undefined' || !params) return false;
 
   const payloadParams = sanitizeParamsForSync(params);
-  if (!payloadParams) return;
+  if (!payloadParams) return false;
 
   const payload = {
     message: "UPDATE_PARAMS",
@@ -128,7 +129,8 @@ function broadcastParamsUpdate(reason = null) {
   // the wrapper's default set; silentDrop because the user did not
   // explicitly trigger this and a "Connection lost" alert would be
   // disorienting on a passive sync.
-  window.safeWsSend(payload, { silentDrop: true });
+  const went = window.safeWsSend(payload, { silentDrop: true });
+  return went === true || Boolean(went && went.sent);
 }
 
 window.broadcastParamsUpdate = broadcastParamsUpdate;
@@ -1762,8 +1764,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // With customizable select, the selected item styling is handled natively by the browser
 
-    // Another app begins a new chat: asked first when there is one.
-    if (messages.length > 0 && selectedAppValue !== previousAppValue) {
+    // Another app begins a new chat: asked first when there is one, or its
+    // first reply is being written.
+    if ((messages.length > 0 || (window.BackgroundReply && window.BackgroundReply.isWaiting())) && selectedAppValue !== previousAppValue) {
       // Prevent the dropdown from changing yet
       event.preventDefault();
       // Set dropdown back to previous value temporarily
@@ -2627,7 +2630,7 @@ document.addEventListener("DOMContentLoaded", function () {
       
       reconnect_websocket(window.ws, function (_ws) {
         const role = ($id("select-role") || {}).value.split("-")[1];
-        const msg_object = { message: "SAMPLE", content: userMessageText, role: role }
+        const msg_object = { message: "SAMPLE", content: userMessageText, role: role, app_name: params["app_name"] }
         // SAMPLE appends a fresh-mid turn to session[:messages] so a
         // queued replay would create a duplicate sample message.
         // Non-idempotent → default fail-fast.

@@ -270,6 +270,8 @@ module WebSocketHelper
 
       # Includes answers waiting for HTML or still being saved.
       def pending_for?(chat_id)
+        return false if chat_id.nil?
+
         @lock.synchronize { @handles.each_value.any? { |handle| handle.chat_id == chat_id } }
       end
 

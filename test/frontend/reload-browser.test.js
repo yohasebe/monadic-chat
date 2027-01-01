@@ -145,6 +145,14 @@ describe('Loading the page again', () => {
     expect(takenIn.after).toMatchObject({ app: 'OtherOpenAI', cards: 2, serverMessages: 3, sent: [], resets: 0 });
   });
 
+  test('an update naming another app than the chat leaves the chat, and the page shows it again', () => {
+    const { refusedUpdate } = r;
+    expect(refusedUpdate).toMatchObject({ refused: 1, app: 'OtherOpenAI', model: refusedUpdate.models[1], effort: 'high', cards: 2, serverMessages: 3, begun: 0, resets: 0 });
+    expect(refusedUpdate.session.app_name).toBe('OtherOpenAI');
+    expect(refusedUpdate.sent.length).toBe(1);
+    expect(refusedUpdate.told).toMatch(/another app/);
+  });
+
   test('another app chosen before the messages are there leaves the chat and its app', () => {
     const { appBeforeMessages } = r;
     expect(appBeforeMessages).toMatchObject({ asked: false, app: 'ThirdOpenAI', cards: 2, serverMessages: 3, begun: 0, sent: [], resets: 0 });

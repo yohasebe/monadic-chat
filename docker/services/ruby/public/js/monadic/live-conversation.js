@@ -955,7 +955,7 @@
     const greet = !!(initiateEl && initiateEl.checked);
     // The Start message as it is at the press, the additional system
     // prompt included: the conversation has that text until it is stopped.
-    const start = { message: 'STS_START', chat_model: chatModel, greet: greet, span: newSpanName() };
+    const start = { message: 'STS_START', chat_model: chatModel, app_name: window.SttGate.shownApp(), greet: greet, span: newSpanName() };
     if (own) own.intoParams(start);
     const mine = { name: start.span, start: start, sent: false };
     span = mine;
@@ -985,6 +985,7 @@
         window.safeWsSend({
           message: 'AUDIO_CHUNK',
           content: bufToBase64(buf),
+          app_name: start.app_name,
           chat_model: chatModel
         });
       }, captureRate);
@@ -1018,9 +1019,10 @@
     renderInstruction();
     startIdleWatch();
     startHighlightWatch();
-    // The server reads the switches from the parameters it was last sent.
-    if (typeof window.broadcastParamsUpdate === 'function') window.broadcastParamsUpdate('sts_start');
-    const went = window.safeWsSend(start);
+    // The server reads the switches from the parameters it was last sent:
+    // without them the conversation does not start.
+    const told = typeof window.broadcastParamsUpdate === 'function' && window.broadcastParamsUpdate('sts_start') === true;
+    const went = told && window.safeWsSend(start);
     if (went === true || (went && went.sent === true)) {
       mine.sent = true;
     } else {

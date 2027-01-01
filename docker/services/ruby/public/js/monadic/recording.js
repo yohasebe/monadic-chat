@@ -366,6 +366,7 @@ async function startAudioStream(start) {
         stt_model: sttModel,
         lang_code: langCode,
         recording_id: recordingId,
+        app_name: window.SttGate.shownApp(),
         // Routing hint: the server decides STT-vs-STS per audio message, and
         // deriving that from session parameters alone races the UPDATE_PARAMS
         // broadcast (which drops silently while the socket is not OPEN or a

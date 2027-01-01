@@ -71,7 +71,7 @@ function standIn() {
     el.dispatchEvent(new Event('change', { bubbles: true }));
   });
   // A chat from the history or a file (send_chat_to_page).
-  window.__takeIn = async (settings, messages) => {
+  window.__takeIn = async (settings, messages, again) => {
     keep('session', settings);
     keep('messages', messages);
     const say = (message) => window.ws.onmessage({ data: JSON.stringify({ ...message, from_import: true }) });
@@ -79,7 +79,7 @@ function standIn() {
     await wait(200);
     say({ type: 'parameters', content: settings });
     await wait(50);
-    say({ type: 'past_messages', content: messages });
+    say({ type: 'past_messages', content: messages, again });
   };
   const beginNewChat = () => { keep('messages', []); keep('begun', at('begun', 0) + 1); };
   const handle = async (socket, said) => {
@@ -117,7 +117,15 @@ function standIn() {
     if (said.message !== 'UPDATE_PARAMS') return;
     window.__sent.push({ ...said.params, reason: said.reason });
     const session = at('session', {});
-    if (session.app_name && session.app_name !== said.params.app_name) beginNewChat();
+    if (session.app_name && session.app_name !== said.params.app_name) {
+      // A chat with messages keeps its app: the page is shown it again.
+      if (at('messages', []).some((message) => message.role !== 'system')) {
+        window.__refused = (window.__refused || 0) + 1;
+        await window.__takeIn(session, at('messages', []), 'chat_of_another_app');
+        return;
+      }
+      beginNewChat();
+    }
     keep('session', { ...session, ...said.params });
     socket.onmessage({ data: JSON.stringify({ type: 'parameters', content: at('session', {}), from_param_update: true }) });
   };
@@ -278,6 +286,17 @@ const CASES = {
     await choose(page, 'apps', 'ThirdOpenAI');
     const asked = await page.evaluate(() => { const dialog = document.getElementById('appChangeConfirmation'); return dialog.open && dialog.dataset.newApp; });
     return { ...taken, askedBefore, asked, after: await shown(page), models: await models(page), errors };
+  },
+  // A page that names another app for a chat is shown the chat again.
+  async refusedUpdate() {
+    const { page, errors } = await open((p) => p.evaluate((m) => {
+      window.__standIn.keep('session', { app_name: 'OtherOpenAI', model: window.__models[1], reasoning_effort: 'high' });
+      window.__standIn.keep('messages', m);
+      window.__sent = [];
+      window.safeWsSend({ message: 'UPDATE_PARAMS', params: { app_name: 'ChatOpenAI', model: window.__models[0] } });
+    }, MESSAGES));
+    await pause(1500);
+    return { ...await shown(page), refused: await page.evaluate(() => window.__refused), told: await page.evaluate(() => document.getElementById('status-message').textContent), models: await models(page), errors };
   },
   // The server started again, with no session, under an open page.
   async restarted() {

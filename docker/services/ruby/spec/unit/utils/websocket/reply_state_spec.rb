@@ -360,7 +360,7 @@ RSpec.describe "Reply state sent to the page" do
         during&.call
         { "type" => "ai_user", "content" => "next question" }
       end
-      host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "q1", "params" => {} } }, session, nil)
+      host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "q1", "params" => { "ai_user_provider" => "openai" } } }, session, nil)
     end
 
     it "is running while written and done once given, under an id of the server's own" do

@@ -257,6 +257,7 @@
     - A temperature or penalty of 0 stays 0 when a chat is opened
     - The information pane always lists the tools of the app shown
     - A chat stays when the page is reloaded after a change of app was cancelled, or when the connection is made again
+    - A chat stays, in its own app, when a second tab of it shows another app
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out

@@ -86,6 +86,7 @@ function handleError(data) {
     // Map translation keys to translated messages
     const errorTranslations = {
       'answer_still_running': 'ui.messages.answerStillRunning',
+      'chat_of_another_app': 'ui.messages.chatOfAnotherApp',
       'ai_user_requires_conversation': 'ui.messages.aiUserRequiresConversation',
       'message_not_found_for_editing': 'ui.messages.messageNotFoundForEditing',
       'voice_input_empty': 'ui.messages.voiceInputEmpty',
@@ -103,6 +104,7 @@ function handleError(data) {
     if (errorTranslations[errorContent]) {
       const fallbacks = {
         'answer_still_running': STILL_RUNNING,
+        'chat_of_another_app': "The page showed another app than this chat's, so nothing was sent. The chat is shown again; send it once more.",
         'ai_user_requires_conversation': 'AI User requires an existing conversation. Please start a conversation first.',
         'message_not_found_for_editing': 'Message not found for editing',
         'voice_input_empty': 'Voice input is empty',

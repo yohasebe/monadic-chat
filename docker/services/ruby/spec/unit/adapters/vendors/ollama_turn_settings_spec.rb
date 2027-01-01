@@ -13,6 +13,7 @@ RSpec.describe "The settings of an Ollama turn" do
   # not be asked).
   def bodies_of_turn(message:, kept: {}, change: {}, capabilities: {}, history: [])
     allow(OllamaHelper).to receive(:find_endpoint).and_return("http://localhost:11434/api")
+    allow(OllamaHelper).to receive(:context_for) { |model| contexts[model] }
     allow(OllamaHelper).to receive(:fetch_model_capabilities) do |model|
       names = capabilities.fetch(model, %w[completion tools])
       names.is_a?(Array) ? { capabilities: names } : names
@@ -22,6 +23,7 @@ RSpec.describe "The settings of an Ollama turn" do
                 models: (capabilities.keys + [message["model"], kept["model"], change["model"]]).compact.uniq)
   end
 
+  let(:contexts) { {} }
   let(:thinker) { { "thinker" => %w[completion tools thinking], "other" => %w[completion tools thinking] } }
 
   it "keeps the message's settings in the request that sends the tool's result back" do
@@ -36,6 +38,12 @@ RSpec.describe "The settings of an Ollama turn" do
         "model" => "thinker", "think" => false, "options" => { "temperature" => 0.2, "num_predict" => 300 }
       )
     end
+  end
+
+  it "asks for the context its model needs, in both requests" do
+    contexts["thinker"] = 16_384
+    bodies = bodies_of_turn(message: { "model" => "thinker" }, change: { "model" => "other" }, capabilities: thinker)
+    expect(bodies.map { |body| body["options"]["num_ctx"] }).to eq([16_384, 16_384])
   end
 
   it "does not take a setting the message leaves out from an earlier message of the chat" do
@@ -126,6 +134,7 @@ RSpec.describe "The settings of an Ollama turn" do
     it "reports that a server's answer names no capabilities" do
       allow(OllamaHelper).to receive(:fetch_model_capabilities).and_call_original
       allow(OllamaHelper).to receive(:find_endpoint).and_return("http://localhost:11434/api")
+      allow(OllamaHelper).to receive(:context_for) { |model| contexts[model] }
       client = double("http")
       allow(HTTP).to receive(:timeout).and_return(client)
       allow(client).to receive(:post).and_return(

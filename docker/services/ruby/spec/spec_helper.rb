@@ -236,6 +236,16 @@ RSpec.configure do |config|
     end
   end
 
+  # Outside integration and E2E examples, no model is loaded into the Ollama of
+  # the computer running the specs to see its context: it is not known. A spec
+  # of the context sets its own (ollama_context_spec.rb).
+  config.before(:each) do |example|
+    meta = example.metadata
+    next if meta[:integration] || meta[:e2e] || %i[integration e2e].include?(meta[:type])
+
+    allow(OllamaHelper).to receive(:context_for).and_return(nil) if defined?(OllamaHelper)
+  end
+
   # Outside integration and E2E examples, nothing reaches the state folder of
   # the computer running the specs (its conversation history, workbench and
   # attachments): the state folder is one of this run's own. A spec that

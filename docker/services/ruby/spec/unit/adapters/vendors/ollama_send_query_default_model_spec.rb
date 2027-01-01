@@ -45,6 +45,7 @@ end
 
 RSpec.describe 'OllamaHelper#send_query output limit' do
   let(:helper) { Class.new { include OllamaHelper }.new }
+  let(:context) { nil }
 
   def capture_body(options)
     captured = nil
@@ -55,6 +56,7 @@ RSpec.describe 'OllamaHelper#send_query output limit' do
     allow(http).to receive(:post) { |_uri, json:| captured = json; response }
     allow(HTTP).to receive(:headers).and_return(http)
     allow(OllamaHelper).to receive(:find_endpoint).and_return('http://localhost:11434/api')
+    allow(OllamaHelper).to receive(:context_for).and_return(context)
     helper.send_query(options, model: 'local-model')
     captured
   end
@@ -68,6 +70,17 @@ RSpec.describe 'OllamaHelper#send_query output limit' do
   it 'keeps the options given with it' do
     body = capture_body('messages' => [], 'max_tokens' => 100, 'options' => { 'temperature' => 0.2 })
     expect(body['options']).to eq('num_predict' => 100, 'temperature' => 0.2)
+  end
+
+  context 'when the model needs a longer context' do
+    let(:context) { 16_384 }
+
+    it 'asks for it, unless the options say another' do
+      expect(capture_body('messages' => [])['options']).to eq('num_ctx' => 16_384)
+      expect(OllamaHelper).to have_received(:context_for).once
+      expect(capture_body('messages' => [], 'options' => { 'num_ctx' => 2048 })['options']).to eq('num_ctx' => 2048)
+      expect(OllamaHelper).to have_received(:context_for).once
+    end
   end
 
   it 'adds no options without a limit' do

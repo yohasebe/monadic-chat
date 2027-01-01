@@ -8,6 +8,7 @@ require_relative '../../turn_state/notes'
 require_relative '../../workbench/sent'
 require_relative '../privacy/taint'
 require_relative '../../own_instructions'
+require_relative '../../chat_app'
 
 module WebSocketHelper
   private def handle_ws_check_token(connection, obj, session)
@@ -83,7 +84,17 @@ module WebSocketHelper
       return nil
     end
 
-    params = obj["contents"]["params"]
+    params = obj["contents"]["params"].to_h
+    if params["ai_user_provider"].to_s.empty?
+      send_to_client(connection, { "type" => "ai_user_error", "content" => "ai_user_requires_provider", "request_id" => request_id })
+      return nil
+    end
+    if Monadic::ChatApp.change(session, params) == :refused
+      # To the connection that asked alone: another one of the tab can wait
+      # for a request of the same id.
+      refuse_other_app(connection, session, { "type" => "ai_user_error", "request_id" => request_id })
+      return nil
+    end
     rack_session = Thread.current[:rack_session]
     # Counted with the answers the page waits for (reply_state.rb), under an
     # id of the server's own (the page's ids start again on each load).
@@ -132,16 +143,6 @@ module WebSocketHelper
   rescue StandardError => e
     notice.call("type" => "ai_user_error", "content" => "AI User error: #{e.message}")
     false
-  end
-
-  # Whether UPDATE_PARAMS moves the tab to another app (a new chat).
-  private def app_change?(obj, session)
-    incoming = obj["params"]
-    return false unless incoming.is_a?(Hash) && session[:parameters].is_a?(Hash)
-
-    current_app = session[:parameters]["app_name"]
-    new_app = incoming["app_name"]&.to_s
-    !!(new_app && current_app && new_app != current_app)
   end
 
   # A conversation read from a file (POST /load staged it for this tab)
@@ -233,7 +234,10 @@ module WebSocketHelper
   # What the page shows of the chat now in the session (an imported or a
   # resumed one), in the order it applies them; the pauses let it build the
   # app list before the parameters select from it.
-  private def send_chat_to_page(connection, session)
+  # again: the chat the page had already, after something of it was refused;
+  # why, when no error told it.
+  private def send_chat_to_page(connection, session, again: false)
+    Monadic::ChatApp.name!(session)
     apps_data = prepare_apps_data(session[:parameters]["ui_language"], session: session)
     app_name = session[:parameters]["app_name"]
     shown = Monadic::Workspace::TurnRange.visible(session[:messages], app_name)
@@ -241,13 +245,23 @@ module WebSocketHelper
     sleep(0.2)
     send_to_client(connection, { "type" => "parameters", "content" => session[:parameters], "from_import" => true }) unless session[:parameters].empty?
     sleep(0.05)
-    send_to_client(connection, Monadic::Workspace::TurnRange.history(shown).merge("from_import" => true))
+    send_to_client(connection, Monadic::Workspace::TurnRange.history(shown).merge({ "from_import" => true, "again" => again || nil }.compact))
     # The app's state, as its notes page keeps it.
     Monadic::TurnState::Notes.refresh(session, show: true, tab: Thread.current[:websocket_session_id])
     send_common_ground(session, Thread.current[:websocket_session_id], fresh: true)
   end
 
-  private def handle_ws_update_params(connection, obj, session)
+  # The page's settings or message name another app than the chat's: nothing
+  # of them is taken, and the connection that asked is shown the chat the
+  # session holds.
+  private def refuse_other_app(connection, session, error = nil)
+    send_to_client(connection, { "type" => "error", "content" => "chat_of_another_app" }.merge(error)) if error
+    Monadic::Utils::ExtraLogger.log { "[WebSocket] another app was named: the chat of #{session.dig(:parameters, 'app_name')} is kept" }
+    send_chat_to_page(connection, session, again: error ? true : "chat_of_another_app")
+  end
+
+  # change: what Monadic::ChatApp says of these settings.
+  private def handle_ws_update_params(connection, obj, session, change = Monadic::ChatApp.change(session, obj["params"]))
     incoming = obj["params"]
     unless incoming.is_a?(Hash)
       send_to_client(connection, { "type" => "error", "content" => "invalid_parameters" })
@@ -256,10 +270,15 @@ module WebSocketHelper
 
     session[:parameters] ||= {}
 
-    # Check if app is changing - if so, reset conversation context
+    return refuse_other_app(connection, session) if change == :refused
+
+    incoming = Monadic::ChatApp.settings(incoming.transform_keys(&:to_s))
+    Monadic::ChatApp.continue!(session, incoming["app_name"])
+
+    new_chat = change == :new_chat
     current_app = session[:parameters]["app_name"]
     new_app = incoming["app_name"]&.to_s
-    if new_app && current_app && new_app != current_app
+    if new_chat
       # Switching apps starts a new chat, even when nothing was sent yet
       # (the client sends RESET only when there are messages). What the
       # previous app's chat left in the session is dropped with it: the
@@ -311,7 +330,7 @@ module WebSocketHelper
     # (STS_MAX_CONCURRENT tabs would exhaust the cap). The bridge is
     # rebuilt lazily on the next AUDIO_CHUNK with the new params.
     sts_bridge_stale =
-      (new_app && current_app && new_app != current_app) ||
+      new_chat ||
       (sanitized.key?("model") && session[:parameters]["model"] != sanitized["model"]) ||
       (sanitized.key?("tts_voice") && session[:parameters]["tts_voice"] != sanitized["tts_voice"])
 
@@ -323,7 +342,7 @@ module WebSocketHelper
         "(rebuilt on next audio input)"
       end
       # Another app ends the conversation; another model or voice does not.
-      teardown_sts_session(session, keep_span: !(new_app && current_app && new_app != current_app))
+      teardown_sts_session(session, keep_span: !new_chat)
     end
     WebSocketHelper.sts_switch_tools_for(session) if sanitized.key?("sts_tools")
 
@@ -345,6 +364,8 @@ module WebSocketHelper
   end
 
   private def handle_ws_system_prompt(connection, obj, session)
+    return refuse_other_app(connection, session, {}) if Monadic::ChatApp.change(session, obj) == :refused
+
     text = obj["content"] || ""
 
     # Initialize runtime settings for this session

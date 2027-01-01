@@ -17,7 +17,7 @@ module Monadic
       # What stays: which message it is and how it ended, and what is needed
       # to take its changes back when its turn is deleted later. Anything not
       # named here goes.
-      KEPT = (%w[mid role app_name type model timestamp active request_id reply_to reply_stopped interrupted
+      KEPT = (%w[mid role app_name continued_in type model timestamp active request_id reply_to reply_stopped interrupted
                  state_changes workbench_made workbench_revisions ground_changes] +
               [Workbench::Draw::KEY, Workbench::Terminal::INSTALLED]).freeze
 

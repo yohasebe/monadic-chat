@@ -257,6 +257,33 @@ RSpec.describe 'What a new chat keeps from the session' do
     end
   end
 
+  # The real connection handler given a message: one that names another app
+  # than its chat's is not written an answer to.
+  describe 'a message of another app' do
+    it 'is refused, and one of the app of the chat is taken' do
+      host = Class.new { include WebSocketHelper }.new
+      allow(host).to receive(:handle_load_message)
+      allow(host).to receive(:teardown_sts_session)
+      allow(host).to receive(:send_chat_to_page)
+      stub_const('APPS', %w[ChatOpenAI ChatClaude].to_h { |name| [name, double(settings: {})] })
+      answered = []
+      allow(host).to receive(:handle_ws_streaming) { |_connection, obj, *| answered << obj['app_name'] && nil }
+      tab = "tab-#{SecureRandom.hex(4)}"
+      WebSocketHelper.update_session_state(tab, messages: [{ 'role' => 'user', 'text' => 'hello', 'app_name' => 'ChatOpenAI' }],
+                                                parameters: { 'app_name' => 'ChatOpenAI' }, chat_id: ids.generate(:chat))
+      reads = %w[ChatClaude ChatOpenAI].map { |name| { 'message' => 'go on', 'app_name' => name }.to_json }
+      written = []
+      socket = double('connection', flush: nil)
+      allow(socket).to receive(:write) { |json| written << JSON.parse(json) }
+      allow(socket).to receive(:read) { reads.shift }
+      allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
+      host.handle_websocket_connection({ 'QUERY_STRING' => "tab_id=#{tab}" }, session: real_session({}))
+
+      expect(answered).to eq(['ChatOpenAI'])
+      expect(written.select { |m| m['type'] == 'error' }).to match([include('content' => 'chat_of_another_app', 'not_accepted' => true)])
+    end
+  end
+
   # The real connection handler reading a stale token: the reply running in
   # the tab is left alone.
   describe 'a token that is not there' do

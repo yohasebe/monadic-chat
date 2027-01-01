@@ -270,15 +270,18 @@ function handlePastMessages(data) {
   // A chat taken in (an import, a chat from the history) replaces the one
   // shown: the column goes back to its settings, to be continued from there.
   // The errors of the chat before are not this one's.
-  if (data["from_import"] && window.StatusBar) window.StatusBar.clearErrors();
-  if (data["from_import"] && typeof window.enterSettingsMode === 'function') window.enterSettingsMode();
+  // One shown again keeps the error that says why.
+  const again = Boolean(data["again"]);
+  if (data["from_import"] && !again && window.StatusBar) window.StatusBar.clearErrors();
+  if (data["from_import"] && !again && typeof window.enterSettingsMode === 'function') window.enterSettingsMode();
   if (typeof window.setStartButtonMode === 'function') window.setStartButtonMode(hasConversation);
 
   const connectedText =
     typeof webUIi18n !== "undefined" && webUIi18n.initialized
       ? webUIi18n.t("ui.messages.connected")
       : "Connected";
-  setAlert(`<i class='fa-solid fa-circle-check'></i> ${connectedText}`, "success");
+  if (!again) setAlert(`<i class='fa-solid fa-circle-check'></i> ${connectedText}`, "success");
+  if (data["again"] === "chat_of_another_app") setAlert(getTranslation("ui.messages.chatOfAnotherApp", "The page showed another app than this chat's, so nothing was sent. The chat is shown again; send it once more."), "error");
 
   // A reply the lost connection cut off is told once, when the conversation
   // is drawn again after reconnecting.

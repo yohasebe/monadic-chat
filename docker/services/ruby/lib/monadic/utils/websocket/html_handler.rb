@@ -360,7 +360,7 @@ module WebSocketHelper
     # Filter messages by current app_name to prevent cross-app conversation leakage
     params = get_session_params
     current_app_name = obj["app_name"] || params["app_name"]
-    messages = session[:messages].filter { |m| m["type"] != "search" && m["app_name"] == current_app_name }
+    messages = session[:messages].filter { |m| m["type"] != "search" && Monadic::Workspace::TurnRange.of_app?(m, current_app_name) }
     past_messages_data = check_past_messages(past_limits(params, turn))
 
     # Send status updates

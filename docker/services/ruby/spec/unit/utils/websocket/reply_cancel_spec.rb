@@ -494,7 +494,7 @@ RSpec.describe "Stopping an answer" do
       release = Queue.new
       thread = start_turn(held_app(began: began, release: release))
       began.pop
-      suggestion = host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "q1", "params" => {} } },
+      suggestion = host.send(:handle_ws_ai_user_query, nil, { "contents" => { "request_id" => "q1", "params" => { "ai_user_provider" => "openai" } } },
                              session, thread)
       http_cancel(tokens.first["token"])
       expect(suggestion.join(5)).not_to be_nil

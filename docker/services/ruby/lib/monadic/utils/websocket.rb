@@ -231,6 +231,7 @@ module WebSocketHelper
       if saved_state && Monadic::Workspace::Ids.valid?(:chat, saved_state[:chat_id])
         (saved_state[:chat_state] || {}).each { |key, value| session[key] = value }
       end
+      Monadic::ChatApp.name!(session)
       Monadic::Workspace::Chats.resume!(session, saved_state && saved_state[:chat_id])
       Monadic::Workbench::Terminal.replace_from_messages!(session)
       sync_session_state!
@@ -404,14 +405,15 @@ module WebSocketHelper
         when "UPDATE_PARAMS"
           # Another app starts a new chat: a reply still being written for
           # the previous one is stopped first, as on Reset.
-          new_chat = app_change?(obj, session)
+          change = Monadic::ChatApp.change(session, obj["params"])
+          new_chat = change == :new_chat
           if new_chat
             stop_running_reply(thread, queue)
             thread = nil
             stop_running_reply(suggestion, nil)
             suggestion = nil
           end
-          handle_ws_update_params(connection, obj, session)
+          handle_ws_update_params(connection, obj, session, change)
           send_workbench_view(connection, session) if new_chat
           send_common_ground(session, ws_session_id, fresh: true) if new_chat
         when "IMPORT_APPLY"
@@ -458,7 +460,11 @@ module WebSocketHelper
         when "SYSTEM_PROMPT"
           handle_ws_system_prompt(connection, obj, session)
         when "SAMPLE"
-          handle_ws_sample(connection, obj, session)
+          if Monadic::ChatApp.change(session, obj) == :refused
+            refuse_other_app(connection, session, { "not_accepted" => true })
+          else
+            handle_ws_sample(connection, obj, session)
+          end
         when "AUDIO"
           handle_audio_message(connection, obj)
         when "AUDIO_CHUNK"
@@ -518,6 +524,12 @@ module WebSocketHelper
             next
           end
           next if first_reply_refused?(connection, obj, session)
+
+          if Monadic::ChatApp.change(session, obj) == :refused
+            refuse_other_app(connection, session, { "not_accepted" => true })
+            next
+          end
+          obj = Monadic::ChatApp.message(session, obj)
 
           # A message that is not accepted (attachments that do not check
           # out, a privacy or voice-only refusal) starts no thread; the
@@ -646,6 +658,10 @@ module WebSocketHelper
   private def route_audio_event(connection, session, obj, sts_handler:, fallback:)
     case route_audio_mode(session, obj)
     when :sts
+      # Sound of a page that shows another app opens no conversation in
+      # this chat; the Start was answered.
+      return if live_refused?(session, obj)
+
       send(sts_handler, connection, obj)
     when :privacy_blocked
       notify_sts_privacy_blocked(connection, session)
@@ -669,13 +685,28 @@ module WebSocketHelper
       return
     end
 
-    if sts_privacy_active?(session)
+    if live_refused?(session, obj)
+      send_to_client(connection, WebSocketHelper.sts_session_notice("stopped", WebSocketHelper.sts_span_name(obj)))
+      refuse_other_app(connection, session, {})
+    elsif sts_privacy_active?(session)
       notify_sts_privacy_blocked(connection, session)
       # The page has its microphone open by now: the conversation did not start.
       send_to_client(connection, WebSocketHelper.sts_session_notice("stopped", WebSocketHelper.sts_span_name(obj)))
     else
       send(handler, connection, obj)
     end
+  end
+
+  # Whether a live conversation is asked for with another app than the
+  # session's, or with a model of another provider than the app's. The page
+  # sends its settings right before a Start: without them the conversation
+  # would have the prompt, the voice and the tools of another app.
+  private def live_refused?(session, obj)
+    return true unless ["", Monadic::ChatApp.of(session)].include?(obj["app_name"].to_s)
+
+    model = obj["chat_model"].to_s
+    model = session.dig(:parameters, "model").to_s if model.strip.empty?
+    !Monadic::ChatApp.live_provider?(session, sts_provider_for(model))
   end
 
   # Decide where inbound voice audio goes for this session. Shared by all

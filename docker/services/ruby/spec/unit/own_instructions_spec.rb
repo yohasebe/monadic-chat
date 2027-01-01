@@ -142,6 +142,7 @@ RSpec.describe Monadic::OwnInstructions do
 
     it 'does not carry them to the chat of another app' do
       allow(Monadic::Workspace::Chats).to receive(:begin_new!)
+      session[:messages] = []
       socket.send(:handle_ws_update_params, nil, { 'params' => { 'app_name' => other } }, session)
       expect(session[:parameters]['app_name']).to eq(other)
       expect(session[:parameters]).not_to have_key(key)

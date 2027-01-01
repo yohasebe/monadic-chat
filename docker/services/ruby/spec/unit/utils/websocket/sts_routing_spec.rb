@@ -121,6 +121,55 @@ RSpec.describe "WebSocketHelper STS audio routing" do
     end
   end
 
+  describe "STS-capable model named with another app than the chat's" do
+    let(:host_instance) { host.new(sts_capable: true) }
+    let(:session) { make_session(hides_words: false).merge(messages: [{ "role" => "user", "text" => "hi", "app_name" => "VoiceChatOpenAI" }]) }
+
+    it "opens and feeds no conversation, and shows the chat again on a Start" do
+      stub_const("APPS", { "VoiceChatOpenAI" => double, "LiveConversationOpenAI" => double })
+      allow(host_instance).to receive(:send_chat_to_page)
+      allow(host_instance).to receive(:handle_sts_start) { host_instance.calls << :handle_sts_start }
+      named = { "app_name" => "LiveConversationOpenAI" }
+      3.times do
+        host_instance.send(:route_audio_event, connection, session, obj.merge(named),
+                           sts_handler: :handle_sts_audio_chunk, fallback: :handle_audio_chunk)
+      end
+      expect(writes).to be_empty
+      host_instance.send(:route_sts_control, connection, session, { "message" => "STS_START" }.merge(named), handler: :handle_sts_start)
+      expect(host_instance.calls).to be_empty
+      expect(writes.join).to include("chat_of_another_app")
+      expect(host_instance).to have_received(:send_chat_to_page).once
+
+      own = { "app_name" => "VoiceChatOpenAI" }
+      allow(Monadic::SecondOpinion::Targets).to receive(:own).and_return("openai")
+      host_instance.send(:route_audio_event, connection, session, obj.merge(own, "chat_model" => "grok-voice"),
+                         sts_handler: :handle_sts_audio_chunk, fallback: :handle_audio_chunk)
+      expect(host_instance.calls).to be_empty
+      host_instance.send(:route_audio_event, connection, session, obj.merge(own),
+                         sts_handler: :handle_sts_audio_chunk, fallback: :handle_audio_chunk)
+      expect(host_instance.calls).to eq([:handle_sts_audio_chunk])
+    end
+  end
+
+  describe "a Start that comes without the settings of its app" do
+    let(:host_instance) { host.new(sts_capable: true) }
+
+    it "begins nothing, with nothing said or the chat's app gone either" do
+      stub_const("APPS", { "VoiceChatOpenAI" => double(settings: {}), "LiveConversationOpenAI" => double(settings: {}) })
+      allow(host_instance).to receive(:send_chat_to_page)
+      allow(host_instance).to receive(:handle_sts_start) { host_instance.calls << :handle_sts_start }
+      [["VoiceChatOpenAI", []], ["Gone", [{ "role" => "user", "text" => "hi", "app_name" => "Gone" }]]].each do |app, messages|
+        session = { parameters: { "app_name" => app, "sts_tools" => true }, messages: messages }
+        start = { "message" => "STS_START", "app_name" => "LiveConversationOpenAI" }
+        host_instance.send(:route_sts_control, connection, session, start, handler: :handle_sts_start)
+        expect(host_instance.calls).to be_empty
+        session[:parameters] = { "app_name" => "LiveConversationOpenAI" }
+        host_instance.send(:route_sts_control, connection, session, start, handler: :handle_sts_start)
+        expect(host_instance.calls.shift).to eq(:handle_sts_start)
+      end
+    end
+  end
+
   describe "STS-capable model in a chat that hides words" do
     it "blocks routing and sends a single explanatory error" do
       h = host.new(sts_capable: true)

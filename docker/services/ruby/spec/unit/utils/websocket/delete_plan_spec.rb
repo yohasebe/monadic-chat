@@ -32,6 +32,7 @@ RSpec.describe Monadic::Workspace::TurnRange do
   end
 
   before do
+    stub_const("APPS", %w[Chat Else Other].to_h { |name| [name, double(settings: {})] })
     Thread.current[:rack_session] = rack
     Thread.current[:websocket_session_id] = "tab"
     allow(WebSocketHelper).to receive(:while_live).with("tab", 1, chat).and_yield
@@ -63,6 +64,7 @@ RSpec.describe Monadic::Workspace::TurnRange do
                   card("other", "user", app_name: "Else"), card("search", "user", type: "search"))
     cards.insert(-2, card("more", "assistant", reply_to: "one"), card("orphan", "assistant", reply_to: "two"))
     shown = described_class.visible(cards, "Chat")
+    expect(described_class.visible([card("gone", "user", app_name: "Gone"), card("on", "user", app_name: "Gone", continued_in: "Chat")], "Chat").map { |m| m["mid"] }).to eq(["on"])
     expected = { "old" => 1, "u" => 2, "a" => 2, "more" => 2, "orphan" => 3, "z" => 4 }
     expect(described_class.numbers(shown)).to eq(expected)
     expect(described_class.number_for(rack, last)).to eq(4)

@@ -42,6 +42,7 @@ beforeEach(() => {
   require('../../docker/services/ruby/public/js/monadic/stt-gate');
   LC = require('../../docker/services/ruby/public/js/monadic/live-conversation');
   capture = { stop: jest.fn() };
+  window.broadcastParamsUpdate = jest.fn(() => true);
   LC._setCaptureFactory(jest.fn(async (onChunk) => {
     capture.onChunk = onChunk;
     return capture;
@@ -154,7 +155,7 @@ describe('start', () => {
     await LC.startConversation();
 
     const start = sent.find(m => m.message === 'STS_START');
-    expect(start).toEqual({ message: 'STS_START', chat_model: 'gpt-realtime-2.1', greet: true, span: expect.any(String) });
+    expect(start).toEqual({ message: 'STS_START', chat_model: 'gpt-realtime-2.1', app_name: '', greet: true, span: expect.any(String) });
   });
 
   // Resume-vs-fresh is decided SERVER-side against the canonical
@@ -205,6 +206,7 @@ describe('start', () => {
   });
 
   it('streams captured chunks as AUDIO_CHUNK with chat_model', async () => {
+    jest.spyOn(window.SttGate, 'shownApp').mockReturnValue('LiveApp');
     await LC.startConversation();
 
     capture.onChunk(new ArrayBuffer(8));
@@ -212,6 +214,8 @@ describe('start', () => {
     const chunk = sent.find(m => m.message === 'AUDIO_CHUNK');
     expect(chunk).toBeTruthy();
     expect(chunk.chat_model).toBe('gpt-realtime-2.1');
+    expect(chunk.app_name).toBe('LiveApp');
+    expect(sent.find(m => m.message === 'STS_START').app_name).toBe('LiveApp');
     expect(typeof chunk.content).toBe('string');
   });
 
@@ -1003,7 +1007,7 @@ describe('voice and speed controls', () => {
   beforeEach(() => {
     window.modelSpec = stsSpec;
     window.params = {};
-    window.broadcastParamsUpdate = jest.fn();
+    window.broadcastParamsUpdate = jest.fn(() => true);
     LC.setAppMode(lcApp);
   });
 
@@ -1427,7 +1431,7 @@ describe('tools toggle (function calling wave 1)', () => {
   beforeEach(() => {
     window.modelSpec = toolsSpec;
     window.params = {};
-    window.broadcastParamsUpdate = jest.fn();
+    window.broadcastParamsUpdate = jest.fn(() => true);
     const modelEl = document.getElementById('model');
     modelEl.replaceChildren(new Option('gpt-realtime-2.1', 'gpt-realtime-2.1', true, true));
     LC.setAppMode(lcApp);
@@ -1453,13 +1457,24 @@ describe('tools toggle (function calling wave 1)', () => {
 
   it('sends the parameters before it starts, so the server has the switch', async () => {
     window.safeWsSend.mockClear();
-    window.broadcastParamsUpdate.mockImplementation(() => window.safeWsSend({ message: 'UPDATE_PARAMS' }));
+    window.broadcastParamsUpdate.mockImplementation(() => { window.safeWsSend({ message: 'UPDATE_PARAMS' }); return true; });
     await LC.startConversation();
     const sent = window.safeWsSend.mock.calls.map((call) => call[0].message);
     expect(window.broadcastParamsUpdate).toHaveBeenCalledWith('sts_start');
     expect(sent.indexOf('UPDATE_PARAMS')).toBeGreaterThanOrEqual(0);
     expect(sent.indexOf('UPDATE_PARAMS')).toBeLessThan(sent.indexOf('STS_START'));
     LC.stopConversation();
+  });
+
+  it.each([['not sent', () => false], ['of no known outcome', () => undefined], ['not to be sent by this page', null]])('does not start with settings %s', async (_name, tell) => {
+    window.safeWsSend.mockClear();
+    window.broadcastParamsUpdate = tell;
+    capture.stop.mockClear();
+    await LC.startConversation();
+    capture.onChunk(new ArrayBuffer(8));
+    expect(window.safeWsSend.mock.calls.filter((call) => /^(STS_START|AUDIO_CHUNK)$/.test(call[0].message))).toEqual([]);
+    expect(LC.isActive()).toBe(false);
+    expect(capture.stop).toHaveBeenCalled();
   });
 
   it('writes params.sts_tools and broadcasts on change', () => {
@@ -2181,7 +2196,7 @@ describe('turn detection selector', () => {
     window.savedSetting = jest.fn((k) => store[k]);
     window.modelSpec = vadSpec;
     window.params = {};
-    window.broadcastParamsUpdate = jest.fn();
+    window.broadcastParamsUpdate = jest.fn(() => true);
     LC.setAppMode(lcApp);
   });
 

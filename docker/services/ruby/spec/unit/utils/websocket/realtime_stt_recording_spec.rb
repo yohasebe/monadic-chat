@@ -358,6 +358,8 @@ RSpec.describe Monadic::Utils::RealtimeSttRecording do
       sockets << socket(audio: [{ error: { message: "Quota exceeded" } }])
       play do |task|
         say(task, "QQ==")
+        recording.wait
+        expect(of("error")).to eq(["Realtime STT: Quota exceeded"])
         expect(slots.count).to eq(0)
         say(task, "Qg==")
         host.handle_audio_commit(nil, {})

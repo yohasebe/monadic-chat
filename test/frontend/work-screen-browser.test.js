@@ -62,7 +62,9 @@ describe('The work screen in a browser', () => {
       expect(shown).toMatchObject({ inside: 0, placeScrolls: true, endShown: true });
       expect(shown.below).toBeGreaterThanOrEqual(10);
     });
-    expect(Math.abs(r.documents.back - r.documents.markdown.at)).toBeLessThanOrEqual(1);
+    const { back, markdown: { at, stood } } = r.documents;
+    // (the whole is shown when it is not)
+    expect({ at, stood, back, found: Math.abs(back.at - at) <= 1 }).toEqual({ at, stood, back, found: true });
   });
 
   test('a tall drawing is shown whole in the middle of its box', () => {

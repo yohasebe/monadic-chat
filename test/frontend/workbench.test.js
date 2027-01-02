@@ -2639,6 +2639,7 @@ describe('Workbench', () => {
 
     test('offers clearing the open whiteboard to blank once something is drawn, as its Clear does', () => {
       expect(menuEntry('i_w', 'Clear to blank')).not.toBeNull();
+      jest.useFakeTimers(); // it is saved a second later: not in the next test
       drawStroke();
       const cleared = menuEntry('i_w', 'Clear to blank');
       cleared.action();

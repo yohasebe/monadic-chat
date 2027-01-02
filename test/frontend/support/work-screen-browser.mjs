@@ -164,6 +164,7 @@ async function documents(page) {
     const out = { inside, below: column.bottom - panel.bottom, placeScrolls: place.scrollHeight > place.clientHeight, endShown: last.bottom <= place.getBoundingClientRect().bottom + 1 };
     place.scrollTop = 700;
     out.at = box.getBoundingClientRect().top - place.getBoundingClientRect().top;
+    out.stood = { scrolled: place.scrollTop, height: box.offsetHeight, fonts: document.fonts.status };
     return out;
   });
   const out = {};
@@ -191,7 +192,7 @@ async function documents(page) {
       const at = box.getBoundingClientRect().top - box.closest('.workbench-place-body').getBoundingClientRect().top;
       still = at === last ? still + 1 : 0;
       last = at;
-      if (still >= 10) done(at);
+      if (still >= 10) done({ at, scrolled: box.closest('.workbench-place-body').scrollTop, height: box.offsetHeight, fonts: document.fonts.status });
       else requestAnimationFrame(look);
     };
     requestAnimationFrame(look);

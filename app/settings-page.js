@@ -869,6 +869,26 @@ document.querySelectorAll('#panel-api-keys .api-key-field input').forEach(input 
   });
 });
 
+// Beside the name of each setting that has an explanation: a button that
+// shows it. The browser opens, places and closes it (popover).
+document.querySelectorAll('.setting-info').forEach((info, index) => {
+  const names = Array.from(info.closest('.setting-group').querySelectorAll('label'))
+    .filter((label) => label.compareDocumentPosition(info) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const name = names[names.length - 1];
+  info.id = `setting-info-${index}`;
+  name.id = name.id || `setting-name-${index}`;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'info-btn';
+  button.setAttribute('popovertarget', info.id);
+  button.setAttribute('aria-labelledby', `setting-info-word-${index} ${name.id}`);
+  button.innerHTML = '<i class="fas fa-info-circle" aria-hidden="true"></i>'
+    + `<span id="setting-info-word-${index}" data-i18n="settings.buttons.explanation" hidden>Explanation</span>`;
+  // Moving on with the keyboard closes it: it could cover what comes next.
+  button.addEventListener('keydown', (e) => { if (e.key === 'Tab') info.hidePopover(); });
+  name.after(button);
+});
+
 // The button says for a moment that the copy was made, then is itself again.
 const sayCopied = (button) => {
   const label = settingsI18n.t('settings.labels.mcpServerTokenCopy') || 'Copy';

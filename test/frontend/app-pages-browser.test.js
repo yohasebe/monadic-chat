@@ -29,6 +29,14 @@ describe("the app windows' own pages in a browser", () => {
     expect(r[name].refused).toEqual(['script-src-attr inline']);
   });
 
+  test('the explanation of a setting is shown by the button beside its name', () => {
+    const [word, setting, text] = r.info.words;
+    expect(r.info.explained.length).toBeGreaterThan(0);
+    expect(new Set(r.info.explained)).toEqual(new Set([1]));
+    expect(r.info.name).toBe(`${word} ${setting}`);
+    expect(r.info).toMatchObject({ before: [], shown: [text], inside: true, after: [], byKey: [text], movedOn: [[], 'history-in-chats'], checked: false });
+  });
+
   test("a click on the server's address copies it", () => {
     expect(r.address.shown).toMatch(/^✓ /);
     expect(r.address.after).toBe('http://192.0.2.1:4567');

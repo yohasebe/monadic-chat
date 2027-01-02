@@ -234,6 +234,43 @@
       display: block;
     }
 
+    /* What a setting does: shown by the button beside its name, which
+       settings-page.js adds. */
+    .setting-group > label:has(+ .info-btn) { display: inline-block; }
+
+    .info-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 3px;
+      background: none;
+      color: #6e6e73;
+      font-size: 14px;
+      line-height: 24px;
+      vertical-align: middle;
+      cursor: pointer;
+    }
+
+    .info-btn:hover { color: var(--text-link, #2268cf); }
+    .info-btn:focus-visible { outline: 2px solid var(--text-link, #2268cf); }
+
+    .setting-info {
+      position-area: bottom span-right;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      inset: auto;
+      margin: 4px 0;
+      max-width: 400px;
+      padding: 12px 16px;
+      border: 1px solid #d1d1d6;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+      background-color: #fff;
+      color: #333;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
     /* Checkbox rows */
     .setting-group .checkbox-row {
       display: flex;
@@ -419,6 +456,13 @@
     }
 
     .dark-theme .setting-group .text-muted { color: var(--text-muted, #999); }
+    .dark-theme .info-btn { color: var(--text-muted, #999); }
+    .dark-theme .info-btn:hover { color: var(--text-link, #6ea8fe); }
+    .dark-theme .setting-info {
+      background-color: var(--bg-elevated, #2f3338);
+      border-color: #4a4f55;
+      color: var(--text-primary, #f5f5f5);
+    }
 
 
     .dark-theme .action-status-badge {
@@ -538,7 +582,7 @@
                 <option value="internal" data-i18n="settings.labels.internalBrowser">Internal Browser</option>
                 <option value="external" data-i18n="settings.labels.externalBrowser">External Browser</option>
               </select>
-              <small class="text-muted" data-i18n="settings.labels.browserModeDesc">Internal uses built-in WebView. External opens in your default system browser.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.browserModeDesc">Internal uses built-in WebView. External opens in your default system browser.</small>
             </div>
 
             <div class="setting-group">
@@ -571,27 +615,27 @@
                 <input type="checkbox" id="library-in-chats" value="">
                 <label for="library-in-chats" data-i18n="settings.labels.libraryInChats">The Library, in chats</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.libraryInChatsDesc">When on, the AI consults the Library when you ask for it or it clearly helps, and what it reads is shown on the work screen. Takes effect when Monadic Chat starts again.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.libraryInChatsDesc">When on, the AI consults the Library when you ask for it or it clearly helps, and what it reads is shown on the work screen. Takes effect when Monadic Chat starts again.</small>
               <div class="checkbox-row">
                 <input type="checkbox" id="history-in-chats" value="">
                 <label for="history-in-chats" data-i18n="settings.labels.historyInChats">Past chats, in chats</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.historyInChatsDesc">When on, the AI searches and reads your past chats, Live Conversation included, when you ask for it or it clearly helps. What it finds goes to the AI provider you are using, which may not be the one the chat was with. Chats with Ollama are used only while you use Ollama. When off, the AI can ask you in a chat. Takes effect when Monadic Chat starts again.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.historyInChatsDesc">When on, the AI searches and reads your past chats, Live Conversation included, when you ask for it or it clearly helps. What it finds goes to the AI provider you are using, which may not be the one the chat was with. Chats with Ollama are used only while you use Ollama. When off, the AI can ask you in a chat. Takes effect when Monadic Chat starts again.</small>
               <div class="checkbox-row">
                 <input type="checkbox" id="web-search-in-chats" value="">
                 <label for="web-search-in-chats" data-i18n="settings.labels.webSearchInChats">Web search, in chats</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.webSearchInChatsDesc">When on, the AI searches the web when you ask for it or current information is needed, in apps that search. The search words go to the model provider's search service or, when its key is set, to Tavily; Live Conversation searches through Tavily. Takes effect when Monadic Chat starts again.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.webSearchInChatsDesc">When on, the AI searches the web when you ask for it or current information is needed, in apps that search. The search words go to the model provider's search service or, when its key is set, to Tavily; Live Conversation searches through Tavily. Takes effect when Monadic Chat starts again.</small>
               <div class="checkbox-row">
                 <input type="checkbox" id="wikipedia-in-chats" value="">
                 <label for="wikipedia-in-chats" data-i18n="settings.labels.wikipediaInChats">Wikipedia, in chats</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.wikipediaInChatsDesc">When on, the AI searches and reads Wikipedia when you ask for it or it clearly helps, in apps that offer it. The search words and article titles go to Wikipedia. Takes effect when Monadic Chat starts again.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.wikipediaInChatsDesc">When on, the AI searches and reads Wikipedia when you ask for it or it clearly helps, in apps that offer it. The search words and article titles go to Wikipedia. Takes effect when Monadic Chat starts again.</small>
               <div class="checkbox-row">
                 <input type="checkbox" id="second-opinion-in-chats" value="">
                 <label for="second-opinion-in-chats" data-i18n="settings.labels.secondOpinionInChats">Second opinion, in chats</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.secondOpinionInChatsDesc">When on, the AI may offer to ask another provider you have a key for to check an answer; nothing is sent until you press Ask. The conversation's recent text goes to that provider. Takes effect when Monadic Chat starts again.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.secondOpinionInChatsDesc">When on, the AI may offer to ask another provider you have a key for to check an answer; nothing is sent until you press Ask. The conversation's recent text goes to that provider. Takes effect when Monadic Chat starts again.</small>
             </div>
           </div>
 
@@ -602,7 +646,7 @@
                 <input type="checkbox" id="open-at-login" value="">
                 <label for="open-at-login" data-i18n="settings.labels.openAtLogin">Launch at Login</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.openAtLoginDesc">Automatically start Monadic Chat when you log in to your computer.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.openAtLoginDesc">Automatically start Monadic Chat when you log in to your computer.</small>
             </div>
 
             <div class="setting-group" id="menu-bar-mode-group">
@@ -610,7 +654,7 @@
                 <input type="checkbox" id="menu-bar-mode" value="">
                 <label for="menu-bar-mode" data-i18n="settings.labels.menuBarMode">Menu Bar Mode</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.menuBarModeDesc">Hide the Dock icon and run as a menu bar app. (macOS only)</small>
+              <small class="setting-info" popover data-i18n="settings.labels.menuBarModeDesc">Hide the Dock icon and run as a menu bar app. (macOS only)</small>
             </div>
 
             <div class="setting-group" id="background-reply-notifications-group">
@@ -618,7 +662,7 @@
                 <input type="checkbox" id="background-reply-notifications" value="">
                 <label for="background-reply-notifications" data-i18n="settings.labels.backgroundReplyNotifications">Notify When a Reply Arrives in the Background</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.backgroundReplyNotificationsDesc">Closing the Web UI hides it, and a reply in progress keeps coming in. Show a notification when it arrives.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.backgroundReplyNotificationsDesc">Closing the Web UI hides it, and a reply in progress keeps coming in. Show a notification when it arrives.</small>
             </div>
 
             <div class="setting-group">
@@ -626,7 +670,7 @@
                 <input type="checkbox" id="extra-logging" value="">
                 <label for="extra-logging" data-i18n="settings.labels.extraLogging">Extra Logging</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.extraLoggingDesc">Enables detailed debug logging for troubleshooting. Logs saved to ~/monadic/log/extra.log.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.extraLoggingDesc">Enables detailed debug logging for troubleshooting. Logs saved to ~/monadic/log/extra.log.</small>
             </div>
           </div>
 
@@ -712,13 +756,13 @@
                 <input type="text" id="tts-dict-path" name="tts-dict-path" readonly>
                 <button type="button" id="select-tts-dict" class="btn btn-sm btn-secondary" data-i18n="settings.labels.selectFile">Select File</button>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.ttsDictPathDesc">CSV file to customize pronunciation. Maps words/phrases to phonetic spellings for better TTS output.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.ttsDictPathDesc">CSV file to customize pronunciation. Maps words/phrases to phonetic spellings for better TTS output.</small>
             </div>
 
             <div class="setting-group">
               <label for="auto-tts-max-bytes" data-i18n="settings.labels.autoTtsMaxBytes">Auto TTS Max Bytes</label>
               <input type="number" id="auto-tts-max-bytes" name="auto-tts-max-bytes" min="500" max="10000" value="500">
-              <small class="text-muted" data-i18n="settings.labels.autoTtsMaxBytesDesc">Maximum text size (in bytes) for auto TTS in post-completion mode. Text exceeding this limit will be partially played or skipped. Range: 400-10000 bytes.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.autoTtsMaxBytesDesc">Maximum text size (in bytes) for auto TTS in post-completion mode. Text exceeding this limit will be partially played or skipped. Range: 400-10000 bytes.</small>
             </div>
 
           </div>
@@ -730,13 +774,13 @@
                 <input type="checkbox" id="mcp-server-enabled" value="">
                 <label for="mcp-server-enabled" data-i18n="settings.labels.enableMcpServer">Enable MCP Server</label>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.enableMcpServerDesc">Enables Model Context Protocol server for external tool integration.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.enableMcpServerDesc">Enables Model Context Protocol server for external tool integration.</small>
             </div>
 
             <div class="setting-group">
               <label for="mcp-server-port" data-i18n="settings.labels.mcpServerPort">MCP Server Port</label>
               <input type="number" id="mcp-server-port" name="mcp-server-port" min="1024" max="65535" value="3100">
-              <small class="text-muted" data-i18n="settings.labels.mcpServerPortDesc">Network port for MCP server. Change only if port 3100 conflicts with another service.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.mcpServerPortDesc">Network port for MCP server. Change only if port 3100 conflicts with another service.</small>
             </div>
 
             <div class="setting-group">
@@ -749,7 +793,7 @@
                 <button type="button" id="mcp-server-token-generate" class="btn btn-sm btn-secondary" data-i18n="settings.labels.mcpServerTokenGenerate">Generate</button>
                 <button type="button" id="mcp-server-token-copy" class="btn btn-sm btn-secondary" data-i18n="settings.labels.mcpServerTokenCopy">Copy</button>
               </div>
-              <small class="text-muted" data-i18n="settings.labels.mcpServerTokenDesc">MCP clients send this token with every request; give each client the same one. 32 to 256 letters, digits and - . _ ~ + / =, or a 1Password reference (clients are given the token itself, not the reference). Without a token the MCP server does not start. A change takes effect the next time Monadic Chat starts.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.mcpServerTokenDesc">MCP clients send this token with every request; give each client the same one. 32 to 256 letters, digits and - . _ ~ + / =, or a 1Password reference (clients are given the token itself, not the reference). Without a token the MCP server does not start. A change takes effect the next time Monadic Chat starts.</small>
             </div>
 
           </div>
@@ -758,7 +802,7 @@
           <div class="settings-panel" id="panel-install-options">
             <div class="setting-group">
               <label data-i18n="settings.labels.installLatexTitle" data-container="python_service">LaTeX</label>
-              <small class="text-muted" data-i18n="settings.labels.installLatexDesc">Required for Concept Visualizer</small>
+              <small class="setting-info" popover data-i18n="settings.labels.installLatexDesc">Required for Concept Visualizer</small>
               <div class="checkbox-row" style="margin-top: 8px;">
                 <input type="checkbox" id="install-latex">
                 <label for="install-latex" data-i18n="settings.labels.installLatexItem">Install LaTeX (minimal set for diagrams)</label>
@@ -767,7 +811,7 @@
 
             <div class="setting-group">
               <label data-i18n="settings.labels.installPythonTitle" data-container="python_service">Python Libraries (CPU)</label>
-              <small class="text-muted" data-i18n="settings.labels.installPythonDesc">Pip-installed libraries for Python runtime. Models/datasets are not included.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.installPythonDesc">Pip-installed libraries for Python runtime. Models/datasets are not included.</small>
               <div class="checkbox-row" style="margin-top: 8px;">
                 <input type="checkbox" id="pyopt-nltk">
                 <label for="pyopt-nltk">nltk</label>
@@ -800,7 +844,7 @@
 
             <div class="setting-group">
               <label data-i18n="settings.labels.installMusicTitle" data-container="python_service">Music Analysis</label>
-              <small class="text-muted" data-i18n="settings.labels.installMusicDesc">Required for Music Tutor and Music Analyst. Installs audio analysis libraries (chord detection, tempo/key estimation, etc.).</small>
+              <small class="setting-info" popover data-i18n="settings.labels.installMusicDesc">Required for Music Tutor and Music Analyst. Installs audio analysis libraries (chord detection, tempo/key estimation, etc.).</small>
               <div class="checkbox-row" style="margin-top: 8px;">
                 <input type="checkbox" id="pyopt-librosa">
                 <label for="pyopt-librosa">librosa + madmom</label>
@@ -809,7 +853,7 @@
 
             <div class="setting-group">
               <label data-i18n="settings.labels.installToolsTitle" data-container="python_service">System Tools (CLI)</label>
-              <small class="text-muted" data-i18n="settings.labels.installToolsDesc">OS-level command-line tools available system-wide.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.installToolsDesc">OS-level command-line tools available system-wide.</small>
               <div class="checkbox-row" style="margin-top: 8px;">
                 <input type="checkbox" id="imgopt-imagemagick">
                 <label for="imgopt-imagemagick">ImageMagick (convert/mogrify)</label>
@@ -818,7 +862,7 @@
 
             <div class="setting-group">
               <label data-i18n="settings.labels.installPrivacyTitle" data-container="privacy_service">Name Finder — Additional Languages</label>
-              <small class="text-muted" data-i18n="settings.labels.installPrivacyDesc">English is always enabled. Enable additional languages to find names to hide in messages in other languages. All language models are preinstalled in the Privacy container; changes apply when you save — no rebuild needed.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.installPrivacyDesc">English is always enabled. Enable additional languages to find names to hide in messages in other languages. All language models are preinstalled in the Privacy container; changes apply when you save — no rebuild needed.</small>
               <div id="privacy-langs-extra" style="margin-top: 8px; padding-left: 20px;">
                 <div class="checkbox-row"><input type="checkbox" id="privacy-lang-en" checked disabled><label for="privacy-lang-en">English (en) — always installed</label></div>
                 <div class="checkbox-row"><input type="checkbox" id="privacy-lang-de"><label for="privacy-lang-de">German (de)</label></div>
@@ -834,7 +878,7 @@
 
             <div class="setting-group">
               <label data-i18n="settings.labels.installExtractorTitle" data-container="extractor_service">Library Quality Pack (Docling)</label>
-              <small class="text-muted" data-i18n="settings.labels.installExtractorDesc">Layout-aware PDF extraction with OCR, table structure, and multilingual support. Adds a separate ~3 GB container; Library imports use it when installed.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.installExtractorDesc">Layout-aware PDF extraction with OCR, table structure, and multilingual support. Adds a separate ~3 GB container; Library imports use it when installed.</small>
               <div class="checkbox-row" style="margin-top: 8px;">
                 <input type="checkbox" id="install-extractor-service">
                 <label for="install-extractor-service" data-i18n="settings.labels.installExtractorEnable">Install Library Quality Pack</label>
@@ -927,7 +971,7 @@
 
             <div class="setting-group" id="help-data" data-state="checking">
               <label data-i18n="settings.helpData.title">Help Data</label>
-              <small class="text-muted" data-i18n="settings.helpData.description">Install the bundled documentation, so the AI can read Monadic Chat's manual. No API key is needed to install it.</small>
+              <small class="setting-info" popover data-i18n="settings.helpData.description">Install the bundled documentation, so the AI can read Monadic Chat's manual. No API key is needed to install it.</small>
               <div id="help-data-status" role="status" data-i18n="settings.helpData.checking">Checking Help data...</div>
               <div id="help-data-notice" role="alert" hidden></div>
               <div class="action-btn-group">

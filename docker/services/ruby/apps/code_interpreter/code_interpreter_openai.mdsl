@@ -27,7 +27,7 @@ app "CodeInterpreterOpenAI" do
     presence_penalty 0.2
 
     agents do
-      code_generator model: "gpt-6-sol"
+      code_generator model: "gpt-6.2-sol"
     end
   end
 

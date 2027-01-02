@@ -13,7 +13,7 @@ const { PYTHON_OPTIONS } = require(path.join(ROOT, 'app/install_options.config.j
 const dockerfile = read('docker/services/python/Dockerfile');
 const compose = read('docker/services/python/compose.yml');
 const monadicSh = read('docker/monadic.sh');
-const settings = read('app/settings.html');
+const settings = read('app/settings.html') + read('app/settings-page.js');
 
 describe('Python install options', () => {
   test('are listed', () => {

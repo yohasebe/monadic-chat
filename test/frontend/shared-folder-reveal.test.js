@@ -4,7 +4,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { ROOT_ID_FILE, sharedPathParts, createRevealHandler, showSharedPath } = require('../../app/shared_folder_reveal');
+const { ROOT_ID_FILE, sharedPathParts, createRevealHandler, createOpenHandler } = require('../../app/shared_folder_reveal');
 
 const ROOT_ID = 'a'.repeat(32);
 const appContents = {};
@@ -144,15 +144,21 @@ describe('shared folder reveal', () => {
 });
 
 // The ${SHARED} token and other absolute paths from the app's pages.
-describe('showing an absolute path', () => {
+describe('opening the shared folder itself', () => {
   let root;
   let shell;
-  const show = (p) => showSharedPath(p, { resolveRoot: () => root, fs, shell });
+  const open = (event, more = {}) => createOpenHandler({
+    resolveRoot: () => root,
+    isAppUrl: (url) => url.startsWith('http://localhost:4567/'),
+    isAppSender: (e) => e.sender === appContents,
+    shell,
+    fs,
+    platform: 'darwin',
+    ...more
+  })(event, '/etc');
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'shared-show-'));
-    fs.mkdirSync(path.join(root, 'Tool.app', 'Contents', 'MacOS'), { recursive: true });
-    fs.mkdirSync(path.join(root, 'plain'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'shared-open-'));
     shell = { openPath: jest.fn(async () => ''), showItemInFolder: jest.fn() };
   });
 
@@ -160,29 +166,36 @@ describe('showing an absolute path', () => {
     fs.rmSync(root, { recursive: true, force: true });
   });
 
-  it('opens the shared folder itself', () => {
-    show(root);
-    expect(shell.openPath).toHaveBeenCalledWith(root);
+  it('opens this computer\'s folder, whatever the page sends', async () => {
+    expect(await open(fromApp)).toEqual({ ok: true });
+    expect(shell.openPath.mock.calls).toEqual([[root]]);
+    expect(shell.showItemInFolder).not.toHaveBeenCalled();
   });
 
-  it('only shows any other folder, which could be an app, or file', () => {
-    for (const p of [path.join(root, 'Tool.app'), path.join(root, 'plain'), path.join(root, 'missing.txt'), os.tmpdir()]) show(p);
+  it('says so when the folder does not open', async () => {
+    shell.openPath.mockResolvedValue('no application');
+    expect(await open(fromApp)).toEqual({ ok: false, error: 'no application' });
+  });
+
+  it('opens nothing for another page or another window', async () => {
+    const others = [
+      { sender: appContents, senderFrame: { url: 'https://example.com/' } },
+      { sender: appContents, senderFrame: { url: 'http://localhost:4567/data/page.html' } },
+      { sender: {}, senderFrame: { url: 'http://localhost:4567/' } },
+      { sender: appContents }
+    ];
+    for (const event of others) expect(await open(event)).toEqual({ ok: false, error: 'not from the app' });
     expect(shell.openPath).not.toHaveBeenCalled();
-    expect(shell.showItemInFolder).toHaveBeenCalledTimes(4);
+    expect(shell.showItemInFolder).not.toHaveBeenCalled();
   });
 
-  it('opens the folder it checked, not a path that only reads as it', () => {
-    fs.symlinkSync(path.join(root, 'Tool.app', 'Contents'), path.join(root, 'jump'));
-    show(`${root}/jump/..`); // the system resolves the link first: Tool.app
-    expect(shell.openPath).toHaveBeenCalledWith(root);
-  });
-
-  it('does not open the shared folder when it is a link', () => {
+  it('shows a link in its parent and does not follow it', async () => {
     const link = `${root}-link`;
     fs.symlinkSync(root, link);
     try {
-      showSharedPath(link, { resolveRoot: () => link, fs, shell });
+      expect(await open(fromApp, { resolveRoot: () => link })).toEqual({ ok: true });
       expect(shell.openPath).not.toHaveBeenCalled();
+      expect(shell.showItemInFolder).toHaveBeenCalledWith(link);
     } finally {
       fs.unlinkSync(link);
     }

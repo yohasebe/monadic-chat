@@ -25,7 +25,7 @@ app "ResearchAssistantOpenAI" do
     temperature 0.0
 
     agents do
-      code_generator model: "gpt-6-sol"
+      code_generator model: "gpt-6.2-sol"
     end
   end
 

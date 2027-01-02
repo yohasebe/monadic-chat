@@ -37,6 +37,11 @@ describe('the app window\'s policy on its server\'s responses', () => {
     expect(two['Content-Security-Policy']).toEqual(['sandbox', "frame-ancestors 'self'", 'a', APP_CSP]);
   });
 
+  test('lets the window connect to the app\'s server only', () => {
+    const sources = APP_CSP.split('; ').find((d) => d.startsWith('connect-src ')).split(' ').slice(1);
+    expect(sources.filter((s) => !/^('self'|(http|ws):\/\/(localhost|127\.0\.0\.1):4567)$/.test(s))).toEqual([]);
+  });
+
   test('gives a response without a policy the app\'s alone', () => {
     expect(withAppPolicy({ 'content-type': ['text/html'] }, 'http://127.0.0.1:4567/')['Content-Security-Policy']).toEqual([APP_CSP]);
     expect(withAppPolicy(undefined, 'http://127.0.0.1:4567/')['Content-Security-Policy']).toEqual([APP_CSP]);

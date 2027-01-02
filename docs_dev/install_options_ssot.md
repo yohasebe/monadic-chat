@@ -20,7 +20,8 @@ The language selections are runtime settings: compose passes them to the contain
 | File | What it holds |
 |---|---|
 | `app/install_options.config.js` | The `PYTHON_OPTIONS` entry |
-| `app/settings.html` | The checkbox row, the `pyKeys` table (in-sync / rebuild-needed badge) and the save and load entries |
+| `app/settings.html` | The checkbox row |
+| `app/settings-page.js` | The `pyKeys` table (in-sync / rebuild-needed badge) and the save and load entries |
 | `docker/monadic.sh` | `PY_OPTIONS=( … )`; the read, compare, build-arg and save loops use it |
 | `docker/services/python/Dockerfile` | `ARG PYOPT_X=false` and `RUN if [ "$PYOPT_X" = "true" ] …` |
 | `docker/services/python/compose.yml` | `PYOPT_X: ${PYOPT_X:-false}` under build args |
@@ -35,7 +36,7 @@ The language selections are runtime settings: compose passes them to the contain
 2. In the Dockerfile, add `ARG PYOPT_FOO=false` and a `RUN if [ "$PYOPT_FOO" = "true" ]; then uv pip install --no-cache foo; …; fi` layer.
 3. In `compose.yml`, add `PYOPT_FOO: ${PYOPT_FOO:-false}`.
 4. In `monadic.sh`, append `PYOPT_FOO` to `PY_OPTIONS`.
-5. In `settings.html`, add the checkbox row in its section, the `pyKeys` entry (`PYOPT_FOO: 'pyopt-foo'`) and the save and load entries.
+5. In `settings.html`, add the checkbox row in its section; in `settings-page.js`, the `pyKeys` entry (`PYOPT_FOO: 'pyopt-foo'`) and the save and load entries.
 6. Add translations if the label is translated.
 
 Removing an option is the same list in reverse.

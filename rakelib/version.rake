@@ -175,6 +175,24 @@ def update_version_in_file(file, from_version, to_version)
   end
 end
 
+# The CHANGELOG with its top entry headed "- [Month, Year] to_version", and
+# what was done. The top entry is renamed while its version is unreleased;
+# the entry of a released from_version is history, and the new version gets
+# an entry of its own (the heading only: the items are written for the
+# release, docs_dev/changelog_style.md).
+def changelog_for_version(content, from_version, to_version, month_year, from_released:)
+  heading = "- [#{month_year}] #{to_version}"
+  first, rest = content.split("\n", 2)
+  month, version = first.to_s.strip.match(/\A- \[([^\]]+)\] (\S+)\z/)&.captures
+  if version == to_version
+    ["#{heading}\n#{rest}", "dated the entry of #{to_version} #{month_year}"]
+  elsif version == from_version && month == month_year && !from_released
+    ["#{heading}\n#{rest}", "renamed the entry of #{from_version} to #{to_version}"]
+  else
+    ["#{heading}\n\n#{content}", "added an entry for #{to_version}"]
+  end
+end
+
 desc "Check version number consistency across all relevant files. Verifies that all files have the same version as version.rb"
 task :check_version do
   # Get the current official version
@@ -344,39 +362,12 @@ task :update_version, [:from_version, :to_version] do |_t, args|
   changelog = "./CHANGELOG.md"
   if File.exist?(changelog)
     content = File.read(changelog)
-    unless content.include?("- [#{month_year}] #{to_version}")
-      lines = content.lines
-      
-      # Check if first line contains the current month and from_version.
-      # Renaming that entry is only right while from_version is unreleased;
-      # once it has a release tag, its entry is history and the new version
-      # gets an entry of its own (two releases in one month used to relabel
-      # the first one).
-      first_line = lines[0].strip
-      from_released = system("git", "rev-parse", "-q", "--verify", "refs/tags/v#{from_version}",
-                             out: File::NULL, err: File::NULL)
-      if first_line.include?("[#{month_year}]") && first_line.include?(from_version) && !from_released
-        # Update the version number in the current month's entry
-        if dry_run
-          puts "Would update current month entry in CHANGELOG.md from #{from_version} to #{to_version}#{dry_run_message}"
-        else
-          lines[0] = first_line.gsub(from_version, to_version) + "\n"
-          puts "Updating current month entry in CHANGELOG.md from #{from_version} to #{to_version}"
-          File.write(changelog, lines.join)
-        end
-      else
-        # Create a new entry for the current month
-        if dry_run
-          puts "Would add new entry to CHANGELOG.md for version #{to_version}#{dry_run_message}"
-        else
-          # The heading only: the items are written for the release
-          # (docs_dev/changelog_style.md).
-          new_entry = "- [#{month_year}] #{to_version}\n\n"
-          lines.unshift(new_entry)
-          puts "Adding new entry to CHANGELOG.md for version #{to_version}"
-          File.write(changelog, lines.join)
-        end
-      end
+    from_released = system("git", "rev-parse", "-q", "--verify", "refs/tags/v#{from_version}",
+                           out: File::NULL, err: File::NULL)
+    updated, done = changelog_for_version(content, from_version, to_version, month_year, from_released: from_released)
+    if updated != content
+      puts "CHANGELOG.md: #{done}#{dry_run_message}"
+      File.write(changelog, updated) unless dry_run
     end
   end
   

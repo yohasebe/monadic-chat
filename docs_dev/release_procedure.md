@@ -32,10 +32,9 @@ including `package-lock.json` and `CITATION.cff` (whose `date-released` is set
 to the day the task runs — a release is published on the day it is built).
 `rake check_version` reports any file left behind.
 
-One caveat remains:
-- Its CHANGELOG step *relabels* the current-month top entry rather than adding
-  a new one. If the top entry is an already-published release, restore that
-  heading and add a fresh section above it (see step 2).
+Its CHANGELOG step dates the new version's entry with the current month when it
+is already written, renames this month's top entry when that version has no
+release tag, and adds a heading otherwise.
 
 Anything a release must keep in step belongs in `version_files` in
 `rakelib/version.rake`.

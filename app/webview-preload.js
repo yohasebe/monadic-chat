@@ -130,9 +130,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   zoomReset: () => ipcRenderer.send('zoom-reset'),
   // Reset web UI session
   resetWebUI: () => ipcRenderer.send('reset-web-ui'),
-  // Reveal a path (vocabulary ${TOKEN} target) in the OS file explorer.
-  // Cross-platform via the main-process `shell`. No-op for empty input.
-  revealPath: (p) => { if (p) ipcRenderer.send('reveal-path', String(p)); },
+  // Open the shared folder (the ${SHARED} token) in the OS file explorer.
+  openSharedFolder: () => {
+    if (!isTrustedOrigin()) return Promise.resolve({ ok: false, error: 'not from the app' });
+    return ipcRenderer.invoke('shared-folder-open');
+  },
   // Show an entry of the shared folder (the shared folder page): its path
   // relative to the shared folder and the id the server gave for that folder.
   revealSharedEntry: (rootId, relativePath) => {

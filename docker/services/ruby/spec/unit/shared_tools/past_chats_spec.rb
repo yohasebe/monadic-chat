@@ -32,7 +32,9 @@ RSpec.describe MonadicSharedTools::PastChats do
     Monadic::History::Recall.clear!
     Monadic::History::OutsideText.clear!
     stub_const('CONFIG', {})
-    stub_const('APPS', { 'ChatOpenAI' => double(settings: { provider: 'openai' }) })
+    stub_const('APPS', { 'ChatOpenAI' => double(settings: { provider: 'openai' }), 'MyOwnChat' => double(settings: { provider: 'openai' }),
+                         'MyOwnLocalChat' => double(settings: { provider: 'ollama' }) })
+    allow(MonadicDSL::BuiltInApps).to receive(:include?) { |name| name == 'ChatOpenAI' }
     allow(Monadic::History).to receive(:enabled?).and_return(true)
     allow(Monadic::History::Store).to receive(:default).and_return(store)
     data = { 'messages' => [{ 'role' => 'user', 'text' => 'the harbor' }, { 'role' => 'assistant', 'text' => 'a reply' }],
@@ -56,6 +58,11 @@ RSpec.describe MonadicSharedTools::PastChats do
     session[:messages] << { 'mid' => 'm1', 'role' => 'assistant' }
     consent.receive(session, chat_id: chat, offer_id: offer['offer_id'], request_id: 'req_next', message: { 'mid' => 'm2' },
                              tab: 'tab-1', generation: 1)
+  end
+
+  it 'takes the model asking by the app as it is now, one of the user too' do
+    expect(%w[MyOwnLocalChat MyOwnChat ChatOpenAI].map { |app| described_class.local?({ parameters: { 'app_name' => app } }) })
+      .to eq([true, false, false])
   end
 
   it 'asks the user in place of searching until they press the chip' do

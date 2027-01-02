@@ -17,7 +17,7 @@ The `past_chats` tool group (`history_search`, `history_read`, `lib/monadic/shar
 
 - A search gives numbers, not ids. `history_read` takes a number of a search of the same chat.
 - Only the text of the user's and the assistant's messages is read, a part at a time. `SecretRedactor.redact_values` runs on it when it is given.
-- Chats with a word table are left out. A chat with a message to or from Ollama, or to an app whose provider is not known, is given only to a local model.
+- Chats with a word table are left out. A chat with a message to or from Ollama, or to an app whose provider is not known, is given only to a local model. So is a chat with an app of the user's folder: the same name may have been of another provider when the chat was kept (`MonadicDSL::BuiltInApps`).
 
 ## What Is Kept
 

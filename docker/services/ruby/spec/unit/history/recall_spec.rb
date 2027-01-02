@@ -14,7 +14,7 @@ RSpec.describe Monadic::History::Recall do
   let(:store) { Monadic::History::Store.new(File.join(dir, 'history.sqlite3')) }
   let(:here) { 'chat_here' }
   let(:apps) do
-    { 'ChatOpenAI' => 'openai', 'ChatClaude' => 'anthropic', 'ChatOllama' => 'ollama' }.transform_values do |provider|
+    { 'ChatOpenAI' => 'openai', 'ChatClaude' => 'anthropic', 'ChatOllama' => 'ollama', 'MyOwnChat' => 'openai' }.transform_values do |provider|
       double(settings: { provider: provider })
     end
   end
@@ -22,6 +22,7 @@ RSpec.describe Monadic::History::Recall do
   before do
     described_class.clear!
     stub_const('APPS', apps)
+    allow(MonadicDSL::BuiltInApps).to receive(:include?) { |name| name.to_s.start_with?('Chat') }
   end
 
   after do
@@ -106,6 +107,22 @@ RSpec.describe Monadic::History::Recall do
       keep('chat_mixed', message('user', 'harbor'), message('assistant', 'ok'), message('assistant', 'ok', app_name: 'ChatOllama'))
       keep('chat_gone', message('user', 'harbor'), message('assistant', 'ok'), app: 'NoSuchApp')
       expect(search('harbor')).to eq([])
+    end
+
+    it 'gives a chat with an app of the user to a local model only, in a message too' do
+      keep('chat_own', message('user', 'harbor'), message('assistant', 'ok'), app: 'MyOwnChat')
+      keep('chat_own_later', message('user', 'harbor'), message('assistant', 'ok', app_name: 'MyOwnChat'), day: 2)
+      keep('chat_own_named_later', message('user', 'harbor', app_name: 'ChatOpenAI'), app: 'MyOwnChat', day: 3)
+      expect(search('harbor')).to eq([])
+      numbers = search('harbor', local: true).map { |f| f[:number] }
+      expect(numbers.size).to eq(3)
+      numbers.each { |number| expect { read(number) }.to raise_error(described_class::Refused, /cannot be read/) }
+    end
+
+    it 'goes by the messages where the chat names no app' do
+      keep('chat_unnamed', message('user', 'harbor', app_name: 'ChatOpenAI'), app: nil)
+      keep('chat_unnamed_local', message('user', 'harbor', app_name: 'ChatOllama'), app: nil, day: 2)
+      expect(search('harbor').map { |f| f[:date] }).to eq(['2025-01-01'])
     end
 
     it 'finds chats past those left out' do

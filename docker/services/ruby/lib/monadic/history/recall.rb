@@ -3,6 +3,7 @@
 require_relative 'store'
 require_relative '../utils/secret_redactor'
 require_relative '../second_opinion/targets'
+require_relative '../dsl/built_in_apps'
 
 module Monadic
   module History
@@ -121,22 +122,23 @@ module Monadic
         found
       end
 
-      # Whether the chat was with a local model, or that cannot be told: a
-      # message of an app whose provider is Ollama or not known (the
-      # message's app, or the chat's), answered or not.
+      # Whether the chat was with a local model, or that cannot be told: its
+      # app, or that of a message, answered or not, has Ollama as its
+      # provider, or one that is not known. An app of the user's may have
+      # been of another provider when the chat was kept.
       def local_chat?(payload)
-        chat_app = payload.dig('parameters', 'app_name')
-        Array(payload['messages']).any? do |m|
-          next false unless m.is_a?(Hash) && %w[user assistant].include?(m['role'])
+        chat_app = payload.dig('parameters', 'app_name').to_s
+        said = Array(payload['messages']).select { |m| m.is_a?(Hash) && %w[user assistant].include?(m['role']) }
+        return false if said.empty?
 
-          provider = provider_of(m['app_name'].to_s.empty? ? chat_app : m['app_name'])
-          provider.nil? || provider == LOCAL
-        end
+        names = said.map { |m| m['app_name'].to_s.empty? ? chat_app : m['app_name'] }
+        names << chat_app unless chat_app.empty?
+        names.uniq.any? { |name| [nil, LOCAL].include?(provider_of(name)) }
       end
 
-      # The provider of the app (by any of its names), or nil.
+      # The provider of an app that comes with Monadic Chat, or nil.
       def provider_of(app_name)
-        app_name.to_s.empty? ? nil : Monadic::SecondOpinion::Targets.own(app_name)
+        MonadicDSL::BuiltInApps.include?(app_name) ? Monadic::SecondOpinion::Targets.own(app_name) : nil
       end
 
       # Whether a chat may be given to the model asking.

@@ -41,6 +41,7 @@ require_relative 'shared_tools/speech_file'
 require_relative 'shared_tools/media_creation'
 require_relative 'utils/system_prompt_injector'
 require_relative 'workbench/desk'
+require_relative 'dsl/built_in_apps'
 require_relative 'dsl/configurations'
 require_relative 'dsl/loader'
 require_relative 'dsl/provider_config'
@@ -484,6 +485,7 @@ module MonadicDSL
   # App definition method
   def self.app(name, &block)
     state = AppState.new(name.gsub(/\s+/, ''))
+    BuiltInApps.begun!(state.name)
     # Always store original name as display_name to ensure consistency
     state.settings[:display_name] = name
 
@@ -561,6 +563,7 @@ module MonadicDSL
     puts "After DSL eval: #{state.name}, display_name: #{state.settings[:display_name]}" if defined?(CONFIG) && CONFIG["EXTRA_LOGGING"]
 
     convert_to_class(state)
+    BuiltInApps.defined!(state.name)
     WAITING.delete(state.name)&.each { |waiting_name, waiting_block| app(waiting_name, &waiting_block) }
     state
   end

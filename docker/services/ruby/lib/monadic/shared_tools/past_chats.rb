@@ -53,7 +53,7 @@ module MonadicSharedTools
     # Whether the model of session's chat runs on the user's computer.
     def local?(session)
       params = session[:parameters] || {}
-      Monadic::History::Recall.provider_of(params['app_name'] || params[:app_name]) == Monadic::History::Recall::LOCAL
+      Monadic::SecondOpinion::Targets.own(params['app_name'] || params[:app_name]) == Monadic::History::Recall::LOCAL
     end
 
     def search_text(found)

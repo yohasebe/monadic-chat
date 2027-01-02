@@ -8,6 +8,11 @@
  * - Setup for visualization libraries (mermaid, ABCJS, etc.)
  */
 
+// Browsers and Node.js have these; jsdom does not
+const { TextEncoder, TextDecoder } = require('util');
+global.TextEncoder = TextEncoder;
+global.TextDecoder = TextDecoder;
+
 // Mock global variables and functions needed for tests
 
 // Mock console methods to avoid cluttering test output

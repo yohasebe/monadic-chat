@@ -143,10 +143,12 @@ out.stoppedWhilePreparing = await run(REALTIME, 'slow', async (p) => {
   await p.click('#voice');
   await wait(HELPER_DELAY + 300);
 });
-out.notStarted = await run(BATCH, 'served', () => wait(500), (p) => p.evaluate(() => {
+// The microphone opened, and the recording refused.
+const refused = (p) => p.waitForFunction(() => streams.length > 0 && alerts.at(-1) === 'error', { timeout: 10000 }).catch(() => {});
+out.notStarted = await run(BATCH, 'served', refused, (p) => p.evaluate(() => {
   MediaRecorder.prototype.start = () => { throw new Error('refused'); };
 }));
-out.speechNotStarted = await run(BATCH, 'missing', () => wait(500), (p) => p.select('#model', SPEECH));
+out.speechNotStarted = await run(BATCH, 'missing', refused, (p) => p.select('#model', SPEECH));
 await browser.close();
 server.close();
 console.log(JSON.stringify(out));

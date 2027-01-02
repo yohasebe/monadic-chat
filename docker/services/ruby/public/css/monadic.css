@@ -7450,6 +7450,25 @@ body.side-pane-resizing {
 }
 .work-screen-live-app.is-shown {
   flex: 1 1 12rem;
+  container: work-screen-app / inline-size;
+}
+/* The name keeps its room: the tag beside it goes first (its words are in
+   the name's tip), and the status is read out only. */
+@container work-screen-app (max-width: 18rem) {
+  .work-screen-live-app-apart {
+    display: none;
+  }
+  .work-screen-live-app-title {
+    margin-right: auto;
+  }
+}
+.work-screen-live-bar:has(> .work-screen-live-app.is-shown) > .work-screen-live-status.is-read-out {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .work-screen-live-app-title {
   display: inline-flex;
@@ -7520,7 +7539,9 @@ body.side-pane-resizing {
   resize: none;
 }
 .work-screen-live-bar > .work-screen-live-end {
+  flex: none;
   margin-left: auto;
+  white-space: nowrap;
 }
 .work-screen-live-bar > .work-screen-live-loading {
   display: inline-flex;

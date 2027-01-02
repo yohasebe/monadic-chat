@@ -95,12 +95,12 @@ function updateAppBadges(selectedApp) {
   // Render badges
   var badgeHtml = '';
 
-  badgeHtml += renderToolCategory('always', 'Tools (Always)', alwaysTools);
-  badgeHtml += renderToolCategory('conditional', 'Tools (Conditional)', conditionalTools);
+  badgeHtml += renderToolCategory('always', badgeWord('toolsAlways', 'Tools (Always)'), alwaysTools);
+  badgeHtml += renderToolCategory('conditional', badgeWord('toolsConditional', 'Tools (Conditional)'), conditionalTools);
 
   if (visibleCapabilityBadges.length > 0) {
     badgeHtml += '<div class="badge-category">';
-    badgeHtml += '<span class="badge-category-label">Capabilities:</span>';
+    badgeHtml += '<span class="badge-category-label">' + badgeWord('capabilities', 'Capabilities') + ':</span>';
     badgeHtml += '<div class="badge-container">';
     badgeHtml += visibleCapabilityBadges.map(renderBadge).join('');
     badgeHtml += '</div></div>';
@@ -112,6 +112,12 @@ function updateAppBadges(selectedApp) {
   } else {
     setBaseAppDescription(currentDesc);
   }
+}
+
+// A heading's wording, which follows the interface language.
+function badgeWord(key, fallback) {
+  var word = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.' + key) : fallback;
+  return '<span data-i18n="ui.' + key + '">' + word + '</span>';
 }
 
 /**

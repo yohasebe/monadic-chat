@@ -189,9 +189,13 @@ const shown = (page) => page.evaluate(() => {
     autoSpeech: document.getElementById('check-auto-speech').checked, easySubmit: document.getElementById('check-easy-submit').checked,
     contextSize: document.getElementById('context-size-toggle').checked ? Number(value('context-size')) : null,
     cards: document.querySelectorAll('#discourse .card').length,
+    named: ['model-selected', 'summary-indicators'].map((id) => document.getElementById(id).textContent),
     toolsOf: (document.getElementById('base-app-desc').textContent.match(/tools of (\w+)/) || [])[1], keptApp: kept.app && kept.app.current, penalty: params.presence_penalty ?? null, sent: window.__sent, resets: window.__resets, frames: window.__frames, begun: window.__standIn.at('begun', 0), session: window.__standIn.at('session', {}), serverMessages: window.__standIn.at('messages', []).length
   };
 });
+// The wordings of the question asked before a new chat.
+const asksAbout = (page) => page.evaluate(() => [...document.querySelectorAll('#appChangeConfirmation [data-i18n^="ui.modals."]:not(button)')]
+  .map((el) => el.dataset.i18n.split('.').pop()).join(' '));
 async function open(prepare) {
   const page = await (await browser.createBrowserContext()).newPage();
   const errors = [];
@@ -392,6 +396,7 @@ const CASES = {
     const before = await shown(page);
     // Going on without choosing: asked first, and nothing sent.
     const pressed = {};
+    const words = [];
     for (const way of ['start', 'send', 'ai_user', 'the app shown']) {
       await page.evaluate((id) => {
         window.__frames = [];
@@ -402,14 +407,16 @@ const CASES = {
       }, way);
       await pause(200);
       pressed[way] = await page.evaluate(() => ({ asked: document.getElementById('appChangeConfirmation').open, frames: window.__frames }));
+      words.push(await asksAbout(page));
       await page.evaluate(() => window.MonadicDialog.of(document.getElementById('appChangeConfirmation')).close());
     }
     if (confirmed) await page.evaluate(() => document.getElementById('start').click());
     else await choose(page, 'apps', 'OtherOpenAI');
     pressed.last = await page.evaluate(() => document.getElementById('appChangeConfirmation').open);
+    words.push(await asksAbout(page));
     await page.evaluate(() => document.getElementById('appChangeConfirmed').click());
     await pause(700);
-    return { before, pressed, ...await shown(page), models: await models(page), errors };
+    return { before, pressed, words, ...await shown(page), models: await models(page), errors };
   },
   // The connection made again under an open page with a chat in ChatOpenAI,
   // the session being in another app, or in the same with newer settings.
@@ -451,6 +458,34 @@ const CASES = {
     await choose(page, 'apps', 'OtherOpenAI');
     const asked = await page.evaluate(() => document.getElementById('appChangeConfirmation').open);
     return { ...before, asked, models: await models(page), errors };
+  },
+  // A chat of the app shown, over an effort the user chose, each way.
+  async openedEffort() {
+    const { page, errors } = await open();
+    const named = [];
+    // (the last with a model not there any more and no effort, only to be read)
+    for (const [chosen, kept] of [['high', { reasoning_effort: 'none' }], ['none', { reasoning_effort: 'low' }], ['high', { model: 'gone-model' }]]) {
+      await choose(page, 'reasoning-effort', chosen);
+      await page.evaluate((messages, settings) => {
+        window.__standIn.keep('only-shown', settings.model === 'gone-model');
+        window.__standIn.keep('chat', { settings: { app_name: 'ChatOpenAI', model: params.model, ...settings }, messages, how: 'comes' });
+        window.HistoryPanel.resume('c_1');
+      }, MESSAGES, kept);
+      await pause(1200);
+      const at = await shown(page);
+      named.push([chosen, at.effort, at.named[0].split(' - ')[1], at.named[1]]);
+    }
+    // The interface language changed, and a model whose effort cannot be chosen.
+    const spoken = await page.evaluate(() => {
+      const label = () => document.getElementById('model-selected').textContent;
+      const before = label();
+      webUIi18n.setLanguage('ja');
+      const after = label();
+      document.getElementById('reasoning-effort').disabled = true;
+      window.showModelInUse('OpenAI', 'a-model');
+      return { kept: before === after && before.includes('low'), fixed: label() };
+    });
+    return { named, spoken, errors };
   },
   // The same with a chat of a provider that has no app here, and going on
   // pressed meanwhile and after.

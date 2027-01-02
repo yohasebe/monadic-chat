@@ -966,6 +966,22 @@ describe('WorkScreen', () => {
       expect(bar().hidden).toBe(true);
     });
 
+    test('leaves the room to its name while it is operated: the status is read out, Stop says it, and a notice is shown', async () => {
+      const socket = watching();
+      await drawn(socket);
+      live(socket, 2, running(true));
+      await drawn(socket, { n: 20, streamNo: 2 });
+      const end = root().querySelector('.work-screen-live-end');
+      pointer('pointerdown', 300, 200);
+      expect([status().textContent, end.title]).toEqual(['Operating (Esc to stop)', 'Operating (Esc to stop)']);
+      expect(status().classList.contains('is-read-out')).toBe(true);
+      pointer('pointerup', 300, 200);
+      replying = true;
+      pointer('pointerdown', 300, 200);
+      expect(status().textContent).toContain('reply ends');
+      expect(status().classList.contains('is-read-out')).toBe(false);
+    });
+
     test('is never named over a picture of the page, nor the page over one of it, though its address comes late or not at all', async () => {
       const socket = watching();
       await drawn(socket);

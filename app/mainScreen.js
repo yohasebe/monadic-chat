@@ -606,6 +606,20 @@ function applyControls(data) {
   }
 }
 
+// A click on the server's address copies it. Listened for on the area, and
+// the address kept in the markup: a message added meanwhile makes the area's
+// elements anew.
+htmlOutputElement.addEventListener('click', (event) => {
+  const shown = event.target.closest('.network-url');
+  if (!shown) return;
+  navigator.clipboard.writeText(shown.dataset.address).then(() => {
+    shown.textContent = `✓ ${desktopText('messages.addressCopied') || 'Copied'}`;
+    setTimeout(() => {
+      htmlOutputElement.querySelectorAll('.network-url').forEach((el) => { el.textContent = el.dataset.address; });
+    }, 1000);
+  }).catch((e) => console.warn('Could not copy the address:', e && e.message));
+});
+
 // Show the server's address once per start
 function showNetworkUrl(data) {
   if (!networkUrlDisplayed && data && data.localIP) {
@@ -613,8 +627,7 @@ function showNetworkUrl(data) {
 
     const networkUrl = `http://${data.localIP}:4567`;
     const availableAt = desktopText('messages.systemAvailableAt') || 'System available at';
-    const copied = escapeHTML(desktopText('messages.addressCopied') || 'Copied');
-    const urlMessage = `<p><i class="fa-solid fa-laptop" style="color:#66ccff;"></i> <span data-i18n-key="messages.systemAvailableAt">${availableAt}</span>: <span class="network-url" onclick="navigator.clipboard.writeText('${networkUrl}').then(() => { this.textContent = '✓ ${copied}'; setTimeout(() => { this.innerHTML = '${networkUrl}'; }, 1000); })" style="cursor:pointer; text-decoration:underline; color:#66ccff;">${networkUrl}</span></p>`;
+    const urlMessage = `<p><i class="fa-solid fa-laptop" style="color:#66ccff;"></i> <span data-i18n-key="messages.systemAvailableAt">${availableAt}</span>: <span class="network-url" data-address="${networkUrl}" style="cursor:pointer; text-decoration:underline; color:#66ccff;">${networkUrl}</span></p>`;
 
     // Write directly to HTML output instead of going through writeToScreen
     htmlOutputElement.innerHTML += urlMessage + '\n';

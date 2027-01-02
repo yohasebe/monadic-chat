@@ -29,7 +29,7 @@ const COMPONENTS = JSON.parse(fs.readFileSync(path.join(__dirname, '../fixtures/
 const TABLE = JSON.parse(fs.readFileSync(path.join(__dirname, '../fixtures/button-exceptions.json'), 'utf8'));
 const KINDS = /\bbtn-(primary|secondary|danger|warning|tool|link)\b/;
 const SHARED_FILES = FILES.map((file) => path.join(ROOT, file))
-  .concat(['index.html', 'settings.html', 'main.js'].map((file) => path.join(__dirname, '../../app', file)));
+  .concat(['index.html', 'settings.html', 'settings-page.js', 'main.js'].map((file) => path.join(__dirname, '../../app', file)));
 const sharedButtons = () => SHARED_FILES.flatMap((file) => {
   const text = fs.readFileSync(file, 'utf8');
   // A button's whole class list as written (a list with its kind chosen

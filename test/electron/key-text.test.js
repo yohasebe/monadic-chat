@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const page = fs.readFileSync(path.join(__dirname, '../../app/settings.html'), 'utf8');
+const page = ['settings.html', 'settings-page.js'].map((file) => fs.readFileSync(path.join(__dirname, '../../app', file), 'utf8')).join('\n');
 const source = page.match(/const keyText = (\(value\) => .*);\n/)[1];
 const keyText = new Function(`return ${source}`)();
 

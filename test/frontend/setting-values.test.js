@@ -7,7 +7,7 @@ describe('a setting that is off unless turned on', () => {
     const { offUnlessTrue } = require('../../app/setting_values.js');
     expect(['true', ' TRUE ', true].map(offUnlessTrue)).toEqual([true, true, true]);
     expect([undefined, null, '', 'false', 'yes'].map(offUnlessTrue)).toEqual([false, false, false, false, false]);
-    const html = fs.readFileSync(path.join(__dirname, '../../app/settings.html'), 'utf8');
+    const html = ['settings.html', 'settings-page.js'].map((file) => fs.readFileSync(path.join(__dirname, '../../app', file), 'utf8')).join('\n');
     expect(html).toContain("document.getElementById('history-in-chats').checked = window.settingValues.offUnlessTrue(data.HISTORY_IN_CHATS);");
     expect(html).toContain("HISTORY_IN_CHATS: document.getElementById('history-in-chats').checked");
   });
@@ -20,7 +20,7 @@ describe('a setting that is on unless turned off', () => {
   });
 
   it('is shown and saved by the settings window through the same reading', () => {
-    const html = fs.readFileSync(path.join(__dirname, '../../app/settings.html'), 'utf8');
+    const html = ['settings.html', 'settings-page.js'].map((file) => fs.readFileSync(path.join(__dirname, '../../app', file), 'utf8')).join('\n');
     expect(html).toContain('<script src="./setting_values.js"></script>');
     for (const [key, id] of [['LIBRARY_IN_CHATS', 'library-in-chats'], ['WEB_SEARCH_IN_CHATS', 'web-search-in-chats'], ['WIKIPEDIA_IN_CHATS', 'wikipedia-in-chats'], ['SECOND_OPINION_IN_CHATS', 'second-opinion-in-chats'], ['BACKGROUND_REPLY_NOTIFICATIONS', 'background-reply-notifications']]) {
       expect(html).toContain(`document.getElementById('${id}').checked = window.settingValues.onUnlessFalse(data.${key});`);

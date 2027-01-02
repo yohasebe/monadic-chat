@@ -98,10 +98,10 @@ Every app also gets the shared-folder file tools: `MonadicDSL.inject_file_operat
 
 `ws-vocabulary-handler.js` walks the rendered message, inline `<code>` included:
 
-- `decorate`: keeps `${TOKEN}` in a `.vocab-token` span with the value as a tooltip. Clicking it calls `window.electronAPI.revealPath` in the Electron app, or copies the value in a browser.
+- `decorate`: keeps `${TOKEN}` in a `.vocab-token` span with the value as a tooltip. Clicking it calls `window.electronAPI.openSharedFolder` in the Electron app, or copies the value in a browser.
 - `expand`: replaces the token with its value in a `.vocab-value` span (not clickable).
 
-`ipcMain('reveal-path')` in `app/main.js` maps `/monadic/data` to the host shared folder, opens the shared folder itself, and shows anything else in its parent folder.
+`shared-folder-open` in `app/main.js` opens this computer's shared folder for the app's own page; the page names no path.
 
 ## Files
 

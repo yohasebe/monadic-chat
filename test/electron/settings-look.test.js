@@ -5,10 +5,10 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const page = fs.readFileSync(path.join(ROOT, 'app', 'settings.html'), 'utf8');
+const script = fs.readFileSync(path.join(ROOT, 'app', 'settings-page.js'), 'utf8');
+const page = fs.readFileSync(path.join(ROOT, 'app', 'settings.html'), 'utf8') + script;
 const main = fs.readFileSync(path.join(ROOT, 'app', 'main.js'), 'utf8');
 const style = page.slice(page.indexOf('<style>'), page.indexOf('</style>'));
-const script = page.slice(page.lastIndexOf('<script>'));
 const ruleOf = (selector) => {
   const at = style.indexOf(selector + ' {');
   return at < 0 ? '' : style.slice(at, style.indexOf('}', at));

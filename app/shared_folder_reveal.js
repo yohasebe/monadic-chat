@@ -233,28 +233,25 @@ async function trashOne(first, rootId, relative, deps) {
   }
 }
 
-// Shows an absolute path from the app's pages (the ${SHARED} token and the
-// like). Only the shared folder itself, a real folder and not a link, is
-// opened; anything else, a folder too, is shown in its parent, for the same
-// reason as above. deps: { resolveRoot, fs, shell }
-function showSharedPath(target, deps) {
-  let root = null;
-  try {
-    const candidate = deps.resolveRoot();
-    if (path.resolve(target) === path.resolve(candidate)) {
-      const stat = deps.fs.lstatSync(candidate);
-      if (stat.isDirectory() && !stat.isSymbolicLink()) root = candidate;
+// Opens the shared folder itself (the ${SHARED} token in a message). The page
+// names no path: the folder is this computer's. It is opened when it is a
+// real folder; a link is shown in its parent, never followed.
+// deps: as for createRevealHandler
+function createOpenHandler(deps) {
+  return async function open(event) {
+    try {
+      if (!checkSender(event, deps)) return { ok: false, error: 'not from the app' };
+      const root = deps.resolveRoot();
+      if (!deps.fs.lstatSync(root).isDirectory()) {
+        deps.shell.showItemInFolder(root);
+        return { ok: true };
+      }
+      const problem = await deps.shell.openPath(root);
+      return problem ? { ok: false, error: problem } : { ok: true };
+    } catch (err) {
+      return { ok: false, error: (err && err.code) || 'failed' };
     }
-  } catch (_) {
-    root = null;
-  }
-  if (root) {
-    // The folder checked, not the path given: "root/link/.." reads as the
-    // root but the system would follow the link before the "..".
-    deps.shell.openPath(root);
-  } else {
-    deps.shell.showItemInFolder(target);
-  }
+  };
 }
 
-module.exports = { ROOT_ID_FILE, APP_PAGE_PATH, MAX_TRASH, NO_ANSWER, sharedPathParts, createRevealHandler, createTrashHandler, showSharedPath };
+module.exports = { ROOT_ID_FILE, APP_PAGE_PATH, MAX_TRASH, NO_ANSWER, sharedPathParts, createRevealHandler, createTrashHandler, createOpenHandler };

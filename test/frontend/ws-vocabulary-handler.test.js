@@ -121,12 +121,12 @@ describe('WsVocabularyHandler.decorateTokens — expand mode', () => {
 });
 
 describe('WsVocabularyHandler click action', () => {
-  it('calls electronAPI.revealPath with the resolved path when in Electron', () => {
-    const revealPath = jest.fn();
-    window.electronAPI = { revealPath };
+  it('opens the shared folder, naming no path, when in Electron', () => {
+    const openSharedFolder = jest.fn();
+    window.electronAPI = { openSharedFolder };
     const root = decorate('<p>${SHARED}/x</p>');
     root.querySelector('span.vocab-token').click();
-    expect(revealPath).toHaveBeenCalledWith(SHARED_PATH);
+    expect(openSharedFolder).toHaveBeenCalledWith();
     delete window.electronAPI;
   });
 
@@ -140,11 +140,11 @@ describe('WsVocabularyHandler click action', () => {
   });
 
   it('does not trigger reveal/clipboard when an expand .vocab-value is clicked', () => {
-    const revealPath = jest.fn();
-    window.electronAPI = { revealPath };
+    const openSharedFolder = jest.fn();
+    window.electronAPI = { openSharedFolder };
     const root = decorate('<p>${TODAY}</p>', { TODAY: { value: '2026-05-31', display: 'expand' } });
     root.querySelector('span.vocab-value').click();
-    expect(revealPath).not.toHaveBeenCalled();
+    expect(openSharedFolder).not.toHaveBeenCalled();
     delete window.electronAPI;
   });
 });

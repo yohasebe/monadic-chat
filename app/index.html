@@ -2,6 +2,7 @@
 <html>
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <script src="window-theme.js"></script>
   <title>Monadic Chat Console</title>
     <link rel="stylesheet" href="vendor/inter/inter.css">
@@ -277,82 +278,12 @@
     <button id="settings" type="button" class="btn btn-sm btn-secondary" data-i18n="ui.settings"><i class="fa-solid fa-sliders"></i> <span>Settings</span></button>
     <button id="exit" type="button" class="btn btn-sm btn-secondary" data-i18n="ui.quit"><i class="fa-solid fa-xmark"></i> <span>Quit</span></button>
   </div>
-  <script>
-    // Disable Cmd/Ctrl+A in the main window
-    document.addEventListener('keydown', function(event) {
-      // Check if Cmd (macOS) or Ctrl (Windows/Linux) is pressed with A
-      if ((event.metaKey || event.ctrlKey) && event.key === 'a') {
-        // Prevent the default select all behavior
-        event.preventDefault();
-        event.stopPropagation();
-        console.log('Cmd/Ctrl+A was disabled in the main window');
-      }
-    }, true);
-
-    const messageWrapper = document.querySelector('.message-wrapper');
-    const messages = document.getElementById('messages');
-    const output = document.getElementById('output');
-    const divider = document.getElementById('divider');
-    let isDragging = false;
-
-    // Function to set initial heights based on a ratio
-    function setInitialHeights(ratio) {
-      const wrapperHeight = messageWrapper.clientHeight - divider.offsetHeight;
-      const messagesHeight = wrapperHeight * ratio;
-      const outputHeight = wrapperHeight - messagesHeight;
-      messages.style.height = `${messagesHeight}px`;
-      output.style.height = `${outputHeight}px`;
-    }
-
-    // Set the initial ratio
-    setInitialHeights(0.75); // Adjust this value to your preferred starting ratio
-
-    // Add the draggable functionality
-    divider.addEventListener('mousedown', function(e) {
-      isDragging = true;
-      e.preventDefault(); // Prevent text selection during drag
-    });
-
-    document.addEventListener('mousemove', function(e) {
-      if (!isDragging) return;
-      const totalHeight = messageWrapper.clientHeight - divider.offsetHeight;
-      const messagesHeight = e.clientY - messageWrapper.offsetTop - divider.offsetHeight / 2;
-      const outputHeight = totalHeight - messagesHeight;
-      messages.style.height = `${messagesHeight}px`;
-      output.style.height = `${outputHeight}px`;
-    });
-
-    document.addEventListener('mouseup', function(e) {
-      isDragging = false;
-    });
-
-    // Adjust the heights on window resize
-    window.addEventListener('resize', function() {
-      const currentRatio = messages.offsetHeight / (messages.offsetHeight + output.offsetHeight);
-      setInitialHeights(currentRatio);
-    });
-  </script>
+  <script src="console-layout.js"></script>
     <!-- Use browser-friendly i18n (no Node require) -->
     <script src="webUITranslations.js"></script>
     <!-- Updater UI helpers (exposes window.MonadicUpdateUI); loaded before mainScreen.js -->
     <script src="update-ui.js"></script>
     <script src="mainScreen.js"></script>
-    <script>
-      // Initialize i18n for message re-translation (guarded)
-      (function(){
-        try {
-          if (typeof window.i18n === 'undefined' && typeof I18n !== 'undefined') {
-            window.i18n = new I18n();
-          }
-          // Set initial language from cookie
-          const m = document.cookie && document.cookie.match(/ui-language=([^;]+)/);
-          if (m && m[1] && window.i18n && typeof window.i18n.setLanguage === 'function') {
-            window.i18n.setLanguage(m[1]);
-          }
-        } catch (e) {
-          console.warn('i18n init skipped:', e && e.message);
-        }
-      })();
-    </script>
+    <script src="console-language.js"></script>
 </body>
 </html>

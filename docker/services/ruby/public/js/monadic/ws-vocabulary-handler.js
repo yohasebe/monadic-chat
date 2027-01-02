@@ -19,8 +19,8 @@
 // (on the DOM) sidesteps the backtick-escape that suppresses backend output.
 //
 // Click (decorate spans only): in the Electron app,
-// `window.electronAPI.revealPath` opens the path in Finder/Explorer/file-manager
-// (cross-platform via the main-process `shell`). In a plain browser there is no
+// `window.electronAPI.openSharedFolder` opens the shared folder, the one path a
+// token stands for (main process `shell`). In a plain browser there is no
 // Electron bridge, so we fall back to copying the resolved path to the
 // clipboard. Expand (.vocab-value) spans are plain text and not clickable.
 (function () {
@@ -157,8 +157,8 @@
     var path = el.getAttribute("data-vocab-path");
     if (!path) return;
     var api = typeof window !== "undefined" ? window.electronAPI : null;
-    if (api && typeof api.revealPath === "function") {
-      api.revealPath(path);
+    if (api && typeof api.openSharedFolder === "function") {
+      api.openSharedFolder();
       return;
     }
     // Browser fallback: copy the resolved path.

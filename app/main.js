@@ -23,7 +23,8 @@ const sharedDocument = require('./shared_document');
 const { mcpNotStarted } = require('./mcp_token');
 const { createSecretDelivery, sharePreparation } = require('./secret_delivery');
 const browserEntry = require('./browser_entry');
-const { createRevealHandler, createTrashHandler, showSharedPath, NO_ANSWER } = require('./shared_folder_reveal');
+const { createOpenHandler, createRevealHandler, createTrashHandler, NO_ANSWER } = require('./shared_folder_reveal');
+const { mayCommand } = require('./window_commands');
 const { copyAddressItems } = require('./context_menu_copy');
 const { createPullProgress } = require('./pull_progress');
 const { statusAfterClose } = require('./command_status');
@@ -169,7 +170,7 @@ const APP_CSP = [
   "style-src-elem 'self' 'unsafe-inline' http://localhost:4567 http://127.0.0.1:4567",
   "font-src 'self' data: http://localhost:4567 http://127.0.0.1:4567",
   "img-src 'self' data: blob: http://localhost:4567 http://127.0.0.1:4567",
-  "connect-src 'self' ws://localhost:4567 ws://127.0.0.1:4567 http://localhost:4567 http://127.0.0.1:4567 https://paulrosen.github.io",
+  "connect-src 'self' ws://localhost:4567 ws://127.0.0.1:4567 http://localhost:4567 http://127.0.0.1:4567",
   "media-src 'self' data: blob: http://localhost:4567 http://127.0.0.1:4567",
   "worker-src 'self' blob: http://localhost:4567 http://127.0.0.1:4567",
   "child-src 'self' blob: http://localhost:4567 http://127.0.0.1:4567",
@@ -356,7 +357,7 @@ function openWebViewWindow(url, forceReload = false) {
       webviewWindow.webContents.executeJavaScript(`
         try { window.localStorage.setItem("setting:ui-language", ${JSON.stringify(uiLanguage)}); } catch (_) { /* English */ }
         if (window.webUIi18n) {
-          window.webUIi18n.setLanguage('${uiLanguage}');
+          window.webUIi18n.setLanguage(${JSON.stringify(uiLanguage)});
         }
       `);
     }
@@ -1722,7 +1723,11 @@ function initializeApp() {
     updateApplicationMenu();
     updateTrayMenu();
 
-    ipcMain.on('command', async (_event, command) => {
+    ipcMain.on('command', async (event, command) => {
+      if (!mayCommand(event, command, {
+        console: { window: mainWindow, file: path.join(__dirname, 'index.html') },
+        settings: { window: settingsWindow, file: path.join(__dirname, 'settings.html') }
+      })) return;
       try {
         switch (command) {
           case 'start': {
@@ -1860,16 +1865,10 @@ function initializeApp() {
             break;
           // Document DB commands
           case 'import-db':
-            openMainWindow();
-            dockerManager.runCommand('import-db',
-              formatMessage(null, 'messages.importingDocumentDB'),
-              'Importing', 'Stopped');
+            await importDocumentDB();
             break;
           case 'export-db':
-            openMainWindow();
-            dockerManager.runCommand('export-db',
-              formatMessage(null, 'messages.exportingDocumentDB'),
-              'Exporting', 'Stopped');
+            await exportDocumentDB();
             break;
         }
       } catch (error) {
@@ -2720,127 +2719,12 @@ function updateApplicationMenu() {
           },
           {
             label: i18n.t('menu.importDocumentDB'),
-            click: async () => {
-              // Importing wipes the qdrant volume and replaces it with the
-              // contents of the tarball — irreversible. Confirm before
-              // proceeding so an accidental click does not destroy the
-              // user's saved conversations and PDFs.
-              const result = await dialog.showMessageBox(mainWindow, {
-                type: 'warning',
-                buttons: [i18n.t('dialogs.importDbContinue'), i18n.t('dialogs.cancel')],
-                defaultId: 1,
-                cancelId: 1,
-                noLink: true,
-                title: i18n.t('dialogs.importDbConfirmTitle'),
-                message: i18n.t('dialogs.importDbConfirmMessage'),
-                detail: i18n.t('dialogs.importDbConfirmDetail'),
-                icon: path.join(iconDir, 'app-icon.png')
-              });
-              if (result.response !== 0) return;
-
-              // Detect which file is present. Prefer the encrypted form
-              // when it exists so users do not accidentally import an
-              // older plaintext copy left behind from a previous export.
-              const dataDir = path.join(os.homedir(), 'monadic', 'data');
-              const plainPath = path.join(dataDir, 'monadic-qdrant.tar.gz');
-              const encPath = plainPath + '.enc';
-              const hasEnc = fs.existsSync(encPath);
-              const hasPlain = fs.existsSync(plainPath);
-              if (!hasEnc && !hasPlain) {
-                dialog.showErrorBox(i18n.t('dialogs.error'), i18n.t('dialogs.documentDbNotFound'));
-                return;
-              }
-
-              let createdTempPlain = false;
-              if (hasEnc) {
-                const passphrase = await promptPassphrase(mainWindow, {
-                  title: i18n.t('dialogs.importDbPassphraseTitle'),
-                  hint: i18n.t('dialogs.importDbPassphraseHint'),
-                  confirmRequired: false
-                });
-                if (passphrase === null) return;
-                openMainWindow();
-                writeToScreen(formatMessage(null, 'dialogs.importDbDecryptingMessage'));
-                try {
-                  await decryptDbImport(encPath, plainPath, passphrase);
-                  createdTempPlain = true;
-                } catch (err) {
-                  writeToScreen('[ERROR]: ' + (err && err.message ? err.message : i18n.t('dialogs.importDbDecryptFailed')));
-                  return;
-                }
-              }
-
-              openMainWindow();
-              try {
-                await dockerManager.runCommand('import-db', formatMessage(null, 'messages.importingDocumentDB'), 'Importing', 'Stopped');
-              } finally {
-                // Remove the temporary decrypted tarball regardless of
-                // whether the import succeeded — the qdrant volume has
-                // already been wiped by monadic.sh, so leaving the
-                // plaintext on disk only widens the leak surface.
-                if (createdTempPlain) {
-                  try { fs.unlinkSync(plainPath); } catch (_) { /* ignore */ }
-                }
-              }
-            },
+            click: () => importDocumentDB(),
             enabled: currentStatus === 'Stopped' && metRequirements
           },
           {
             label: i18n.t('menu.exportDocumentDB'),
-            click: async () => {
-              // The plain export contains every saved conversation and
-              // PDF in plaintext. Strongly steer the
-              // user toward the encrypted variant; "Export Plain" is
-              // still available but explicit.
-              const result = await dialog.showMessageBox(mainWindow, {
-                type: 'warning',
-                buttons: [
-                  i18n.t('dialogs.exportDbEncrypted'),
-                  i18n.t('dialogs.exportDbPlain'),
-                  i18n.t('dialogs.cancel')
-                ],
-                defaultId: 0,
-                cancelId: 2,
-                noLink: true,
-                title: i18n.t('dialogs.exportDbConfirmTitle'),
-                message: i18n.t('dialogs.exportDbConfirmMessage'),
-                detail: i18n.t('dialogs.exportDbConfirmDetail'),
-                icon: path.join(iconDir, 'app-icon.png')
-              });
-              if (result.response === 2) return;
-
-              const encrypt = (result.response === 0);
-              let passphrase = null;
-              if (encrypt) {
-                passphrase = await promptPassphrase(mainWindow, {
-                  title: i18n.t('dialogs.exportDbPassphraseTitle'),
-                  hint: i18n.t('dialogs.exportDbPassphraseHint'),
-                  confirmRequired: true
-                });
-                if (passphrase === null) return;
-              }
-
-              // Run the plain export first; encrypt as a post-process.
-              await dockerManager.runCommand('export-db', formatMessage(null, 'messages.exportingDocumentDB'), 'Exporting', 'Stopped');
-
-              if (encrypt) {
-                const dataDir = path.join(os.homedir(), 'monadic', 'data');
-                const plainPath = path.join(dataDir, 'monadic-qdrant.tar.gz');
-                const encPath = plainPath + '.enc';
-                if (!fs.existsSync(plainPath)) return; // export already failed; success message logic in monadic.sh
-                writeToScreen(formatMessage(null, 'dialogs.exportDbEncryptingMessage'));
-                try {
-                  await encryptDbExport(plainPath, encPath, passphrase);
-                  // Remove the plaintext tarball so the encrypted file
-                  // is the only artifact left on disk.
-                  try { fs.unlinkSync(plainPath); } catch (_) { /* ignore */ }
-                  writeToScreen('[HTML]: <p>' + i18n.t('dialogs.exportDbEncryptedSuccess') + '</p><hr />');
-                } catch (err) {
-                  writeToScreen('[HTML]: <p>' + i18n.t('dialogs.exportDbEncryptedFailed')
-                    + ' (' + (err && err.message ? err.message : 'unknown') + ')</p><hr />');
-                }
-              }
-            },
+            click: () => exportDocumentDB(),
             enabled: currentStatus === 'Stopped' && metRequirements
           }
       ]
@@ -3080,18 +2964,10 @@ ipcMain.handle('get-translations', async (_e, lang) => {
     const fs = require('fs');
     const path = require('path');
     const baseDir = path.join(__dirname, 'translations');
-    const safeLang = (lang || 'en').toLowerCase();
-    const candidate = path.join(baseDir, `${safeLang}.json`);
-    const fallback = path.join(baseDir, `en.json`);
-    let data = null;
-    if (fs.existsSync(candidate)) {
-      data = JSON.parse(fs.readFileSync(candidate, 'utf8'));
-    } else if (fs.existsSync(fallback)) {
-      data = JSON.parse(fs.readFileSync(fallback, 'utf8'));
-    } else {
-      return {};
-    }
-    return data || {};
+    // One of the files there, never a path made from what was sent
+    const file = `${String(lang || 'en').toLowerCase()}.json`;
+    const known = fs.readdirSync(baseDir).includes(file) ? file : 'en.json';
+    return JSON.parse(fs.readFileSync(path.join(baseDir, known), 'utf8')) || {};
   } catch (err) {
     console.error('Failed to load translations:', err);
     return {};
@@ -3125,7 +3001,6 @@ function createMainWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.js'),
-      contentSecurityPolicy: "default-src 'self' http://localhost:4567 http://127.0.0.1:4567; style-src 'self' 'unsafe-inline' http://localhost:4567 http://127.0.0.1:4567; font-src 'self' data: http://localhost:4567 http://127.0.0.1:4567; script-src 'self' 'unsafe-inline' http://localhost:4567 http://127.0.0.1:4567; connect-src 'self' http://localhost:4567 ws://localhost:4567 http://127.0.0.1:4567 ws://127.0.0.1:4567 https://raw.githubusercontent.com; img-src 'self' data: http://localhost:4567 http://127.0.0.1:4567; worker-src 'self';",
       devTools: !app.isPackaged, // Only enable DevTools in development
       spellcheck: false // Disable spellcheck to avoid IMKit related errors
     },
@@ -3184,7 +3059,7 @@ function createMainWindow() {
     
     // Set cookies
     mainWindow.webContents.executeJavaScript(`
-      document.cookie = "ui-language=${interfaceLanguage}; path=/; max-age=31536000";
+      document.cookie = ${JSON.stringify(`ui-language=${encodeURIComponent(interfaceLanguage)}; path=/; max-age=31536000`)};
     `);
     
     // Send opening message if just launched
@@ -3493,8 +3368,7 @@ function openSettingsWindow(category = null) {
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
-        preload: path.join(__dirname, 'preload.js'),
-        contentSecurityPolicy: "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; worker-src 'self';"
+        preload: path.join(__dirname, 'preload.js')
       }
     });
 
@@ -3508,16 +3382,16 @@ function openSettingsWindow(category = null) {
         const envConfig = readEnvFile(envPath);
         const uiLanguage = envConfig.UI_LANGUAGE || 'en';
         settingsWindow.webContents.executeJavaScript(`
-          document.cookie = "ui-language=${uiLanguage}; path=/; max-age=31536000";
+          document.cookie = ${JSON.stringify(`ui-language=${encodeURIComponent(uiLanguage)}; path=/; max-age=31536000`)};
           if (typeof settingsI18n !== 'undefined') {
-            settingsI18n.setLanguage('${uiLanguage}');
+            settingsI18n.setLanguage(${JSON.stringify(uiLanguage)});
           }
         `);
       }
       // Navigate to a specific category tab if requested
       if (category) {
         settingsWindow.webContents.executeJavaScript(
-          `document.querySelector('[data-category="${category}"]')?.click();`
+          `document.querySelector(${JSON.stringify(`[data-category="${category}"]`)})?.click();`
         );
       }
     });
@@ -3558,7 +3432,7 @@ function openSettingsWindow(category = null) {
     // Navigate to a specific category tab if requested
     if (category) {
       settingsWindow.webContents.executeJavaScript(
-        `document.querySelector('[data-category="${category}"]')?.click();`
+        `document.querySelector(${JSON.stringify(`[data-category="${category}"]`)})?.click();`
       );
     }
   }
@@ -4066,6 +3940,129 @@ function loadSettings() {
   return envPath ? readEnvFile(envPath) : {};
 }
 
+// Actions menu and settings window: replaces the Library with an exported
+// file, asked first; an encrypted file is opened with its passphrase.
+async function importDocumentDB() {
+  if (currentStatus !== 'Stopped') return;
+  openMainWindow();
+  // Replaces the saved conversations and PDFs for good.
+  const result = await dialog.showMessageBox(mainWindow, {
+    type: 'warning',
+    buttons: [i18n.t('dialogs.importDbContinue'), i18n.t('dialogs.cancel')],
+    defaultId: 1,
+    cancelId: 1,
+    noLink: true,
+    title: i18n.t('dialogs.importDbConfirmTitle'),
+    message: i18n.t('dialogs.importDbConfirmMessage'),
+    detail: i18n.t('dialogs.importDbConfirmDetail'),
+    icon: path.join(iconDir, 'app-icon.png')
+  });
+  if (result.response !== 0) return;
+
+  // Detect which file is present. Prefer the encrypted form
+  // when it exists so users do not accidentally import an
+  // older plaintext copy left behind from a previous export.
+  const dataDir = path.join(os.homedir(), 'monadic', 'data');
+  const plainPath = path.join(dataDir, 'monadic-qdrant.tar.gz');
+  const encPath = plainPath + '.enc';
+  const hasEnc = fs.existsSync(encPath);
+  const hasPlain = fs.existsSync(plainPath);
+  if (!hasEnc && !hasPlain) {
+    dialog.showErrorBox(i18n.t('dialogs.error'), i18n.t('dialogs.documentDbNotFound'));
+    return;
+  }
+
+  let createdTempPlain = false;
+  if (hasEnc) {
+    const passphrase = await promptPassphrase(mainWindow, {
+      title: i18n.t('dialogs.importDbPassphraseTitle'),
+      hint: i18n.t('dialogs.importDbPassphraseHint'),
+      confirmRequired: false
+    });
+    if (passphrase === null) return;
+    openMainWindow();
+    writeToScreen(formatMessage(null, 'dialogs.importDbDecryptingMessage'));
+    try {
+      await decryptDbImport(encPath, plainPath, passphrase);
+      createdTempPlain = true;
+    } catch (err) {
+      writeToScreen('[ERROR]: ' + (err && err.message ? err.message : i18n.t('dialogs.importDbDecryptFailed')));
+      return;
+    }
+  }
+
+  openMainWindow();
+  try {
+    if (currentStatus !== 'Stopped') return; // started while the questions were open
+    await dockerManager.runCommand('import-db', formatMessage(null, 'messages.importingDocumentDB'), 'Importing', 'Stopped');
+  } finally {
+    // The decrypted file is not left on the disk, imported or not.
+    if (createdTempPlain) {
+      try { fs.unlinkSync(plainPath); } catch (_) { /* ignore */ }
+    }
+  }
+}
+
+// Actions menu and settings window: writes the Library to the shared folder,
+// encrypted or plain as the user chooses.
+async function exportDocumentDB() {
+  if (currentStatus !== 'Stopped') return;
+  openMainWindow();
+  // The plain export contains every saved conversation and
+  // PDF in plaintext. Strongly steer the
+  // user toward the encrypted variant; "Export Plain" is
+  // still available but explicit.
+  const result = await dialog.showMessageBox(mainWindow, {
+    type: 'warning',
+    buttons: [
+      i18n.t('dialogs.exportDbEncrypted'),
+      i18n.t('dialogs.exportDbPlain'),
+      i18n.t('dialogs.cancel')
+    ],
+    defaultId: 0,
+    cancelId: 2,
+    noLink: true,
+    title: i18n.t('dialogs.exportDbConfirmTitle'),
+    message: i18n.t('dialogs.exportDbConfirmMessage'),
+    detail: i18n.t('dialogs.exportDbConfirmDetail'),
+    icon: path.join(iconDir, 'app-icon.png')
+  });
+  if (result.response === 2) return;
+
+  const encrypt = (result.response === 0);
+  let passphrase = null;
+  if (encrypt) {
+    passphrase = await promptPassphrase(mainWindow, {
+      title: i18n.t('dialogs.exportDbPassphraseTitle'),
+      hint: i18n.t('dialogs.exportDbPassphraseHint'),
+      confirmRequired: true
+    });
+    if (passphrase === null) return;
+  }
+
+  // Run the plain export first; encrypt as a post-process.
+  if (currentStatus !== 'Stopped') return; // started while the questions were open
+  await dockerManager.runCommand('export-db', formatMessage(null, 'messages.exportingDocumentDB'), 'Exporting', 'Stopped');
+
+  if (encrypt) {
+    const dataDir = path.join(os.homedir(), 'monadic', 'data');
+    const plainPath = path.join(dataDir, 'monadic-qdrant.tar.gz');
+    const encPath = plainPath + '.enc';
+    if (!fs.existsSync(plainPath)) return; // export already failed; success message logic in monadic.sh
+    writeToScreen(formatMessage(null, 'dialogs.exportDbEncryptingMessage'));
+    try {
+      await encryptDbExport(plainPath, encPath, passphrase);
+      // Remove the plaintext tarball so the encrypted file
+      // is the only artifact left on disk.
+      try { fs.unlinkSync(plainPath); } catch (_) { /* ignore */ }
+      writeToScreen('[HTML]: <p>' + i18n.t('dialogs.exportDbEncryptedSuccess') + '</p><hr />');
+    } catch (err) {
+      writeToScreen('[HTML]: <p>' + i18n.t('dialogs.exportDbEncryptedFailed')
+        + ' (' + (err && err.message ? err.message : 'unknown') + ')</p><hr />');
+    }
+  }
+}
+
 // The settings carry the API keys, so only the Settings window's own page
 // may read or save them. The main window shares its preload but shows
 // content from outside the app.
@@ -4173,16 +4170,13 @@ ipcMain.on('start-update-download', () => {
 });
 
 // Handle open-external-url request from settings window
-ipcMain.on('open-external-url', (_event, url) => {
+ipcMain.on('open-external-url', (event, url) => {
+  if (!isSettingsSender(event)) return;
   if (typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'))) {
     shell.openExternal(url);
   }
 });
 
-// Reveal a vocabulary ${TOKEN} target in the OS file explorer (Finder /
-// Explorer / file-manager), cross-platform via Electron `shell`. A directory
-// opens directly; a file is revealed in its containing folder. Best-effort:
-// invalid/missing paths are ignored rather than surfaced as errors.
 // Clipboard bridge for the webview preload. Electron 44 removed the
 // `clipboard` module from renderer processes, so the preload asks the main
 // process instead. Origin is checked on the preload side, which knows the
@@ -4210,35 +4204,9 @@ ipcMain.handle('clipboard-write-text', async (_event, text) => {
   }
 });
 
-ipcMain.on('reveal-path', (_event, targetPath) => {
-  try {
-    if (typeof targetPath !== 'string' || targetPath.trim() === '') return;
-
-    // Dual-mode translation: in production the Ruby backend runs INSIDE the
-    // container, so ${SHARED} resolves to the container path (/monadic/data).
-    // The file manager runs on the HOST, where the same data lives at the
-    // mounted ~/monadic/data. Map the container shared prefix back to the host
-    // mount. Dev-mode paths are already host paths and pass through untouched.
-    let resolved = targetPath;
-    const containerShared = '/monadic/data';
-    if (resolved === containerShared || resolved.startsWith(containerShared + '/')) {
-      const hostShared = resolveHostSharedRoot();
-      resolved = path.join(hostShared, resolved.slice(containerShared.length));
-    }
-
-    // Only the shared folder itself is opened. Anything else, a folder too,
-    // is shown in its parent (showItemInFolder selects it when present):
-    // code a model runs can make a folder the system opens as an app
-    // (Name.app on macOS), and opening it would run it.
-    showSharedPath(resolved, { resolveRoot: resolveHostSharedRoot, fs, shell });
-  } catch (err) {
-    console.warn('[reveal-path] failed:', err && err.message);
-  }
-});
-
-// The shared folder page shows an entry of the shared folder (see
+// Requests about the shared folder from the app's pages (see
 // shared_folder_reveal.js for what is checked first).
-ipcMain.handle('shared-folder-reveal', createRevealHandler({
+const sharedFolderDeps = {
   resolveRoot: resolveHostSharedRoot,
   isAppUrl,
   // The app's own window, its top frame (not a page shown in a frame of it).
@@ -4247,7 +4215,9 @@ ipcMain.handle('shared-folder-reveal', createRevealHandler({
   shell,
   fs,
   platform: os.platform()
-}));
+};
+ipcMain.handle('shared-folder-open', createOpenHandler(sharedFolderDeps));
+ipcMain.handle('shared-folder-reveal', createRevealHandler(sharedFolderDeps));
 
 // The server's description of one entry of the shared folder, asked just
 // before the entry is moved to the trash: whether it may go is the server's
@@ -4433,7 +4403,7 @@ ipcMain.handle('save-settings', (event, data) => {
   if (languageChanged && mainWindow && mainWindow.webContents) {
     // Update cookie for Web UI
     mainWindow.webContents.executeJavaScript(`
-      document.cookie = "ui-language=${uiLanguage}; path=/; max-age=31536000";
+      document.cookie = ${JSON.stringify(`ui-language=${encodeURIComponent(uiLanguage)}; path=/; max-age=31536000`)};
     `);
     
     // Send language change event
@@ -4806,6 +4776,7 @@ ipcMain.on('focus-main-window', () => {
 });
 // Open external URLs in the default browser when requested by the renderer
 ipcMain.on('open-external', (_event, url) => {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return;
   shell.openExternal(url).catch(err => console.error('Failed to open external link:', err));
 });
 

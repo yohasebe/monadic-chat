@@ -1,5 +1,8 @@
-- [December, 2026] 1.0.0-beta.46
+- [January, 2027] 1.0.0-beta.46
   - Security
+    - The start window and the settings window run only the app's own scripts
+    - Clicking `${SHARED}` in a message opens only the shared folder
+    - The start window and the settings window give only the commands of their own buttons
     - The AI's browser tools do not open local or private network addresses; you can open them from the browser's address bar
     - A public web page opened in the browser on the work screen, or fetched for the AI, cannot connect to your local network
     - The Ruby container uses Ruby 3.4.13, Rack 3.2.9, rack-protection 4.2.2, Sinatra 4.2.2 and addressable 2.10.0
@@ -198,6 +201,7 @@
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
     - `Build All`, and a start that has to build everything again, keep the Library's data
+    - `Import Document DB` and `Export Document DB` in the settings window ask the same as in the Actions menu, with encryption
     - With OpenAI, xAI Grok and Cohere, code or a command that contains the word `null` reaches the tool it is meant for: files are written and changed, and code is run
     - A tool does not run when the reply was cut off in the middle of what it was to be given
     - What DeepSeek writes before it uses a tool is no longer shown twice when it writes the call in its text

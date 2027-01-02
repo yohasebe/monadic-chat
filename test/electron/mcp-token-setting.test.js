@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const page = fs.readFileSync(path.join(__dirname, '../../app/settings.html'), 'utf8');
+const page = ['settings.html', 'settings-page.js'].map((file) => fs.readFileSync(path.join(__dirname, '../../app', file), 'utf8')).join('\n');
 const translations = fs.readFileSync(path.join(__dirname, '../../app/settingsTranslations.js'), 'utf8');
 const serverForm = fs.readFileSync(path.join(__dirname, '../../docker/services/ruby/lib/monadic/mcp/token.rb'), 'utf8');
 
@@ -54,7 +54,7 @@ describe('the MCP server token in the settings window', () => {
 });
 
 describe('the word that the copy was made', () => {
-  const page = fs.readFileSync(path.join(__dirname, '../../app/settings.html'), 'utf8');
+  const page = ['settings.html', 'settings-page.js'].map((file) => fs.readFileSync(path.join(__dirname, '../../app', file), 'utf8')).join('\n');
   const said = page.slice(page.indexOf('const sayCopied = (button) => {'), page.indexOf("// The MCP server's token: a new one"));
 
   test('is on the button for a moment, in every language, and is never the token', () => {

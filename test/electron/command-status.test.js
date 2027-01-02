@@ -18,6 +18,11 @@ describe('status after a command ends', () => {
     expect(ended('build', 1, true)).toBe('Stopped');
   });
 
+  test('an uninstall that failed or was refused ends Stopped', () => {
+    expect(ended('remove', 1, false, 'Uninstalled')).toBe('Stopped');
+    expect(ended('remove', 0, false, 'Uninstalled')).toBe('Uninstalled');
+  });
+
   test('other commands end in the status their caller named, whatever the exit code', () => {
     expect(ended('stop', 0, false, 'Stopped')).toBe('Stopped');
     expect(ended('build_ruby_container', 1, false, 'Stopped')).toBe('Stopped');

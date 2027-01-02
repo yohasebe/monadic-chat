@@ -202,6 +202,8 @@
   - Fixed
     - `Build All`, and a start that has to build everything again, keep the Library's data
     - `Import Document DB` and `Export Document DB` in the settings window ask the same as in the Actions menu, with encryption
+    - `Import Document DB` keeps the present Library when it fails or is stopped partway
+    - An encrypted import or export leaves a plain export file as it is
     - With OpenAI, xAI Grok and Cohere, code or a command that contains the word `null` reaches the tool it is meant for: files are written and changed, and code is run
     - A tool does not run when the reply was cut off in the middle of what it was to be given
     - What DeepSeek writes before it uses a tool is no longer shown twice when it writes the call in its text

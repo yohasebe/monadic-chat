@@ -941,6 +941,14 @@ ruby_container_running() {
   [ "$("${DOCKER}" inspect --format '{{.State.Running}}' monadic-chat-ruby-container 2>/dev/null)" = "true" ]
 }
 
+# The container of an import or export: its name lets one run at a time.
+LIBRARY_COPY_CONTAINER="monadic-chat-library-copy"
+# Held while the Library's data is used, and how many seconds one waits for it
+# (library_lock). Not in ~/monadic, which may be on a disk without locks.
+LIBRARY_LOCK_FILE="/tmp/monadic-chat-library-$(id -u).lock"
+LIBRARY_LOCK_TRIES=10
+library_locked=false
+
 # The services that take requests without asking who sends them are on the
 # core network only (services/compose.yml). What the engine says a container
 # is attached to decides, not the files it was made from; and what the
@@ -1890,6 +1898,9 @@ start_docker_compose() {
     sleep $RETRY_INTERVAL
   done
 
+  library_begin || return 1
+  library_unlock
+
   # get yohasebe/monadic-chat image tag (prefer version-format tags like X.Y.Z)
   # Use --format to get clean output, then filter for version-like tags
   local all_tags=$(${DOCKER} images --filter "reference=yohasebe/monadic-chat" --format "{{.Tag}}" 2>/dev/null | tr -d '\r')
@@ -2135,9 +2146,13 @@ start_docker_compose() {
     return 1
   fi
 
+  # Looked at again, and nothing else from here until the services are up.
+  library_begin || return 1
+
   local up_messages
   up_messages=$(mktemp)
   eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_UP} -p \"monadic-chat\" up -d" 2> "${up_messages}"
+  library_unlock
   cat "${up_messages}" >&2
   if ! ruby_container_running; then
     # What did come up is held to the networks all the same.
@@ -2182,7 +2197,9 @@ start_docker_compose() {
       echo "Auto-rebuilt Ruby due to failed health probe" >> "${HOME_DIR}/monadic/log/docker_startup.log"
       # A failed rebuild is not a refresh: nothing is restarted on it.
       if build_ruby_container; then
+        library_begin || return 1
         eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_UP} -p \"monadic-chat\" up -d"
+        library_unlock
         if ! keep_inner_services_apart check; then
           refuse_start_for_networks
           return 1
@@ -2308,7 +2325,8 @@ remove_containers() {
   done
 
   for container in ${containers}; do
-    remove_container "${container}"
+    # Never stopped in the middle
+    [ "${container}" = "${LIBRARY_COPY_CONTAINER}" ] || remove_container "${container}"
   done
 
   # ↓ remove legacy containers
@@ -2323,10 +2341,12 @@ remove_containers() {
 
 # The data of the Library (and of older versions). Uninstall only:
 # remove_containers is shared with the rebuild paths, which keep the data.
+DATA_VOLUMES="monadic-chat-qdrant-data monadic-chat-embeddings-models monadic-chat-pgvector-data"
 remove_data_volumes() {
-  remove_volume monadic-chat-qdrant-data
-  remove_volume monadic-chat-embeddings-models
-  remove_volume monadic-chat-pgvector-data
+  local volume
+  for volume in ${DATA_VOLUMES}; do
+    remove_volume "${volume}"
+  done
 }
 
 # Uninstall-only deep clean of service images. Deliberately NOT part of
@@ -2337,14 +2357,30 @@ remove_data_volumes() {
 # enumerates exactly these: the ghcr.io/yohasebe/monadic-* prebuilt repos
 # and the legacy locally built yohasebe/monadic-* names.
 remove_service_images() {
+  # qdrant/qdrant, of old installs, is not ours alone
+  remove_image $(service_image_names) qdrant/qdrant
+}
+
+service_image_names() {
   local name
   for name in monadic-embeddings monadic-privacy monadic-extractor monadic-python monadic-qdrant monadic-selenium; do
-    remove_image "ghcr.io/yohasebe/${name}" "yohasebe/${name}"
+    echo "ghcr.io/yohasebe/${name} yohasebe/${name}"
   done
-  remove_image yohasebe/python localhost/yohasebe/python
-  # Legacy names from before the ghcr.io unification (locally built
-  # selenium, upstream qdrant) — still present on upgraded installs.
-  remove_image yohasebe/selenium qdrant/qdrant yohasebe/pgvector
+  # From before the ghcr.io unification
+  echo "yohasebe/python localhost/yohasebe/python yohasebe/selenium yohasebe/pgvector"
+}
+
+# Whether the uninstall left nothing: what docker still has decides, not how
+# each removal ended. Fails too if docker does not say.
+nothing_left() {
+  local containers volumes images volume
+  containers=$(${DOCKER} ps -a --filter "name=monadic-chat-" --format '{{.Names}}' 2>/dev/null) &&
+    volumes=$(${DOCKER} volume ls --format '{{.Name}}' 2>/dev/null) &&
+    images=$(image_refs yohasebe/monadic-chat localhost/yohasebe/monadic-chat $(service_image_names)) || return 1
+  for volume in ${DATA_VOLUMES}; do
+    ! grep -q "^${volume}$" <<< "${volumes}" || return 1
+  done
+  [ -z "${containers}${images}" ]
 }
 
 # The images (repository:tag) of exactly the repositories named. Engines
@@ -2353,7 +2389,9 @@ remove_service_images() {
 # list is read and compared here. Removing by name only untags: other tags
 # of the same image stay.
 image_refs() {
-  ${DOCKER} images --format '{{.Repository}}:{{.Tag}}' 2>/dev/null | tr -d '\r' | awk -v names="$*" '
+  local listed
+  listed=$(${DOCKER} images --format '{{.Repository}}:{{.Tag}}' 2>/dev/null) || return 1
+  tr -d '\r' <<< "${listed}" | awk -v names="$*" '
     BEGIN { n = split(names, list, " "); for (i = 1; i <= n; i++) want[list[i]] = 1 }
     /:<none>$/ { next }
     {
@@ -2382,7 +2420,7 @@ remove_container() {
 
 # Function to remove a volume
 remove_volume() {
-  if ${DOCKER} volume ls | grep -q "$1"; then
+  if ${DOCKER} volume ls --format '{{.Name}}' | grep -q "^$1$"; then
     ${DOCKER} volume rm "$1" >/dev/null
   fi
 }
@@ -2445,41 +2483,309 @@ jupyter_token() {
 # library/originals/. Stops the qdrant container temporarily so the on-disk
 # state is consistent (Qdrant flushes WAL on shutdown), then restarts it.
 export_db() {
-  local container_name="monadic-chat-qdrant-container"
-  local volume_name="monadic-chat-qdrant-data"
+  local volume_name="monadic-chat-qdrant-data" was_running file exported
+  file=$(library_file "$1") || return 1
 
+  library_begin || return 1
   if ! ${DOCKER} volume inspect "${volume_name}" >/dev/null 2>&1; then
     echo "[HTML]: <p data-i18n-key='console.qdrantVolumeMissing' data-p-name='$(attr_text "${volume_name}")'>Qdrant volume '${volume_name}' not found. Please start Monadic Chat first.</p><hr />"
     return 1
   fi
 
-  # Stop qdrant for a consistent volume snapshot.
-  local was_running=false
-  if ${DOCKER} ps --format '{{.Names}}' | grep -q "^${container_name}$"; then
-    was_running=true
-    ${DOCKER} stop "${container_name}" >/dev/null 2>&1
+  # With the service stopped for a consistent snapshot, a one-shot alpine
+  # container writes the volume and the Library's originals as a gzip
+  # tarball into the shared data directory: under another name until whole.
+  stop_library_service &&
+    library_copy_run \
+      -v "${volume_name}:/export/qdrant:ro" \
+      -v "${HOME_DIR}/monadic/library:/export/library:ro" \
+      -v "${HOME_DIR}/monadic/data:/dest" \
+      alpine:latest \
+      sh -c 'cd /export && set -- "$1" qdrant; file=/dest/$1; shift
+        [ -d library/originals ] && set -- "$@" library/originals
+        tar czf "$file.part" "$@" && mv "$file.part" "$file" || { rm -f "$file.part"; exit 1; }' library-export "${file}"
+  exported=$?
+
+  if [ "$was_running" = true ] && settle_library_import; then
+    ${DOCKER} start monadic-chat-qdrant-container >/dev/null 2>&1
   fi
 
-  # Use a one-shot alpine container to read the qdrant volume and the
-  # Library's folder and write a gzip tarball into the host shared data
-  # directory.
-  mkdir -p "${HOME_DIR}/monadic/library"
-  ${DOCKER} run --rm \
-    -v "${volume_name}:/export/qdrant:ro" \
-    -v "${HOME_DIR}/monadic/library:/export/library:ro" \
-    -v "${HOME_DIR}/monadic/data:/dest" \
-    alpine:latest \
-    sh -c 'cd /export && set -- qdrant; [ -d library/originals ] && set -- "$@" library/originals; tar czf /dest/monadic-qdrant.tar.gz "$@"'
-  local exit_code=$?
-
-  if [ "$was_running" = true ]; then
-    ${DOCKER} start "${container_name}" >/dev/null 2>&1
-  fi
-
-  if [ $exit_code -eq 0 ]; then
-    echo "[HTML]: <p data-i18n-key='console.dbExported'>Document DB has been exported to 'monadic-qdrant.tar.gz' successfully!</p><hr />"
-  else
+  if [ $exported -ne 0 ]; then
     echo "[HTML]: <p data-i18n-key='console.dbExportFailed'>Document DB export failed!</p><hr />"
+  elif [ -z "$1" ]; then
+    echo "[HTML]: <p data-i18n-key='console.dbExported'>Document DB has been exported to 'monadic-qdrant.tar.gz' successfully!</p><hr />"
+  fi
+  library_unlock
+  return $exported
+}
+
+# What runs in the container of an import ("import"), and to end one that
+# was stopped ("recover"). The export is unpacked beside the data and looked
+# at; then the present data is moved aside, the new moved in, and the old
+# removed last. Anything that fails puts the old data back. Moves within one
+# volume take no space. The folder the old data is in says how far it got:
+#   .import-leaving  being moved out (what is still in place is old)
+#   .import-old      moved out (what is in place is new)
+# The mark in the Library's folder stays until the data is whole again:
+# nothing else uses the data while it is there (settle_library_import).
+library_import_script() {
+  cat <<'SCRIPT'
+set -e
+db=${3:-/dest}; library=${4:-/library}; file=${5:-/source}/$2
+new=$db/.import-new; leaving=$db/.import-leaving; old=$db/.import-old; done=$db/.import-done
+kept=$library/originals; mark=$library/.import-unfinished
+
+# A folder's entries are listed by ls alone, whose failure shows; the
+# import's own (and the line of an empty list) are passed over by this.
+own() { case $1 in ''|.import-*) return 0 ;; esac; return 1; }
+
+# Moves everything out of $1 into $2, where nothing may have the same name
+# unless $3 is "over"; fails if anything is left.
+move_all() {
+  entries=$(ls -A "$1") || return 1
+  while IFS= read -r name; do
+    own "$name" && continue
+    if [ -e "$2/$name" ] || [ -L "$2/$name" ]; then
+      [ "$3" = over ] && rm -rf "$2/$name" || return 1
+    fi
+    mv "$1/$name" "$2/" || return 1
+  done <<NAMES
+$entries
+NAMES
+  entries=$(ls -A "$1") || return 1
+  while IFS= read -r name; do
+    own "$name" || return 1
+  done <<NAMES
+$entries
+NAMES
+}
+
+remove_all() {
+  entries=$(ls -A "$1") || return 1
+  while IFS= read -r name; do
+    own "$name" || rm -rf "$1/$name" || return 1
+  done <<NAMES
+$entries
+NAMES
+}
+
+put_back() {
+  if [ -d "$old" ]; then
+    if [ -d "$kept.import-old" ]; then
+      rm -rf "$kept" && mv "$kept.import-old" "$kept" || return 1
+    fi
+    remove_all "$db" && mv "$old" "$leaving" || return 1
+  fi
+  if [ -d "$leaving" ]; then
+    move_all "$leaving" "$db" over && rmdir "$leaving" || return 1
+  fi
+  rm -rf "$new" "$done" "$kept.import-new" "$kept.import-old"
+}
+
+put_back
+if [ "$1" = recover ]; then rm -f "$mark"; exit 0; fi
+
+: > "$mark"
+trap 'status=$?; if [ $status -ne 0 ]; then put_back && rm -f "$mark"; fi; exit $status' EXIT
+trap 'exit 1' INT TERM HUP
+
+mkdir "$new"
+tar xzf "$file" -C "$new"
+if [ -d "$new/qdrant" ]; then data=$new/qdrant; else data=$new; fi
+no_library() { echo "the file holds no Library data: $1" >&2; exit 1; }
+[ -d "$data/collections" ] || no_library "no collections"
+for collection in "$data/collections"/*; do
+  [ ! -d "$collection" ] || [ -f "$collection/config.json" ] || no_library "${collection##*/} has no settings"
+done
+
+if [ -d "$new/qdrant" ]; then
+  mkdir "$kept.import-new"
+  if [ -d "$new/library/originals" ]; then
+    names=$(ls -A "$new/library/originals")
+    while IFS= read -r name; do
+      case $name in *[!0-9a-f]*) continue ;; esac
+      [ ${#name} -eq 64 ] && [ -f "$new/library/originals/$name" ] && [ ! -L "$new/library/originals/$name" ] || continue
+      cp "$new/library/originals/$name" "$kept.import-new/"
+    done <<NAMES
+$names
+NAMES
+  fi
+  owner=$(stat -c %u:%g "$library")
+  chown -R "$owner" "$kept.import-new"
+fi
+
+mkdir "$leaving"
+move_all "$db" "$leaving"
+mv "$leaving" "$old"
+move_all "$data" "$db"
+if [ -d "$kept.import-new" ]; then
+  mkdir -p "$kept"
+  mv "$kept" "$kept.import-old"
+  mv "$kept.import-new" "$kept"
+fi
+mv "$old" "$done"
+trap - EXIT INT TERM HUP
+rm -rf "$new" "$done" "$kept.import-old" && rm -f "$mark" || true
+SCRIPT
+}
+
+# docker run for it; one left by an engine that stopped is removed first
+# (never a running one).
+library_copy_run() {
+  ${DOCKER} rm "${LIBRARY_COPY_CONTAINER}" >/dev/null 2>&1
+  ${DOCKER} run --rm --name "${LIBRARY_COPY_CONTAINER}" "$@"
+}
+
+# library_import_run import|recover [file]
+library_import_run() {
+  library_copy_run \
+    -v "monadic-chat-qdrant-data:/dest" \
+    -v "${HOME_DIR}/monadic/library:/library" \
+    -v "${HOME_DIR}/monadic/data:/source:ro" \
+    alpine:latest \
+    sh -c "$(library_import_script)" library-import "$1" "$2"
+}
+
+# Whether a container runs: 0 yes, 1 no, 2 the engine did not say.
+container_runs() {
+  local names
+  names=$(${DOCKER} ps --format '{{.Names}}' 2>/dev/null) || return 2
+  grep -q "^$1$" <<< "${names}"
+}
+
+# Stops the Library's service and makes sure of it. Sets was_running.
+stop_library_service() {
+  was_running=false
+  container_runs monadic-chat-qdrant-container
+  case $? in
+    1) return 0 ;;
+    2) return 1 ;;
+  esac
+  was_running=true
+  ${DOCKER} stop monadic-chat-qdrant-container >/dev/null 2>&1
+  container_runs monadic-chat-qdrant-container
+  [ $? -eq 1 ]
+}
+
+report_library_busy() {
+  echo "[HTML]: <p data-i18n-key='console.dbBusy'>The Document DB is in use by another operation. Please try again when it has finished.</p><hr />"
+}
+
+# file_lock take|release: of the file open as 9. Fails with 1 when another has
+# it, with more when it cannot be told.
+file_lock() {
+  if command -v flock >/dev/null 2>&1; then
+    case "$1" in
+      take) flock -n 9 ;;
+      release) flock -u 9 ;;
+    esac
+  else
+    perl -MFcntl=:flock -MErrno=EWOULDBLOCK -e '
+      open(my $file, ">>&=", 9) or exit 2;
+      flock($file, shift eq "take" ? LOCK_EX | LOCK_NB : LOCK_UN) or exit($! == EWOULDBLOCK ? 1 : 2);
+    ' "$1"
+  fi
+}
+
+# Held by one monadic.sh at a time: from the look at the Library's data
+# (library_begin) until the services are up, or the data is copied or removed.
+# The system lets go of it when the script, and a docker command it left
+# running, have ended.
+library_lock() {
+  local tries=0
+  [ "${library_locked}" != true ] || return 0
+  if { exec 9>>"${LIBRARY_LOCK_FILE}"; } 2>/dev/null; then
+    while :; do
+      file_lock take 2>/dev/null
+      case $? in
+        0)
+          library_locked=true
+          return 0
+          ;;
+        1)
+          if [ $tries -ge "${LIBRARY_LOCK_TRIES}" ]; then
+            report_library_busy
+            break
+          fi
+          ;;
+        *)
+          report_library_lock_failed
+          break
+          ;;
+      esac
+      tries=$((tries + 1))
+      sleep 1
+    done
+    exec 9>&-
+  else
+    report_library_lock_failed
+  fi
+  return 1
+}
+
+library_unlock() {
+  [ "${library_locked}" = true ] || return 0
+  file_lock release 2>/dev/null
+  exec 9>&-
+  library_locked=false
+}
+
+report_library_lock_failed() {
+  echo "[HTML]: <p data-i18n-key='console.dbLockFailed' data-p-file='$(attr_text "${LIBRARY_LOCK_FILE}")'>The Document DB could not be locked for use: ${LIBRARY_LOCK_FILE}. Please check that this file can be written to and the free disk space.</p><hr />"
+}
+
+# Before the Library's data is used: it is this script's alone, and whole.
+library_begin() {
+  mkdir -p "${HOME_DIR}/monadic/library"
+  library_lock && settle_library_import
+}
+
+report_docker_unusable() {
+  local reason="$1"
+  echo "[HTML]: <p data-i18n-key='console.dockerUnusable' data-p-reason='$(attr_text "${reason}")'>Docker cannot be used: ${reason}.</p>"
+}
+
+# Fails while the Library is imported or exported, or if docker does not say.
+library_copy_idle() {
+  container_runs "${LIBRARY_COPY_CONTAINER}"
+  case $? in
+    1) return 0 ;;
+    0) report_library_busy ;;
+    *) report_docker_unusable "no answer" ;;
+  esac
+  return 1
+}
+
+# Before the Library's data is used: an import that was stopped is ended (the
+# data it was replacing is put back, or the last of it removed if the new was
+# in place). Fails, and nothing may use the data, while it is imported or
+# exported or if this does not succeed.
+settle_library_import() {
+  local mark="${HOME_DIR}/monadic/library/.import-unfinished" volumes was_running
+  library_copy_idle || return 1
+  [ -e "${mark}" ] || return 0
+  if volumes=$(${DOCKER} volume ls --format '{{.Name}}' 2>/dev/null); then
+    if ! grep -q '^monadic-chat-qdrant-data$' <<< "${volumes}"; then
+      rm -f "${mark}" # the data was removed since
+      return 0
+    fi
+    if stop_library_service && library_import_run recover && [ ! -e "${mark}" ]; then
+      return 0
+    fi
+  fi
+  echo "[HTML]: <p data-i18n-key='console.dbRecoverFailed'>An import of the Document DB did not finish, and the previous data could not be put back yet. The data is kept. Please check the free disk space and try again.</p><hr />"
+  return 1
+}
+
+# The export file: monadic-qdrant.tar.gz, or the temporary one the app names
+# for an encrypted import or export.
+library_file() {
+  if [ -z "$1" ]; then
+    echo monadic-qdrant.tar.gz
+  elif [[ "$1" =~ ^monadic-qdrant-temp-[0-9a-f]{16}\.tar\.gz$ ]]; then
+    echo "$1"
+  else
+    return 1
   fi
 }
 
@@ -2487,63 +2793,36 @@ export_db() {
 # Qdrant volume and, when the tarball has them, the Library's original
 # files. Only regular files named by a SHA-256 are taken as originals. A
 # tarball of the Qdrant volume alone (an older export) is taken as it was.
-# Stops the container, wipes the volume, untars, and restarts.
+# Stops the container for the import and restarts it.
 import_db() {
-  local container_name="monadic-chat-qdrant-container"
-  local volume_name="monadic-chat-qdrant-data"
-  local tarball="${HOME_DIR}/monadic/data/monadic-qdrant.tar.gz"
+  local volume_name="monadic-chat-qdrant-data" was_running file imported
+  file=$(library_file "$1") || return 1
 
-  if [ ! -f "$tarball" ]; then
+  if [ ! -f "${HOME_DIR}/monadic/data/${file}" ]; then
     echo "[HTML]: <p data-i18n-key='console.dbFileMissing'>Document DB file 'monadic-qdrant.tar.gz' does not exist. Please place the export file in the shared folder first.</p><hr />"
     return 1
   fi
 
+  library_begin || return 1
   if ! ${DOCKER} volume inspect "${volume_name}" >/dev/null 2>&1; then
     echo "[HTML]: <p data-i18n-key='console.qdrantVolumeMissingImport' data-p-name='$(attr_text "${volume_name}")'>Qdrant volume '${volume_name}' not found. Please start Monadic Chat once before importing.</p><hr />"
     return 1
   fi
 
-  # Stop qdrant so the import sees a quiet filesystem.
-  local was_running=false
-  if ${DOCKER} ps --format '{{.Names}}' | grep -q "^${container_name}$"; then
-    was_running=true
-    ${DOCKER} stop "${container_name}" >/dev/null 2>&1
-  fi
-
-  # Untar the export aside first, so a damaged file changes nothing; then
-  # replace the volume's contents and, with originals, the Library's
-  # originals/ with the regular files named by a SHA-256, owned as the
-  # Library's folder is.
-  mkdir -p "${HOME_DIR}/monadic/library"
-  ${DOCKER} run --rm \
-    -v "${volume_name}:/dest" \
-    -v "${HOME_DIR}/monadic/library:/library" \
-    -v "${HOME_DIR}/monadic/data:/source:ro" \
-    alpine:latest \
-    sh -c '
-      set -e
-      mkdir /tmp/in && tar xzf /source/monadic-qdrant.tar.gz -C /tmp/in
-      if [ -d /tmp/in/qdrant ]; then db=/tmp/in/qdrant; else db=/tmp/in; fi
-      rm -rf /dest/* /dest/.[!.]* 2>/dev/null || true
-      cp -a "$db"/. /dest/
-      if [ -d /tmp/in/qdrant ]; then
-        rm -rf /library/originals && mkdir /library/originals
-        if [ -d /tmp/in/library/originals ]; then
-          find /tmp/in/library/originals -maxdepth 1 -type f | grep -E "/[0-9a-f]{64}$" | while read -r f; do cp "$f" /library/originals/; done
-        fi
-        chown -R "$(stat -c %u:%g /library)" /library/originals
-      fi'
-  local exit_code=$?
-
-  if [ "$was_running" = true ]; then
-    ${DOCKER} start "${container_name}" >/dev/null 2>&1
-  fi
-
-  if [ $exit_code -eq 0 ]; then
+  stop_library_service && library_import_run import "${file}"
+  imported=$?
+  if [ $imported -eq 0 ]; then
     echo "[HTML]: <p data-i18n-key='console.dbImported'>Document DB has been imported successfully!</p><hr />"
   else
     echo "[HTML]: <p data-i18n-key='console.dbImportFailed'>Document DB import failed! Please check the export file.</p><hr />"
   fi
+
+  # Not started on data that is not whole.
+  if [ "$was_running" = true ] && settle_library_import; then
+    ${DOCKER} start monadic-chat-qdrant-container >/dev/null 2>&1
+  fi
+  library_unlock
+  return $imported
 }
 
 # Parse the user command
@@ -2552,7 +2831,7 @@ case "$1" in
   check|runtime|"") ;;
   *)
     if [ -n "${RUNTIME_REFUSED}" ]; then
-      echo "[HTML]: <p data-i18n-key='console.dockerUnusable' data-p-reason='$(attr_text "${RUNTIME_REFUSED}")'>Docker cannot be used: ${RUNTIME_REFUSED}.</p>"
+      report_docker_unusable "${RUNTIME_REFUSED}"
       echo "Docker cannot be used: ${RUNTIME_REFUSED}" >&2
       exit 1
     fi
@@ -2650,6 +2929,9 @@ build)
   # Check disk space before building
   check_docker_disk_space
 
+  library_begin || exit 1
+  library_unlock
+
   set_docker_compose
   remove_containers
   echo "[HTML]: <p data-i18n-key='console.buildingImage'>Building Monadic Chat image...</p>"
@@ -2658,8 +2940,10 @@ build)
   # Run build_docker_compose and check if it succeeded
   if build_docker_compose "no-cache"; then
     # Start all containers (including profiled services) after full build
-    eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_UP} -p \"monadic-chat\" up -d"
+    library_begin &&
+      eval "\"${DOCKER}\" compose ${REPORTING} ${COMPOSE_FILES} ${ALL_PROFILES_UP} -p \"monadic-chat\" up -d"
     if after_bring_up $?; then
+      library_unlock
       # Wait a moment for containers to start
       sleep 3
 
@@ -2775,16 +3059,22 @@ down)
   echo "[HTML]: <p data-i18n-key='console.stoppedAndRemoved'><b>Monadic Chat has been stopped and containers have been removed</b></p>"
   ;;
 remove)
-  remove_containers &&
-  remove_data_volumes &&
-  remove_service_images &&
-  echo "[HTML]: <p data-i18n-key='console.removed'>Containers and images have been removed successfully.</p><p data-i18n-key='console.readyToUninstall'>Now you can quit Monadic Chat and uninstall the app safely.</p>"
+  library_lock && library_copy_idle || exit 1
+  remove_containers
+  remove_data_volumes
+  remove_service_images
+  if nothing_left; then
+    echo "[HTML]: <p data-i18n-key='console.removed'>Containers and images have been removed successfully.</p><p data-i18n-key='console.readyToUninstall'>Now you can quit Monadic Chat and uninstall the app safely.</p>"
+  else
+    echo "[HTML]: <p data-i18n-key='console.removeFailed'>Not everything could be removed. Please try again.</p><hr />"
+    exit 1
+  fi
   ;;
 export-db)
-  export_db
+  export_db "$2" || exit 1
   ;;
 import-db)
-  import_db
+  import_db "$2" || exit 1
   ;;
 image-status)
   # Machine-readable presence of the per-user-built / opt-in service images.
@@ -2859,7 +3149,9 @@ ensure-service)
       if ! ${DOCKER} images | grep -q "ghcr.io/yohasebe/monadic-qdrant"; then
         echo "QDRANT_NOT_BUILT"
       elif ! ${DOCKER} ps --format '{{.Names}}' | grep -q "^monadic-chat-qdrant-container$"; then
+        library_begin || exit 1
         bring_up_one qdrant
+        library_unlock
         echo "STARTED"
       else
         echo "ALREADY_RUNNING"

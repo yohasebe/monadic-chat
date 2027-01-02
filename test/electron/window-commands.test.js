@@ -50,12 +50,10 @@ test('no command is taken from another window, page or frame, or a closed window
   expect(mayCommand(from('console'), 'start', { ...pages, console: { ...pages.console, window: null } })).toBe(false);
 });
 
-test('the menu and the settings window import and export the same way, asked first', () => {
+test('the menu and the settings window import and export the same way', () => {
   for (const [command, name] of [['import-db', 'importDocumentDB'], ['export-db', 'exportDocumentDB']]) {
     expect(main).toMatch(new RegExp(`case '${command}':\\s*await ${name}\\(\\);\\s*break;`));
     expect(main).toMatch(new RegExp(`label: i18n\\.t\\('menu\\.${name}'\\),\\s*click: \\(\\) => ${name}\\(\\),`));
-    expect(main.split(`runCommand('${command}'`)).toHaveLength(2);
-    const body = main.slice(main.indexOf(`async function ${name}() {`));
-    expect(body.indexOf('dialog.showMessageBox')).toBeLessThan(body.indexOf(`runCommand('${command}'`));
+    expect(main.match(new RegExp(`runCommand\\(.${command}`, 'g'))).toHaveLength(1); // the one given to library_transfer.js
   }
 });

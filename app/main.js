@@ -25,6 +25,7 @@ const { createSecretDelivery, sharePreparation } = require('./secret_delivery');
 const browserEntry = require('./browser_entry');
 const { createOpenHandler, createRevealHandler, createTrashHandler, NO_ANSWER } = require('./shared_folder_reveal');
 const { mayCommand } = require('./window_commands');
+const { createLibraryTransfer } = require('./library_transfer');
 const { copyAddressItems } = require('./context_menu_copy');
 const { createPullProgress } = require('./pull_progress');
 const { statusAfterClose } = require('./command_status');
@@ -883,6 +884,7 @@ class DockerManager {
     });
   }
 
+  // Gives whether the command was run and ended well.
   async runCommand(command, message, statusWhileCommand, statusAfterCommand) {
     // Track if this is a restart command
     const isRestart = command === 'restart';
@@ -907,7 +909,7 @@ class DockerManager {
           currentStatus = 'Stopped';
           updateStatusIndicator(currentStatus);
           updateContextMenu(false);
-          return;
+          return false;
         } else {
           // Construct the command to execute
           const cmd = monadicCmd(`${command}`);
@@ -1141,7 +1143,7 @@ class DockerManager {
                 // resolution is what matters here.
               }
 
-              resolve();
+              resolve(code === 0);
             });
           });
         }
@@ -3940,128 +3942,34 @@ function loadSettings() {
   return envPath ? readEnvFile(envPath) : {};
 }
 
-// Actions menu and settings window: replaces the Library with an exported
-// file, asked first; an encrypted file is opened with its passphrase.
-async function importDocumentDB() {
-  if (currentStatus !== 'Stopped') return;
-  openMainWindow();
-  // Replaces the saved conversations and PDFs for good.
-  const result = await dialog.showMessageBox(mainWindow, {
+// The Actions menu and the settings window import and export the same way.
+const { importDocumentDB, exportDocumentDB } = createLibraryTransfer({
+  fs,
+  dataDir: path.join(os.homedir(), 'monadic', 'data'),
+  randomHex: () => crypto.randomBytes(8).toString('hex'),
+  t: (key) => i18n.t(key),
+  ask: async (name, { buttons, defaultId, cancelId }) => (await dialog.showMessageBox(mainWindow, {
     type: 'warning',
-    buttons: [i18n.t('dialogs.importDbContinue'), i18n.t('dialogs.cancel')],
-    defaultId: 1,
-    cancelId: 1,
+    buttons: buttons.map((key) => i18n.t(key)),
+    defaultId,
+    cancelId,
     noLink: true,
-    title: i18n.t('dialogs.importDbConfirmTitle'),
-    message: i18n.t('dialogs.importDbConfirmMessage'),
-    detail: i18n.t('dialogs.importDbConfirmDetail'),
+    title: i18n.t(`dialogs.${name}ConfirmTitle`),
+    message: i18n.t(`dialogs.${name}ConfirmMessage`),
+    detail: i18n.t(`dialogs.${name}ConfirmDetail`),
     icon: path.join(iconDir, 'app-icon.png')
-  });
-  if (result.response !== 0) return;
-
-  // Detect which file is present. Prefer the encrypted form
-  // when it exists so users do not accidentally import an
-  // older plaintext copy left behind from a previous export.
-  const dataDir = path.join(os.homedir(), 'monadic', 'data');
-  const plainPath = path.join(dataDir, 'monadic-qdrant.tar.gz');
-  const encPath = plainPath + '.enc';
-  const hasEnc = fs.existsSync(encPath);
-  const hasPlain = fs.existsSync(plainPath);
-  if (!hasEnc && !hasPlain) {
-    dialog.showErrorBox(i18n.t('dialogs.error'), i18n.t('dialogs.documentDbNotFound'));
-    return;
-  }
-
-  let createdTempPlain = false;
-  if (hasEnc) {
-    const passphrase = await promptPassphrase(mainWindow, {
-      title: i18n.t('dialogs.importDbPassphraseTitle'),
-      hint: i18n.t('dialogs.importDbPassphraseHint'),
-      confirmRequired: false
-    });
-    if (passphrase === null) return;
-    openMainWindow();
-    writeToScreen(formatMessage(null, 'dialogs.importDbDecryptingMessage'));
-    try {
-      await decryptDbImport(encPath, plainPath, passphrase);
-      createdTempPlain = true;
-    } catch (err) {
-      writeToScreen('[ERROR]: ' + (err && err.message ? err.message : i18n.t('dialogs.importDbDecryptFailed')));
-      return;
-    }
-  }
-
-  openMainWindow();
-  try {
-    if (currentStatus !== 'Stopped') return; // started while the questions were open
-    await dockerManager.runCommand('import-db', formatMessage(null, 'messages.importingDocumentDB'), 'Importing', 'Stopped');
-  } finally {
-    // The decrypted file is not left on the disk, imported or not.
-    if (createdTempPlain) {
-      try { fs.unlinkSync(plainPath); } catch (_) { /* ignore */ }
-    }
-  }
-}
-
-// Actions menu and settings window: writes the Library to the shared folder,
-// encrypted or plain as the user chooses.
-async function exportDocumentDB() {
-  if (currentStatus !== 'Stopped') return;
-  openMainWindow();
-  // The plain export contains every saved conversation and
-  // PDF in plaintext. Strongly steer the
-  // user toward the encrypted variant; "Export Plain" is
-  // still available but explicit.
-  const result = await dialog.showMessageBox(mainWindow, {
-    type: 'warning',
-    buttons: [
-      i18n.t('dialogs.exportDbEncrypted'),
-      i18n.t('dialogs.exportDbPlain'),
-      i18n.t('dialogs.cancel')
-    ],
-    defaultId: 0,
-    cancelId: 2,
-    noLink: true,
-    title: i18n.t('dialogs.exportDbConfirmTitle'),
-    message: i18n.t('dialogs.exportDbConfirmMessage'),
-    detail: i18n.t('dialogs.exportDbConfirmDetail'),
-    icon: path.join(iconDir, 'app-icon.png')
-  });
-  if (result.response === 2) return;
-
-  const encrypt = (result.response === 0);
-  let passphrase = null;
-  if (encrypt) {
-    passphrase = await promptPassphrase(mainWindow, {
-      title: i18n.t('dialogs.exportDbPassphraseTitle'),
-      hint: i18n.t('dialogs.exportDbPassphraseHint'),
-      confirmRequired: true
-    });
-    if (passphrase === null) return;
-  }
-
-  // Run the plain export first; encrypt as a post-process.
-  if (currentStatus !== 'Stopped') return; // started while the questions were open
-  await dockerManager.runCommand('export-db', formatMessage(null, 'messages.exportingDocumentDB'), 'Exporting', 'Stopped');
-
-  if (encrypt) {
-    const dataDir = path.join(os.homedir(), 'monadic', 'data');
-    const plainPath = path.join(dataDir, 'monadic-qdrant.tar.gz');
-    const encPath = plainPath + '.enc';
-    if (!fs.existsSync(plainPath)) return; // export already failed; success message logic in monadic.sh
-    writeToScreen(formatMessage(null, 'dialogs.exportDbEncryptingMessage'));
-    try {
-      await encryptDbExport(plainPath, encPath, passphrase);
-      // Remove the plaintext tarball so the encrypted file
-      // is the only artifact left on disk.
-      try { fs.unlinkSync(plainPath); } catch (_) { /* ignore */ }
-      writeToScreen('[HTML]: <p>' + i18n.t('dialogs.exportDbEncryptedSuccess') + '</p><hr />');
-    } catch (err) {
-      writeToScreen('[HTML]: <p>' + i18n.t('dialogs.exportDbEncryptedFailed')
-        + ' (' + (err && err.message ? err.message : 'unknown') + ')</p><hr />');
-    }
-  }
-}
+  })).response,
+  showError: (text) => dialog.showErrorBox(i18n.t('dialogs.error'), text),
+  passphrase: (options) => promptPassphrase(mainWindow, options),
+  encrypt: encryptDbExport,
+  decrypt: decryptDbImport,
+  run: (command, file = '') => (command === 'import-db'
+    ? dockerManager.runCommand(`import-db ${file}`, formatMessage(null, 'messages.importingDocumentDB'), 'Importing', 'Stopped')
+    : dockerManager.runCommand(`export-db ${file}`, formatMessage(null, 'messages.exportingDocumentDB'), 'Exporting', 'Stopped')),
+  isStopped: () => currentStatus === 'Stopped',
+  openWindow: openMainWindow,
+  say: (key, text) => writeToScreen(key ? formatMessage(null, key) : text)
+});
 
 // The settings carry the API keys, so only the Settings window's own page
 // may read or save them. The main window shares its preload but shows

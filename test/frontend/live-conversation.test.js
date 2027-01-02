@@ -2017,19 +2017,10 @@ describe('single folded card with positioned badges', () => {
 describe('thinking display stays hidden in LC (capability $show race)', () => {
   const fs = require('fs');
   const path = require('path');
-  const utilsSrc = fs.readFileSync(
-    path.join(__dirname, '../../docker/services/ruby/public/js/monadic/utilities.js'), 'utf8');
   const cssSrc = fs.readFileSync(
     path.join(__dirname, '../../docker/services/ruby/public/css/monadic.css'), 'utf8');
 
-  it('the capability $show path is guarded by lc-app (JS layer)', () => {
-    // The $show call for #thinking-display-container must only fire when the
-    // body is NOT in lc-app mode — realtime models emit no reasoning, so
-    // showing the toggle in LC is a UI lie.
-    expect(utilsSrc).toMatch(
-      /spec\["supports_thinking"\]\s*&&\s*!document\.body\.classList\.contains\('lc-app'\)/);
-  });
-
+  // (What the page's code does in Live Conversation: thinking-effort-link.test.js.)
   // For !important declarations the
   // cascade-layer order REVERSES — an unlayered .lc-app rule loses to
   // Bootstrap's vendor-layer .d-flex{display:flex !important}, so

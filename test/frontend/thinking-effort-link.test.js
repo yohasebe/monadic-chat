@@ -60,7 +60,7 @@ describe('wireShowThinkingEffortLink (DOM behavior)', () => {
 
   beforeEach(() => {
     document.body.innerHTML = `
-      <input type="checkbox" id="show-thinking">
+      <div id="thinking-display-container"><input type="checkbox" id="show-thinking"></div>
       <select id="model">
         <option value="gpt-5.4" selected>gpt-5.4</option>
       </select>
@@ -75,6 +75,7 @@ describe('wireShowThinkingEffortLink (DOM behavior)', () => {
     };
     jest.resetModules();
     delete window.ThinkingEffortLink;
+    window.params = {};
     mod = require(MODULE_PATH);
     mod.wireShowThinkingEffortLink();
   });
@@ -139,70 +140,32 @@ describe('wireShowThinkingEffortLink (DOM behavior)', () => {
     expect(cb.checked).toBe(false);
   });
 
-  it('does not re-check the toggle when effort is raised manually (display pref preserved)', () => {
-    const cb = document.getElementById('show-thinking');
-    cb.checked = false;
+  it.each([[undefined, true], [true, true], [false, false]])('takes the toggle back as wanted (%s) when the effort is raised', (wanted, checked) => {
+    window.params.show_thinking = wanted;
     const effortEl = document.getElementById('reasoning-effort');
-    effortEl.value = 'high';
-    effortEl.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(cb.checked).toBe(false);
+    ['none', 'high'].forEach((effort) => {
+      effortEl.value = effort;
+      effortEl.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(document.getElementById('show-thinking').checked).toBe(checked);
+    expect(window.params.show_thinking).toBe(wanted);
+  });
+
+  it('tells the server what was chosen once, with the effort that goes with it', () => {
+    const told = [];
+    const effortEl = document.getElementById('reasoning-effort');
+    window.broadcastParamsUpdate = (reason) => told.push([reason, window.params.show_thinking, effortEl.value]);
+    effortEl.addEventListener('change', () => window.broadcastParamsUpdate('reasoning_effort_change'));
+    toggleShowThinking(false);
+    toggleShowThinking(true);
+    delete window.broadcastParamsUpdate;
+    expect(told).toEqual([['show_thinking_toggle', false, 'none'], ['reasoning_effort_change', true, 'low']]);
   });
 
   it('no bump→uncheck loop: turning ON bumps effort and the toggle STAYS on', () => {
     toggleShowThinking(true);
     expect(document.getElementById('reasoning-effort').value).toBe('low');
     expect(document.getElementById('show-thinking').checked).toBe(true);
-  });
-});
-
-describe('syncShowThinkingToEffort (initial/model-selection coherence)', () => {
-  let mod;
-
-  beforeEach(() => {
-    document.body.innerHTML = `
-      <input type="checkbox" id="show-thinking" checked>
-      <select id="model"><option value="gpt-5.4" selected>gpt-5.4</option></select>
-      <select id="reasoning-effort">
-        <option value="none" selected>none</option>
-        <option value="low">low</option>
-      </select>
-    `;
-    window.modelSpec = {
-      'gpt-5.4': { reasoning_effort: [['none', 'low', 'medium', 'high'], 'none'] }
-    };
-    jest.resetModules();
-    delete window.ThinkingEffortLink;
-    mod = require(MODULE_PATH);
-  });
-
-  afterEach(() => {
-    document.body.innerHTML = '';
-    delete window.modelSpec;
-    delete window.ThinkingEffortLink;
-  });
-
-  it('unchecks a checked toggle when the current effort is "none"', () => {
-    mod.syncShowThinkingToEffort();
-    expect(document.getElementById('show-thinking').checked).toBe(false);
-  });
-
-  it('leaves the toggle checked when the effort is a thinking level', () => {
-    document.getElementById('reasoning-effort').value = 'low';
-    mod.syncShowThinkingToEffort();
-    expect(document.getElementById('show-thinking').checked).toBe(true);
-  });
-
-  it('leaves the toggle alone for always-thinking models (no "none" in enum)', () => {
-    window.modelSpec['gpt-5.4'] = { reasoning_effort: [['low', 'medium', 'high'], 'low'] };
-    mod.syncShowThinkingToEffort();
-    expect(document.getElementById('show-thinking').checked).toBe(true);
-  });
-
-  it('never force-checks an unchecked toggle (sync only removes contradictions)', () => {
-    document.getElementById('show-thinking').checked = false;
-    document.getElementById('reasoning-effort').value = 'low';
-    mod.syncShowThinkingToEffort();
-    expect(document.getElementById('show-thinking').checked).toBe(false);
   });
 });
 
@@ -226,30 +189,75 @@ describe('showThinkingAtStart (how the toggle starts)', () => {
   });
 });
 
-describe('offerShowThinking (a model whose thinking is not returned)', () => {
+describe('wantsThinking (for the app shown)', () => {
+  const { wantsThinking } = require(MODULE_PATH);
+  const apps = { ChatOllama: { group: 'Ollama' }, ChatOpenAI: { group: 'OpenAI' }, VoiceOpenAI: { group: 'OpenAI', show_thinking: false } };
+
+  beforeEach(() => { window.getProviderFromGroup = (group) => group; });
+  afterEach(() => { delete window.getProviderFromGroup; });
+
+  it('is what was set, or else how the toggle starts with the provider of the app', () => {
+    expect(wantsThinking({ app_name: 'ChatOllama' }, apps)).toBe(false);
+    expect(wantsThinking({ app_name: 'ChatOpenAI' }, apps)).toBe(true);
+    expect(wantsThinking({ app_name: 'VoiceOpenAI' }, apps)).toBe(false);
+    expect(wantsThinking({ app_name: 'VoiceOpenAI', show_thinking: true }, apps)).toBe(true);
+    expect(wantsThinking({ app_name: 'ChatOllama', show_thinking: true }, apps)).toBe(true);
+    expect(wantsThinking({ app_name: 'ChatOpenAI', show_thinking: false }, apps)).toBe(false);
+  });
+});
+
+describe('setShowThinking (the toggle for a model)', () => {
   let mod;
-  const toggle = () => document.getElementById('show-thinking');
-  const container = () => document.getElementById('thinking-display-container');
+  const NONE_FIRST = { reasoning_effort: [['none', 'low'], 'none'] };
+  const state = () => {
+    const toggle = document.getElementById('show-thinking');
+    const container = document.getElementById('thinking-display-container');
+    return { shown: container.style.display !== 'none', on: toggle.checked, disabled: toggle.disabled, why: container.dataset.i18nTitle };
+  };
+  const at = (effort) => { document.getElementById('reasoning-effort').value = effort; };
 
   beforeEach(() => {
     jest.resetModules();
-    document.body.innerHTML = '<div id="thinking-display-container"><input type="checkbox" id="show-thinking" checked></div>';
+    document.body.className = '';
+    document.body.innerHTML = '<div id="thinking-display-container"><input type="checkbox" id="show-thinking" checked></div>'
+      + '<select id="reasoning-effort"><option>none</option><option>low</option></select>';
     mod = require(MODULE_PATH);
   });
 
-  it('turns the toggle off, not to be turned on, and says why', () => {
-    mod.offerShowThinking({ hides_thinking: true });
-    expect([toggle().checked, toggle().disabled]).toEqual([false, true]);
-    expect(container().dataset.i18nTitle).toBe('ui.showThinkingUnavailable');
-    expect(container().title).not.toBe('');
+  it.each([[{ supports_thinking: true }], [{ reasoning_effort: [['low'], 'low'] }]])('shows it as wanted for a model that thinks: %j', (spec) => {
+    at('low');
+    [false, true].forEach((wanted) => {
+      mod.setShowThinking(spec, wanted);
+      expect(state()).toEqual({ shown: true, on: wanted, disabled: false, why: undefined });
+    });
   });
 
-  it.each([true, false])('gives it back as it was (%s) with the next model', (before) => {
-    toggle().checked = before;
-    mod.offerShowThinking({ hides_thinking: true });
-    mod.offerShowThinking({ hides_thinking: true });
-    mod.offerShowThinking({ supports_thinking: true });
-    expect([toggle().checked, toggle().disabled]).toEqual([before, false]);
-    expect(container().hasAttribute('title')).toBe(false);
+  it('hides it for a model that does not think', () => {
+    mod.setShowThinking({}, true);
+    expect(state().shown).toBe(false);
+  });
+
+  it('has it off at the effort "none" only for a model that does not think then', () => {
+    at('none');
+    mod.setShowThinking(NONE_FIRST, true);
+    expect(state().on).toBe(false);
+    mod.setShowThinking({ reasoning_effort: [['low'], 'low'] }, true);
+    expect(state().on).toBe(true);
+  });
+
+  it('has it off, not to be turned on, and says why with a provider that returns no thinking; the next model has it as wanted', () => {
+    at('low');
+    mod.setShowThinking({ reasoning_effort: [['low'], 'low'], hides_thinking: true }, true);
+    expect(state()).toEqual({ shown: true, on: false, disabled: true, why: 'ui.showThinkingUnavailable' });
+    expect(document.getElementById('thinking-display-container').title).not.toBe('');
+    mod.setShowThinking({ supports_thinking: true }, true);
+    expect(state()).toEqual({ shown: true, on: true, disabled: false, why: undefined });
+  });
+
+  it('leaves the container alone in Live Conversation', () => {
+    document.body.className = 'lc-app';
+    document.getElementById('thinking-display-container').style.display = 'none';
+    mod.setShowThinking({ supports_thinking: true }, true);
+    expect(state().shown).toBe(false);
   });
 });

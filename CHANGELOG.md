@@ -256,6 +256,7 @@
     - An app starts with its own default model after the page was reloaded in another app of the same provider
     - The model and the reasoning effort you chose stay after a page reload
     - A chat opened from the history or a file keeps its reasoning effort
+    - `Show Thinking` starts as each app sets it, whatever app was open before, and stays as you chose after a page reload
     - A temperature or penalty of 0 stays 0 when a chat is opened
     - The information pane always lists the tools of the app shown
     - Monadic Chat starts, without the app, when the file of a custom app cannot be loaded

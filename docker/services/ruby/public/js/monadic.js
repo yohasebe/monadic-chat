@@ -76,6 +76,9 @@ function sanitizeParamsForSync(source) {
     }
   }
 
+  // What is wanted, also where the model gives no thinking to show now
+  if (window.ThinkingEffortLink) clone.show_thinking = window.ThinkingEffortLink.wantsThinking(clone, window.apps);
+
   // Sync current model selection
   const modelEl = $id("model");
   const currentModel = modelEl ? modelEl.value : null;
@@ -1225,11 +1228,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // Clean up timers when window is unloaded
     window.addEventListener("pagehide", function() {
       // Clean up any stored timers
-      if (_mainScrollTimer) {
-        clearTimeout(_mainScrollTimer);
-        _mainScrollTimer = null;
-      }
-
       if (_windowResizeTimer) {
         clearTimeout(_windowResizeTimer);
         _windowResizeTimer = null;
@@ -1663,24 +1661,7 @@ document.addEventListener("DOMContentLoaded", function () {
         { const el = $id("max-tokens"); if (el) el.value = DEFAULT_MAX_OUTPUT_TOKENS; }
         { const el = $id("max-tokens-toggle"); if (el) { el.checked = false; el.disabled = false; $dispatch(el, "change"); } }
       }
-      // Show Thinking toggle: for any reasoning model (supports_thinking OR a
-      // declared reasoning_effort). reasoning_effort-only models (e.g. OpenAI
-      // gpt-5.x) also emit displayable reasoning, and the toggle pairs with
-      // thinking-effort-link.js: turning it ON while effort is "none" bumps
-      // the effort to the model's lowest thinking level.
-      if (isReasoningModel) {
-        $show($id("thinking-display-container"));
-        if (window.ThinkingEffortLink) window.ThinkingEffortLink.offerShowThinking(modelSpec[selectedModel]);
-        // Keep the toggle coherent with the effective effort: when the model's
-        // effort is "none" (no reasoning will be produced), the toggle must not
-        // sit checked claiming otherwise. Runs on initial load and every model
-        // selection. See thinking-effort-link.js.
-        if (window.ThinkingEffortLink && typeof window.ThinkingEffortLink.syncShowThinkingToEffort === 'function') {
-          window.ThinkingEffortLink.syncShowThinkingToEffort();
-        }
-      } else {
-        $hide($id("thinking-display-container"));
-      }
+      if (window.ThinkingEffortLink) window.ThinkingEffortLink.setShowThinking(modelSpec[selectedModel], window.ThinkingEffortLink.wantsThinking(params, apps));
     } else {
       { const el = $id("reasoning-effort"); if (el) el.disabled = true; }
       { const el = $id("temperature"); if (el) el.disabled = true; }
@@ -1962,6 +1943,8 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     if (settings) KEPT_SETTINGS.forEach((key) => { delete params[key]; });
+    // Another app starts with its own, which few apps set.
+    delete params["show_thinking"];
     Object.assign(params, apps[appValue]);
     if (settings) {
       KEPT_SETTINGS.forEach((key) => {

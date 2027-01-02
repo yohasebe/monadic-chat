@@ -57,19 +57,28 @@ function getEl(id) {
   return (typeof $id === 'function') ? $id(id) : document.getElementById(id);
 }
 
-// With a model whose provider returns none of its thinking (hides_thinking),
-// the toggle is off and cannot be turned on, and says why. The next model
-// that can show its thinking gets the toggle back as it was.
-function offerShowThinking(spec) {
+// What the app or the user set for the app shown, or how it starts without.
+function wantsThinking(settings, apps) {
+  const app = (apps || {})[settings.app_name] || {};
+  const provider = typeof window.getProviderFromGroup === 'function' ? window.getProviderFromGroup(app.group || settings.group) : undefined;
+  return showThinkingAtStart(settings.show_thinking ?? app.show_thinking, provider);
+}
+
+// Shows the toggle for a model that thinks, as wanted. It is off while the
+// model gives no thinking to show: with the effort at "none", and with a
+// provider that returns none of it (hides_thinking), where it cannot be
+// turned on and says why. What is wanted stays (settings.show_thinking), for
+// another effort or model. Live Conversation has no thinking to show.
+function setShowThinking(spec, wanted) {
   const toggle = getEl('show-thinking');
-  if (!toggle) return;
-  const withheld = !!(spec && spec.hides_thinking);
-  if (withheld === toggle.disabled) return;
-  if (withheld) toggle.dataset.before = String(toggle.checked);
-  toggle.checked = !withheld && toggle.dataset.before === 'true';
-  toggle.disabled = withheld;
   const container = getEl('thinking-display-container');
-  if (!container) return;
+  if (!toggle || !container) return;
+  const thinks = !!(spec && (spec.supports_thinking || spec.reasoning_effort));
+  if (!document.body.classList.contains('lc-app')) container.style.display = thinks ? '' : 'none';
+  const withheld = !!(spec && spec.hides_thinking);
+  const effort = getEl('reasoning-effort');
+  toggle.disabled = withheld;
+  toggle.checked = wanted && !withheld && !effortSuppressesThinking(spec, effort && effort.value);
   if (withheld) {
     const key = 'ui.showThinkingUnavailable';
     const text = typeof webUIi18n !== 'undefined' ? webUIi18n.t(key) : key;
@@ -81,61 +90,42 @@ function offerShowThinking(spec) {
   }
 }
 
-// One-shot coherence sync, called from the model-selection handler (which
-// also runs on initial load): when the effective effort is "none", the
-// Show Thinking toggle is turned OFF so the UI never claims it will show
-// thinking that the model is configured not to produce. The model's default
-// effort is never touched here — display follows reality, not vice versa.
-function syncShowThinkingToEffort() {
-  const toggle = getEl('show-thinking');
-  const modelEl = getEl('model');
-  const effortEl = getEl('reasoning-effort');
-  if (!toggle || !modelEl || !effortEl) return;
-  const spec = (typeof window !== 'undefined' && window.modelSpec) ? window.modelSpec[modelEl.value] : null;
-  if (effortSuppressesThinking(spec, effortEl.value) && toggle.checked) {
-    toggle.checked = false;
-  }
-}
-
 // Wire both directions of the link. Idempotent: safe to call more than once.
 //  - Show Thinking turned ON while effort is "none"  → bump effort to the
 //    model's lowest thinking level (user intent: see the reasoning).
-//  - Effort set to "none" while Show Thinking is ON  → turn the toggle OFF
-//    (user intent: no reasoning, so nothing will be shown).
-// Turning Show Thinking OFF never touches the effort: reasoning affects
-// answer quality, not just display.
+//  - Effort changed → the toggle is off at "none", and as wanted otherwise.
+// What the user chose is told to the server at once, with the effort that
+// goes with it. Turning Show Thinking OFF never touches the effort: reasoning
+// affects answer quality, not just display.
 function wireShowThinkingEffortLink() {
+  const specOfModel = function () {
+    const modelEl = getEl('model');
+    return modelEl && window.modelSpec ? window.modelSpec[modelEl.value] : null;
+  };
+  const settings = function () { return typeof params !== 'undefined' && params ? params : {}; };
+
   const toggle = getEl('show-thinking');
   if (toggle && !toggle._mcEffortLinkWired) {
     toggle._mcEffortLinkWired = true;
     toggle.addEventListener('change', function () {
-      if (!toggle.checked) return; // OFF never touches the effort
-      const modelEl = getEl('model');
+      settings().show_thinking = toggle.checked;
       const effortEl = getEl('reasoning-effort');
-      if (!modelEl || !effortEl) return;
-      const spec = (typeof window !== 'undefined' && window.modelSpec) ? window.modelSpec[modelEl.value] : null;
-      const bump = effortBumpForThinking(spec, effortEl.value);
-      if (!bump) return;
-      effortEl.value = bump;
-      // Propagate like a user selection so params / the model-selected label update.
-      effortEl.dispatchEvent(new Event('change', { bubbles: true }));
+      const bump = toggle.checked && effortEl ? effortBumpForThinking(specOfModel(), effortEl.value) : null;
+      if (bump) {
+        effortEl.value = bump;
+        // Like a user's choice: the settings and the model's label follow, and the server is told.
+        effortEl.dispatchEvent(new Event('change', { bubbles: true }));
+      } else if (typeof window.broadcastParamsUpdate === 'function') {
+        window.broadcastParamsUpdate('show_thinking_toggle');
+      }
     });
   }
 
-  const effortEl = getEl('reasoning-effort');
-  if (effortEl && !effortEl._mcEffortLinkWired) {
-    effortEl._mcEffortLinkWired = true;
-    effortEl.addEventListener('change', function () {
-      // No loop with the bump above: the bump only ever sets a non-"none"
-      // value, and this branch only acts on "none".
-      if (effortEl.value !== 'none') return;
-      const toggle2 = getEl('show-thinking');
-      const modelEl = getEl('model');
-      if (!toggle2 || !modelEl || !toggle2.checked) return;
-      const spec = (typeof window !== 'undefined' && window.modelSpec) ? window.modelSpec[modelEl.value] : null;
-      if (effortSuppressesThinking(spec, 'none')) {
-        toggle2.checked = false;
-      }
+  const effort = getEl('reasoning-effort');
+  if (effort && !effort._mcEffortLinkWired) {
+    effort._mcEffortLinkWired = true;
+    effort.addEventListener('change', function () {
+      setShowThinking(specOfModel(), wantsThinking(settings(), window.apps));
     });
   }
 }
@@ -144,8 +134,8 @@ const ThinkingEffortLink = {
   effortBumpForThinking,
   effortSuppressesThinking,
   showThinkingAtStart,
-  offerShowThinking,
-  syncShowThinkingToEffort,
+  wantsThinking,
+  setShowThinking,
   wireShowThinkingEffortLink
 };
 

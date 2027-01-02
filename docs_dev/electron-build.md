@@ -68,11 +68,10 @@ macOS code signing is configured via:
 - `build.dmg.sign`: true — the DMG is signed too; Gatekeeper judges a disk image by its own signature (`spctl --context context:primary-signature`)
 
 
-Notarization credentials, read by both scripts through `scripts/notarize_credentials.js`:
+Only a release build is notarized. Its credentials, read by both scripts through `scripts/notarize_credentials.js`:
 - **`NOTARY_PROFILE`** (in `~/.zshrc`): the name of a notarytool keychain profile. Create it once with `xcrun notarytool store-credentials <name> --apple-id <id> --team-id <team>` and enter the app-specific password at its prompt; notarytool then reads the password from the keychain, so it never passes through the build's environment or a command line. The same variable and profile can be shared with other projects on the build machine. **When the app-specific password is regenerated, run `store-credentials` again**, or notarization fails (and a release build stops).
-- `APPLEID`, `APPLEIDPASS`, `TEAMID`: accepted only for builds that are not release builds, for compatibility. `@electron/notarize` passes the password to notarytool as a command-line argument, visible to other processes of the same user while it runs. A value of `APPLEIDPASS` that is a 1Password reference (`op://…`) is not read and counts as missing.
 
-`rake build`, `rake build:*` and `rake release:github` set `MONADIC_RELEASE_BUILD=1`. A release build requires `NOTARY_PROFILE` and stops without it; other builds (e.g. `npx electron-builder` run directly) warn and skip notarization. After packaging and again before publishing, `scripts/verify_mac_notarization.rb` checks the DMG (`xcrun stapler validate`, `spctl -a -t open --context context:primary-signature`) and the `.app` in the update zip (`xcrun stapler validate`, `spctl -a -t exec`), and stops the build or the release on any failure.
+`rake build`, `rake build:*` and `rake release:github` set `MONADIC_RELEASE_BUILD=1`. A release build requires `NOTARY_PROFILE` and stops without it; any other build (e.g. `npx electron-builder` run directly) sends nothing to Apple, whatever is set. After packaging and again before publishing, `scripts/verify_mac_notarization.rb` checks the DMG (`xcrun stapler validate`, `spctl -a -t open --context context:primary-signature`) and the `.app` in the update zip (`xcrun stapler validate`, `spctl -a -t exec`), and stops the build or the release on any failure.
 
 ### Windows
 

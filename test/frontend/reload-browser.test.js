@@ -213,6 +213,12 @@ describe('Loading the page again', () => {
     expect(takenInOther.session.app_name).toBe(app);
   });
 
+  test('Show Thinking starts as the app or its provider has it, whatever app was shown before, and stays as chosen, in what is sent too', () => {
+    const all = (on) => [true, on, on]; // the toggle is there, as it stands, as the server has it
+    const starting = (on) => ({ on: all(true), afterOn: all(on), off: all(false), afterOff: all(on), chosen: all(!on), afterLateAnswer: true, sent: [!on], reloaded: all(!on) });
+    expect(r.thinking).toEqual({ seen: { Claude: starting(true), Grok: starting(true), Ollama: starting(false) }, errors: [] });
+  });
+
   test('a setting of 0 is shown as 0, not as the default', () => {
     expect(r.zeros.fields).toEqual({ byDefault: true, number: 0, text: 0 });
   });

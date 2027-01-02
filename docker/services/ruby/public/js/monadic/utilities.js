@@ -598,25 +598,7 @@ window.loadParams = function(params, calledFor = "changeApp") {
       window.ReasoningLabels.updateUILabels(provider, model);
     }
 
-    // Show/hide thinking display toggle based on model support
-    // Only show for models with supports_thinking (Claude, Gemini, DeepSeek)
-    // NOT for OpenAI reasoning_effort models (no display control API)
-    const thinkingContainer = $id("thinking-display-container");
-    const showThinkingCb = $id("show-thinking");
-    // Never resurrect it in Live Conversation: realtime models emit no
-    // reasoning, and the capability check runs after HIDDEN_IN_LC hid it —
-    // a plain $show would strip the inline none!important and let the
-    // toggle leak back in. The .lc-app CSS rule is the second
-    // layer of the same guard (house pattern: belt and suspenders).
-    if (spec["supports_thinking"] && !document.body.classList.contains('lc-app')) {
-      $show(thinkingContainer);
-      if (showThinkingCb && window.ThinkingEffortLink) {
-        window.ThinkingEffortLink.offerShowThinking(spec);
-        showThinkingCb.checked = window.ThinkingEffortLink.showThinkingAtStart(params["show_thinking"], provider);
-      }
-    } else {
-      $hide(thinkingContainer);
-    }
+    if (window.ThinkingEffortLink) window.ThinkingEffortLink.setShowThinking(spec, window.ThinkingEffortLink.wantsThinking(params, apps));
 
     // Hide model_parameters row (temperature, penalties) — these legacy controls
     // are not useful for modern models and are hidden from the default UI.
@@ -809,8 +791,11 @@ function maxInputTokensOf(spec) {
 function setParams() {
   const appsEl = $id("apps");
   const app_name = appsEl ? appsEl.value : null;
+  // What is wanted, of this app: not the toggle, which is off while the effort is "none"
+  const wantedThinking = params && params["app_name"] === app_name ? params["show_thinking"] : undefined;
   params = Object.assign({}, apps[app_name]);
   params["app_name"] = app_name;
+  if (wantedThinking !== undefined) params["show_thinking"] = wantedThinking;
 
   // Always use checkbox value if it exists (user can change it)
   const initiateFromAssistantEl = $id("initiate-from-assistant");
@@ -909,12 +894,7 @@ function setParams() {
     params["context_size"] = spContextSize ? spContextSize.value : DEFAULT_CONTEXT_SIZE;
   }
 
-  // Save thinking display preference
-  const spThinkingContainer = $id("thinking-display-container");
-  if (spThinkingContainer && spThinkingContainer.style.display !== 'none') {
-    const spShowThinking = $id("show-thinking");
-    params["show_thinking"] = spShowThinking ? spShowThinking.checked : false;
-  }
+  if (window.ThinkingEffortLink) params["show_thinking"] = window.ThinkingEffortLink.wantsThinking(params, apps);
 
   // The behavior the user chose for the message. Where the app has nothing
   // to choose, the server goes by the app's own (Monadic::Behaviors).

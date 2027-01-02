@@ -39,6 +39,13 @@ function standIn() {
     system_prompt: `prompt of ${name}`, disabled: 'false', behaviors: 'iteration,accumulation', easy_submit: false, auto_speech: false, initiate_from_assistant: false,
     all_badges: JSON.stringify({ tools: [{ id: name, label: `tools of ${name}`, icon: 'fa-toolbox', visibility: 'always', type: 'tools' }], capabilities: [] }), ...more
   });
+  // Of a provider each way its models think: apps that set Show Thinking on, off, and not at all.
+  const thinkers = () => Object.fromEntries(Object.entries({ Claude: 'Anthropic', Grok: 'xAI', Ollama: 'Ollama' }).flatMap(([name, group]) => {
+    const model = name === 'Ollama' ? 'local' : window.providerDefaults[group.toLowerCase()].chat[0];
+    window.modelSpec.local = { supports_thinking: true };
+    return Object.entries({ On: { show_thinking: true }, Off: { show_thinking: false }, Plain: {} }).map(([kind, set]) =>
+      [kind + name, app(kind + name, model, { group, models: JSON.stringify([model]), ...set })]);
+  }));
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   // The app list, the settings and the messages of the session (push_apps_data).
   const answer = async (socket, session = null) => {
@@ -47,7 +54,7 @@ function standIn() {
     const say = (message) => { if (socket.readyState === 1) socket.onmessage({ data: JSON.stringify(message) }); };
     window.__list = {
       type: 'apps', version: '1.0', docker: true,
-      content: { ChatOpenAI: app('ChatOpenAI', first), OtherOpenAI: app('OtherOpenAI', first, { context_size: 5 }), ThirdOpenAI: app('ThirdOpenAI', second) }
+      content: { ChatOpenAI: app('ChatOpenAI', first), OtherOpenAI: app('OtherOpenAI', first, { context_size: 5 }), ThirdOpenAI: app('ThirdOpenAI', second), ...(at('thinking', false) ? thinkers() : {}) }
     };
     const messages = at('messages', []);
     say(window.__list);
@@ -131,7 +138,9 @@ function standIn() {
       beginNewChat();
     }
     keep('session', { ...session, ...said.params });
-    socket.onmessage({ data: JSON.stringify({ type: 'parameters', content: at('session', {}), from_param_update: true }) });
+    const answered = { data: JSON.stringify({ type: 'parameters', content: at('session', {}), from_param_update: true }) };
+    if (window.__held) window.__held.push(answered);
+    else socket.onmessage(answered);
   };
   window.__resets = 0;
   window.__frames = [];
@@ -266,6 +275,64 @@ const CASES = {
     const { page, errors } = await open((p) => p.evaluate(() => window.__standIn.keep('session', { app_name: 'ChatOpenAI', model: 'gone-model', reasoning_effort: 'high' })));
     await reload(page);
     return { ...await shown(page), models: await models(page), errors };
+  },
+  // Show Thinking in one app after another, and chosen by the user, then a reload.
+  async thinking() {
+    const { page, errors } = await open((p) => p.evaluate(() => window.__standIn.keep('thinking', true)));
+    await reload(page);
+    const toggle = () => page.evaluate(() => {
+      const box = document.getElementById('thinking-display-container');
+      return [box.style.display !== 'none', document.getElementById('show-thinking').checked, window.__standIn.at('session', {}).show_thinking];
+    });
+    const seen = {};
+    for (const name of ['Claude', 'Grok', 'Ollama']) {
+      const of = (seen[name] = {});
+      for (const [step, kind] of [['on', 'On'], ['afterOn', 'Plain'], ['off', 'Off'], ['afterOff', 'Plain']]) {
+        await choose(page, 'apps', kind + name);
+        await pause(400);
+        of[step] = await toggle();
+      }
+      await page.evaluate(() => document.getElementById('show-thinking').click());
+      await pause(100);
+      of.chosen = await toggle();
+      // An answer to what was sent before the choice comes after it, and another setting is sent then.
+      of.afterLateAnswer = await page.evaluate(async () => {
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const click = () => document.getElementById('show-thinking').click();
+        const wanted = document.getElementById('show-thinking').checked;
+        click();
+        await wait(100);
+        window.__held = [];
+        window.broadcastParamsUpdate('before');
+        click();
+        await wait(100);
+        window.ws.onmessage(window.__held[0]);
+        window.broadcastParamsUpdate('after');
+        await wait(100);
+        delete window.__held;
+        return window.__sent.at(-1).show_thinking === wanted && document.getElementById('show-thinking').checked === wanted;
+      });
+      // As the message is sent with it, also while the effort is "none".
+      of.sent = await page.evaluate(async () => {
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const effort = document.getElementById('reasoning-effort');
+        const before = effort.value;
+        const none = [...effort.options].some((option) => option.value === 'none');
+        const sent = [window.setParams().show_thinking];
+        if (none) {
+          effort.value = 'none';
+          effort.dispatchEvent(new Event('change', { bubbles: true }));
+          sent.push(window.setParams().show_thinking);
+          effort.value = before;
+          effort.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        await wait(100);
+        return [...new Set([...sent, document.getElementById('show-thinking').checked])];
+      });
+      await reload(page);
+      of.reloaded = await toggle();
+    }
+    return { seen, errors };
   },
   async reset() {
     const { page, errors } = await open(async (p) => { await choose(p, 'model', (await models(p))[1]); await pause(200); });

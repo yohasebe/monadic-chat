@@ -781,7 +781,9 @@ function handleParametersMessage(data) {
     // (an answer about an app left meanwhile is not taken)
     if (typeof params !== 'undefined') {
       const names = [data["content"]["app_name"], params["app_name"]].filter(Boolean);
-      if (new Set(names).size < 2) Object.assign(params, data["content"]);
+      // (nor is Show Thinking, which may have been chosen again since)
+      const wanted = params["show_thinking"];
+      if (new Set(names).size < 2) Object.assign(params, data["content"], { show_thinking: wanted });
     }
     return 'param_update';
   }

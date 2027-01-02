@@ -389,6 +389,10 @@ async function wide(browser, base) {
   await page.focus('#side-pane-splitter');
   await page.keyboard.press('ArrowLeft');
   out.afterKey = await page.evaluate(measure);
+  // The row in less room, with no change of the window or of the width asked for.
+  await page.evaluate(() => { document.getElementById('menu').parentElement.style.paddingRight = '120px'; });
+  out.lessRoom = await page.evaluate(measure);
+  await page.evaluate(() => { document.getElementById('menu').parentElement.style.paddingRight = ''; });
   await page.evaluate(() => window.LayoutController.setSideWidth(60));
   out.widest = await page.evaluate(measure);
   await page.evaluate(() => window.LayoutController.setSideWidth(50.1));

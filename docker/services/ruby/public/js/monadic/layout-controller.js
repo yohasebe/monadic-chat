@@ -217,20 +217,31 @@
     return whole > 0 && side > 0 ? (side / whole) * 100 : null;
   }
 
-  // The border says the width as drawn, once the new width is drawn (the
-  // columns take it in the next frame).
-  function announceSoon() {
+  // The border says the width as drawn, in the frame after next (the columns
+  // take a new width in the next one) and whenever the columns are drawn in
+  // another width: a smaller window, a pane that shows later.
+  function announce() {
     var handle = $id('side-pane-splitter');
     if (!handle) return;
-    var announce = function() {
-      var shown = shownWidth();
-      handle.setAttribute('aria-valuenow', String(Math.round(shown === null ? width : shown)));
-    };
+    var shown = shownWidth();
+    handle.setAttribute('aria-valuenow', String(Math.round(shown === null ? width : shown)));
+  }
+
+  function announceSoon() {
     if (typeof window.requestAnimationFrame === 'function') {
       window.requestAnimationFrame(function() { window.requestAnimationFrame(announce); });
     } else {
       announce();
     }
+  }
+
+  function announceWhenDrawn() {
+    var menu = $id('menu');
+    var row = menuRow();
+    if (!menu || !row || typeof window.ResizeObserver !== 'function') return;
+    var observer = new window.ResizeObserver(announce);
+    observer.observe(menu);
+    observer.observe(row);
   }
 
   // Dragging the border: the side column is what is right of the pointer.
@@ -254,6 +265,7 @@
     var handle = $id('side-pane-splitter');
     if (splitterBound || !handle) return;
     splitterBound = true;
+    announceWhenDrawn();
     handle.addEventListener('pointerdown', function(e) {
       if (e.button !== undefined && e.button !== 0) return;
       e.preventDefault();

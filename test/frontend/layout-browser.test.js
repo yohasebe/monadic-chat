@@ -161,6 +161,11 @@ describe('The columns in a browser', () => {
     expect(r.afterKey.said).toBe(r.afterKey.drawnPct);
   });
 
+  test('says the width again when the columns are drawn in another one', () => {
+    expect(r.lessRoom.drawnPct).not.toBe(r.afterKey.drawnPct);
+    expect(r.lessRoom.said).toBe(r.lessRoom.drawnPct);
+  });
+
   test('uses the kept width when the page loads again', () => {
     expect(r.reloaded.menu.width).toBe(r.back.menu.width);
   });

@@ -261,6 +261,7 @@
     - A chat stays when the page is reloaded after a change of app was cancelled, or when the connection is made again
     - A chat stays in its own app when the page shows another one
     - Duplicating a browser tab no longer takes the chat away from the original tab; the copy starts empty
+    - The border between the two columns tells a screen reader its width as drawn, also after the columns change width
   - For developers
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out

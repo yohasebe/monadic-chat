@@ -69,8 +69,8 @@ module WebSocketHelper
     # AND there is no ambient session.
     session ||= (self.session if respond_to?(:session))
 
-    # Get UI language from session parameters if not provided
-    ui_language ||= session[:parameters]&.[]("ui_language") || "en"
+    # The apps are sent as soon as a page connects, before it says its language.
+    ui_language ||= session[:parameters]&.[]("ui_language") || Monadic::Utils::LanguageConfig.interface_language
 
     # Debug logging for language selection
     Monadic::Utils::ExtraLogger.log { "[DEBUG] prepare_apps_data called with ui_language: #{ui_language}" }

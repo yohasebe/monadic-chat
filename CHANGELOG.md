@@ -258,6 +258,7 @@
     - A chat opened from the history or a file keeps its reasoning effort
     - A temperature or penalty of 0 stays 0 when a chat is opened
     - The information pane always lists the tools of the app shown
+    - Monadic Chat starts, without the app, when the file of a custom app cannot be loaded
     - A chat stays when the page is reloaded after a change of app was cancelled, or when the connection is made again
     - A chat stays in its own app when the page shows another one
     - Duplicating a browser tab no longer takes the chat away from the original tab; the copy starts empty

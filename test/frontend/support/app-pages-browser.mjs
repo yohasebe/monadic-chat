@@ -68,6 +68,34 @@ try {
         return { copied: window.__copied, shown, after };
       });
     }
+    if (name === 'settings.html') {
+      await page.evaluate(() => {
+        document.getElementById('loading-overlay').style.display = 'none';
+        settingsI18n.setLanguage('ja');
+      });
+      const open = () => page.$$eval('.setting-info', (infos) => infos.filter((info) => info.checkVisibility()).map((info) => info.textContent));
+      const button = await page.$('#library-in-chats ~ .info-btn');
+      out.info = {
+        words: await page.evaluate(() => ['buttons.explanation', 'labels.libraryInChats', 'labels.libraryInChatsDesc'].map((key) => settingsI18n.t(`settings.${key}`))),
+        explained: await page.$$eval('.setting-info', (infos) => infos.map((info) => document.querySelectorAll(`[popovertarget="${info.id}"]`).length)),
+        name: (await page.accessibility.snapshot({ root: button })).name,
+        before: await open()
+      };
+      await button.click();
+      out.info.shown = await open();
+      out.info.inside = await page.$eval('.setting-info:popover-open', (info) => {
+        const box = info.getBoundingClientRect();
+        return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
+      });
+      await page.keyboard.press('Escape');
+      out.info.after = await open();
+      await button.focus();
+      await page.keyboard.press('Enter');
+      out.info.byKey = await open();
+      await page.keyboard.press('Tab');
+      out.info.movedOn = [await open(), await page.evaluate(() => document.activeElement.id)];
+      out.info.checked = await page.$eval('#library-in-chats', (box) => box.checked);
+    }
     // The same page with its policy not applied: the script runs, so the
     // check above sees one that does.
     out[name].ranWithoutPolicy = await inject((await open(browser, path.join(APP, name), { bypass: true })).page);

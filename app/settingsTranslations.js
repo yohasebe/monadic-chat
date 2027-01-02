@@ -172,6 +172,7 @@ const settingsTranslations = {
       },
       buttons: {
         showApiKeys: "Show API Keys",
+        explanation: "Explanation",
         hideApiKeys: "Hide API Keys",
         save: "Save",
         close: "Close"
@@ -359,6 +360,7 @@ const settingsTranslations = {
       },
       buttons: {
         showApiKeys: "APIキーを表示",
+        explanation: "説明",
         hideApiKeys: "APIキーを隠す",
         save: "保存",
         close: "閉じる"
@@ -546,6 +548,7 @@ const settingsTranslations = {
       },
       buttons: {
         showApiKeys: "显示API密钥",
+        explanation: "说明",
         hideApiKeys: "隐藏API密钥",
         save: "保存",
         close: "关闭"
@@ -733,6 +736,7 @@ const settingsTranslations = {
       },
       buttons: {
         showApiKeys: "API 키 표시",
+        explanation: "설명",
         hideApiKeys: "API 키 숨기기",
         save: "저장",
         close: "닫기"
@@ -920,6 +924,7 @@ const settingsTranslations = {
       },
       buttons: {
         showApiKeys: "Mostrar Claves API",
+        explanation: "Explicación",
         hideApiKeys: "Ocultar Claves API",
         save: "Guardar",
         close: "Cerrar"
@@ -1107,6 +1112,7 @@ const settingsTranslations = {
       },
       buttons: {
         showApiKeys: "Afficher les Clés API",
+        explanation: "Explication",
         hideApiKeys: "Masquer les Clés API",
         save: "Enregistrer",
         close: "Fermer"
@@ -1294,6 +1300,7 @@ const settingsTranslations = {
       },
       buttons: {
         showApiKeys: "API-Schlüssel anzeigen",
+        explanation: "Erklärung",
         hideApiKeys: "API-Schlüssel verbergen",
         save: "Speichern",
         close: "Schließen"

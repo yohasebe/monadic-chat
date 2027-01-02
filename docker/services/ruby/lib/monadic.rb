@@ -241,6 +241,7 @@ end
 # Load app files
 def load_app_files
   apps_to_load = {}
+  user_files = []
   base_app_dir = File.join(__dir__, "..", "apps")
   user_apps_dir = Monadic::Utils::Environment.apps_path
 
@@ -272,6 +273,7 @@ def load_app_files
       next if file.include?("/helpers/") # skip helper directories inside app folders
       next if file.include?("/services/") # skip service directories inside app folders
 
+      user_files << file
       if apps_to_load.key?(basename)
         unique_basename = "#{basename}_#{SecureRandom.hex(4)}"
         apps_to_load[unique_basename] = file
@@ -285,7 +287,11 @@ def load_app_files
   apps_to_load = apps_to_load.sort_by { |k, _v| k.end_with?(".rb") ? 0 : 1 }.to_h
 
   apps_to_load.each_value do |file|
-    MonadicDSL::Loader.load(file)
+    if user_files.include?(file)
+      MonadicDSL::BuiltInApps.loading_users { MonadicDSL::Loader.load(file) }
+    else
+      MonadicDSL::Loader.load(file)
+    end
   end
   
   MonadicDSL.waiting_apps.each do |name, base|
@@ -526,6 +532,7 @@ def init_apps
     end
 
     apps[app_name] = app
+    MonadicDSL::BuiltInApps.registered!(app_name, app.class.name)
   end
 
   # Load TTS dictionary from provided data, not from a path

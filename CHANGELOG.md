@@ -89,7 +89,7 @@
     - An item's × takes off what you placed in that turn (a file you put from your computer then, not yet sent, is moved to the chat's trash) and puts anything else away; the browser and the open whiteboard are closed wherever they are
     - The `Browser` tab (formerly `URL`) starts the chat's browser the first time it is shown and opens it on the page it showed when it closed, and the `Whiteboard` tab opens the whiteboard as it was left; the browser has an address bar, and its menu puts the main text of the page shown into the message box
     - The Knowledge Base is called the Library; every app searches it, and a conversation is kept from the `Library` tab
-    - The AI can search and read your past chats once you allow it on its reply, or in every chat with `Past chats, in chats` in Settings (General, off by default). What it finds goes to the provider you are using
+    - The AI can search and read your past chats once you allow it on its reply, or in every chat with `Past chats, in chats` in Settings (General, off by default). What it finds goes to the provider you are using; chats with Ollama or with an app you made are found only while you use Ollama
     - Web search and the Library are no longer switches in each chat; turn them off under `Sources the AI can use` in Settings (General)
     - Chat, the apps built on it and Voice Chat tell the AI of web search only when it can search
     - DeepSeek chats search the web with their own search; `TAVILY_API_KEY` is used only by Cohere and Ollama chats

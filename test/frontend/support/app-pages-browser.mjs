@@ -74,6 +74,11 @@ try {
         settingsI18n.setLanguage('ja');
       });
       const open = () => page.$$eval('.setting-info', (infos) => infos.filter((info) => info.checkVisibility()).map((info) => info.textContent));
+      // Where past chats go: read without opening anything, and with the switch
+      out.pastChats = await page.evaluate(() => {
+        const note = document.getElementById(document.getElementById('history-in-chats').getAttribute('aria-describedby'));
+        return [note.checkVisibility(), note.textContent === settingsI18n.t('settings.labels.historyInChatsNote')];
+      });
       const button = await page.$('#library-in-chats ~ .info-btn');
       out.info = {
         words: await page.evaluate(() => ['buttons.explanation', 'labels.libraryInChats', 'labels.libraryInChatsDesc'].map((key) => settingsI18n.t(`settings.${key}`))),

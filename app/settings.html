@@ -613,29 +613,30 @@
               <label data-i18n="settings.labels.aiSources">Sources the AI can use</label>
               <div class="checkbox-row">
                 <input type="checkbox" id="library-in-chats" value="">
-                <label for="library-in-chats" data-i18n="settings.labels.libraryInChats">The Library, in chats</label>
+                <label for="library-in-chats" data-i18n="settings.labels.libraryInChats">Library</label>
               </div>
               <small class="setting-info" popover data-i18n="settings.labels.libraryInChatsDesc">When on, the AI consults the Library when you ask for it or it clearly helps, and what it reads is shown on the work screen. Takes effect when Monadic Chat starts again.</small>
               <div class="checkbox-row">
-                <input type="checkbox" id="history-in-chats" value="">
-                <label for="history-in-chats" data-i18n="settings.labels.historyInChats">Past chats, in chats</label>
+                <input type="checkbox" id="history-in-chats" aria-describedby="history-in-chats-note" value="">
+                <label for="history-in-chats" data-i18n="settings.labels.historyInChats">Past chats</label>
               </div>
-              <small class="setting-info" popover data-i18n="settings.labels.historyInChatsDesc">When on, the AI searches and reads your past chats, Live Conversation included, when you ask for it or it clearly helps. What it finds goes to the AI provider you are using, which may not be the one the chat was with. Chats with Ollama are used only while you use Ollama. When off, the AI can ask you in a chat. Takes effect when Monadic Chat starts again.</small>
+              <small class="text-muted" id="history-in-chats-note" data-i18n="settings.labels.historyInChatsNote">What the AI finds goes to the AI provider you are using.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.historyInChatsDesc">When on, the AI searches and reads your past chats, Live Conversation included, when you ask for it or it clearly helps. The provider you are using may not be the one the chat was with. Chats with Ollama are used only while you use Ollama. When off, the AI can ask you in a chat. Takes effect when Monadic Chat starts again.</small>
               <div class="checkbox-row">
                 <input type="checkbox" id="web-search-in-chats" value="">
-                <label for="web-search-in-chats" data-i18n="settings.labels.webSearchInChats">Web search, in chats</label>
+                <label for="web-search-in-chats" data-i18n="settings.labels.webSearchInChats">Web search</label>
               </div>
               <small class="setting-info" popover data-i18n="settings.labels.webSearchInChatsDesc">When on, the AI searches the web when you ask for it or current information is needed, in apps that search. The search words go to the model provider's search service or, when its key is set, to Tavily; Live Conversation searches through Tavily. Takes effect when Monadic Chat starts again.</small>
               <div class="checkbox-row">
                 <input type="checkbox" id="wikipedia-in-chats" value="">
-                <label for="wikipedia-in-chats" data-i18n="settings.labels.wikipediaInChats">Wikipedia, in chats</label>
+                <label for="wikipedia-in-chats" data-i18n="settings.labels.wikipediaInChats">Wikipedia</label>
               </div>
               <small class="setting-info" popover data-i18n="settings.labels.wikipediaInChatsDesc">When on, the AI searches and reads Wikipedia when you ask for it or it clearly helps, in apps that offer it. The search words and article titles go to Wikipedia. Takes effect when Monadic Chat starts again.</small>
               <div class="checkbox-row">
                 <input type="checkbox" id="second-opinion-in-chats" value="">
-                <label for="second-opinion-in-chats" data-i18n="settings.labels.secondOpinionInChats">Second opinion, in chats</label>
+                <label for="second-opinion-in-chats" data-i18n="settings.labels.secondOpinionInChats">Second opinion</label>
               </div>
-              <small class="setting-info" popover data-i18n="settings.labels.secondOpinionInChatsDesc">When on, the AI may offer to ask another provider you have a key for to check an answer; nothing is sent until you press Ask. The conversation's recent text goes to that provider. Takes effect when Monadic Chat starts again.</small>
+              <small class="setting-info" popover data-i18n="settings.labels.secondOpinionInChatsDesc">When on, the AI may offer to ask another provider you have a key for to check an answer; nothing is sent until you press Send as shown on its reply. The conversation's recent text goes to that provider. Takes effect when Monadic Chat starts again.</small>
             </div>
           </div>
 

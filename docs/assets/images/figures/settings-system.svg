@@ -19,16 +19,16 @@
   <text x="270.9" y="57.0" font-size="17" fill="#2a2e33" font-weight="700">System</text>
   <rect x="240.7" y="83.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
   <text x="260.7" y="94.7" font-size="13" fill="#2a2e33">Launch at Login</text>
-  <rect x="240.7" y="108.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <rect x="240.7" y="137.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
-  <text x="260.7" y="148.7" font-size="13" fill="#2a2e33">Menu Bar Mode</text>
-  <rect x="240.7" y="162.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <rect x="240.7" y="191.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
-  <text x="260.7" y="202.7" font-size="13" fill="#2a2e33">Notify When a Reply Arrives in the Background</text>
-  <rect x="240.7" y="216.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <rect x="240.7" y="245.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
-  <text x="260.7" y="256.7" font-size="13" fill="#2a2e33">Extra Logging</text>
-  <rect x="240.7" y="270.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
+  <use href="#i-solid-info-circle" x="387.6" y="83.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="240.7" y="121.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
+  <text x="260.7" y="132.7" font-size="13" fill="#2a2e33">Menu Bar Mode</text>
+  <use href="#i-solid-info-circle" x="371.7" y="121.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="240.7" y="159.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
+  <text x="260.7" y="170.7" font-size="13" fill="#2a2e33">Notify When a Reply Arrives in the Background</text>
+  <use href="#i-solid-info-circle" x="625.5" y="159.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="240.7" y="197.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
+  <text x="260.7" y="208.7" font-size="13" fill="#2a2e33">Extra Logging</text>
+  <use href="#i-solid-info-circle" x="371.7" y="197.0" width="13.0" height="13" fill="#58616b"/>
   <line x1="216.7" y1="20" x2="216.7" y2="372.0" stroke="#dadee2"/>
   <use href="#i-solid-sliders-h" x="43.0" y="40.0" width="14.0" height="14" fill="#58616b"/>
   <text x="70.0" y="52.0" font-size="13" fill="#2a2e33">General</text>

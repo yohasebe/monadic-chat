@@ -20,16 +20,16 @@
   <text x="266.7" y="57.0" font-size="17" fill="#2a2e33" font-weight="700">Services</text>
   <rect x="240.7" y="83.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
   <text x="260.7" y="94.7" font-size="13" fill="#2a2e33">Enable MCP Server</text>
-  <rect x="240.7" y="108.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <text x="240.7" y="145.0" font-size="13" fill="#2a2e33" font-weight="600">MCP Server Port</text>
-  <rect x="240.7" y="154.0" width="120.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
-  <rect x="240.7" y="190.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <text x="240.7" y="227.0" font-size="13" fill="#2a2e33" font-weight="600">MCP Server Token</text>
-  <rect x="240.7" y="236.0" width="362.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
-  <circle cx="254.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="264.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="274.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="284.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="294.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="304.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="314.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="324.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="334.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="344.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="354.7" cy="250.0" r="2.6" fill="#58616b"/><circle cx="364.7" cy="250.0" r="2.6" fill="#58616b"/>
-  <rect x="610.7" y="236.0" width="30.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
-  <use href="#i-solid-eye" x="618.2" y="243.5" width="14.6" height="13" fill="#58616b"/>
-  <rect x="240.7" y="272.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
+  <use href="#i-solid-info-circle" x="403.5" y="83.0" width="13.0" height="13" fill="#58616b"/>
+  <text x="240.7" y="129.0" font-size="13" fill="#2a2e33" font-weight="600">MCP Server Port</text>
+  <use href="#i-solid-info-circle" x="379.3" y="118.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="240.7" y="138.0" width="120.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
+  <text x="240.7" y="195.0" font-size="13" fill="#2a2e33" font-weight="600">MCP Server Token</text>
+  <use href="#i-solid-info-circle" x="388.0" y="184.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="240.7" y="204.0" width="362.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
+  <circle cx="254.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="264.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="274.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="284.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="294.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="304.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="314.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="324.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="334.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="344.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="354.7" cy="218.0" r="2.6" fill="#58616b"/><circle cx="364.7" cy="218.0" r="2.6" fill="#58616b"/>
+  <rect x="610.7" y="204.0" width="30.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
+  <use href="#i-solid-eye" x="618.2" y="211.5" width="14.6" height="13" fill="#58616b"/>
   <line x1="216.7" y1="20" x2="216.7" y2="372.0" stroke="#dadee2"/>
   <use href="#i-solid-sliders-h" x="43.0" y="40.0" width="14.0" height="14" fill="#58616b"/>
   <text x="70.0" y="52.0" font-size="13" fill="#2a2e33">General</text>

@@ -398,7 +398,7 @@ The **History** tab lists the kept chats, the latest activity first, and is show
 
 ### Past Chats for the AI :id=past-chats-for-the-ai
 
-The AI can search the kept chats and read one it found. This is off by default. When an earlier chat comes up, the AI asks, and a button on its reply allows it for the rest of that chat, until the app is restarted. To allow it in every chat of the apps that can search them, turn on **Past chats, in chats** in Settings (General, **Sources the AI can use**).
+The AI can search the kept chats and read one it found. This is off by default. When an earlier chat comes up, the AI asks, and a button on its reply allows it for the rest of that chat, until the app is restarted. To allow it in every chat of the apps that can search them, turn on **Past chats** in Settings (General, **Sources the AI can use**).
 
 - What the AI finds and reads goes to the AI provider you are using now, which may not be the one the earlier chat was with. A search gives up to five chats with a short piece of each; the AI reads only a chat a search found.
 - A chat with a message to Ollama, or with an app you made, is used only while you use Ollama. A chat with a word table is never used.

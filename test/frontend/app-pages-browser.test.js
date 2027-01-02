@@ -37,6 +37,10 @@ describe("the app windows' own pages in a browser", () => {
     expect(r.info).toMatchObject({ before: [], shown: [text], inside: true, after: [], byKey: [text], movedOn: [[], 'history-in-chats'], checked: false });
   });
 
+  test('where past chats are sent is said beside their switch, without the button', () => {
+    expect(r.pastChats).toEqual([true, true]);
+  });
+
   test("a click on the server's address copies it", () => {
     expect(r.address.shown).toMatch(/^✓ /);
     expect(r.address.after).toBe('http://192.0.2.1:4567');

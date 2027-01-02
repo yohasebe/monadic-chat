@@ -154,7 +154,7 @@
 **使っているアプリ**：すべてのアプリ。ただし `desk` で `help false` としたアプリを除く（Voice Interpreter）。[アプリでのマニュアルと Wikipedia](../basic-usage/basic-apps.md#manual-and-wikipedia) を参照
 
 #### Wikipedia（2 ツール）
-**必要なもの**：設定の **AI が使える情報源** で **Wikipedia（会話の中で）** がオンであること
+**必要なもの**：設定の **AI が使える情報源** で **Wikipedia** がオンであること
 
 - 言語版を指定して Wikipedia を検索する（指定がなければ英語版）
 - 記事を、書式のない文として少しずつ読む

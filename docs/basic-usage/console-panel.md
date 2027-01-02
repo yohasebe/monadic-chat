@@ -52,7 +52,7 @@ Stop Monadic Chat.
 Restart Monadic Chat.
 
 **Build All** <br />
-Build the Ruby and Python images without the build cache, download the other prebuilt images, and build your own containers.
+Build the Ruby and Python images without the build cache, download the other prebuilt images, and build your own containers. The Library's data is kept.
 
 **Build Ruby Container** <br />
 Build the image and container (`monadic-chat-ruby-container`) that runs Monadic Chat, without the build cache.

@@ -25,7 +25,12 @@ RSpec.describe "A chat file read with own instructions" do
     end)
     staged = nil
     WebSocketHelper.singleton_class.prepend(Module.new do
-      define_method(:stage_import) { |_tab, imported| (staged = imported) && "token" }
+      # Settled as the tab's connection does before it takes the file.
+      define_method(:stage_import) do |_tab, imported|
+        Monadic::ChatOrigin.settle!(imported, from: :file)
+        Monadic::OwnInstructions.restore!(imported[:parameters], imported[:messages])
+        (staged = imported) && "token"
+      end
     end)
     load_file = lambda do |app_name, messages = nil|
       file = { "parameters" => { "app_name" => app_name, key => "Current ones." },

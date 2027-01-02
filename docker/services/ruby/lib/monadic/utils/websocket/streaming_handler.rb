@@ -529,7 +529,6 @@ module WebSocketHelper
       return nil
     end
 
-    Monadic::ChatApp.continue!(session, answered_in)
     session[:parameters].merge!(taken)
     (session[:runtime_settings] ||= {})[:language] = language
 

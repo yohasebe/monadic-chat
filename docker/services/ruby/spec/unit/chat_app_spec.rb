@@ -53,9 +53,9 @@ RSpec.describe Monadic::ChatApp do
     expect(change("app_name" => app)).to eq(:same)
   end
 
-  it "lets the chat of an app that is gone go on in the one the page opened it in" do
+  it "refuses another app also when the chat's own is gone" do
     stub_const("APPS", { other => double })
-    expect(change("app_name" => other)).to eq(:same)
+    expect(change("app_name" => other)).to eq(:refused)
   end
 
   describe "in the connection" do
@@ -145,37 +145,6 @@ RSpec.describe Monadic::ChatApp do
         host.send(:handle_ws_update_params, connection, { "params" => given }, session)
       end
       expect(session[:parameters]).to eq("app_name" => app, "model" => "m", "group" => "OpenAI")
-    end
-
-    it "keeps the messages of an app that is gone when the chat goes on in another" do
-      stub_const("APPS", { other => double(settings: {}) })
-      said.unshift({ "role" => "user", "text" => "elsewhere", "app_name" => "GoneToo" })
-      host.send(:handle_ws_update_params, connection, { "params" => { "app_name" => other } }, session)
-      said << { "role" => "user", "text" => "more", "app_name" => other }
-      kept = Monadic::History::Serializer.payload(session.merge(chat_id: "c_1"))["messages"]
-      [session[:messages], kept].each do |messages|
-        expect(Monadic::Workspace::TurnRange.visible(messages, other).map { |m| m["text"] }).to eq(%w[hello more])
-      end
-      erased = Monadic::Workspace::ErasedText.of(said[1])
-      expect(Monadic::Workspace::TurnRange.visible([Monadic::Workspace::ErasedText.clean(erased)], other).size).to eq(1)
-      expect(said[1]["app_name"]).to eq(app)
-    end
-  end
-
-  describe "the chat of an app that is gone, by provider" do
-    it "goes on only in an app of the provider its name tells" do
-      apps = { "ChatOllama" => "ollama", "ChatOpenAI" => "openai", "ChatClaude" => "anthropic", "ChatGemini" => "gemini", "ChatGrok" => "xai",
-               "ChatMistral" => "mistral", "ChatMeta" => "meta", "ChatCohere" => "cohere", "ChatDeepSeek" => "deepseek" }
-      stub_const("APPS", apps.transform_values { |provider| double(settings: { "provider" => provider }) })
-      { "TutorOllama" => "ChatOllama", "TutorOpenAI" => "ChatOpenAI", "TutorClaude" => "ChatClaude", "TutorGemini" => "ChatGemini", "TutorGoogle" => "ChatGemini",
-        "TutorGrok" => "ChatGrok", "TutorMistral" => "ChatMistral", "TutorMistralAI" => "ChatMistral", "TutorMeta" => "ChatMeta", "TutorCohere" => "ChatCohere",
-        "TutorDeepSeek" => "ChatDeepSeek" }.each do |gone, own|
-        held = { parameters: { "app_name" => gone }, messages: [{ "role" => "user", "text" => "hello", "app_name" => gone }] }
-        allowed = apps.keys.select { |name| described_class.change(held, "app_name" => name) == :same }
-        expect([gone, allowed]).to eq([gone, [own]])
-      end
-      held = { parameters: { "app_name" => "MyTutor" }, messages: [{ "role" => "user", "text" => "hello", "app_name" => "MyTutor" }] }
-      expect(described_class.change(held, "app_name" => "ChatOpenAI")).to eq(:same)
     end
   end
 end

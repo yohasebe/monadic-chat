@@ -43,6 +43,7 @@ require_relative 'websocket/misc_handlers'
 require_relative 'websocket/privacy_handler'
 require_relative 'websocket/word_table_handler'
 require_relative 'websocket/taint_handler'
+require_relative 'websocket/shown_chat_handler'
 require_relative 'websocket/notes_keeper'
 require_relative 'websocket/history_handler'
 require_relative 'websocket/sts_stream_handler'
@@ -97,6 +98,14 @@ module WebSocketHelper
       chat_state: Monadic::Workspace::Chats.chat_state(session),
       generation: session[:_ws_generation]
     )
+  end
+
+  # The chat a connection goes on with. One that could not be settled is only
+  # shown, and the connection stays.
+  private def settle_tab_chat(session)
+    Monadic::ChatOrigin.settle!(session, from: :tab)
+  rescue StandardError => e
+    Monadic::Utils::ExtraLogger.log { "[WebSocket] the chat was not settled: #{e.class}" }
   end
 
   # A run added after its card was sent uses the same generation check
@@ -233,6 +242,7 @@ module WebSocketHelper
       end
       Monadic::ChatApp.name!(session)
       Monadic::Workspace::Chats.resume!(session, saved_state && saved_state[:chat_id])
+      settle_tab_chat(session)
       Monadic::Workbench::Terminal.replace_from_messages!(session)
       sync_session_state!
       WebSocketHelper.register_live_session(ws_session_id, session, session[:_ws_generation], connection: connection)
@@ -276,6 +286,8 @@ module WebSocketHelper
 
       # A chat that hides words takes no speech, voice input or work screen.
       next if refused_for_taint?(session, msg)
+      # One that is only shown takes nothing but what reads it or leaves it.
+      next if refused_while_shown?(connection, session, obj)
 
       case msg
       when "TTS"

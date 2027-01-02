@@ -8,11 +8,9 @@ module Monadic
     # with; what reads them asks here, so an old name finds the app that took
     # its place. Only the names listed are changed.
     module AppNames
-      # Apps that were removed, each with the Chat its chats open in, without
-      # the prompt they were saved with: it asks for tools Chat does not have.
-      # A Second Opinion, Web Insight or Video Describer chat opens in Chat of
-      # its provider (OpenAI for a provider that has no Chat), and so does a
-      # typed Language Practice chat.
+      # Apps that were removed, each with the Chat its chats are listed
+      # under. Where one goes on is settled as for any app that is gone
+      # (ChatOrigin).
       REMOVED = %w[MonadicHelpOpenAI WikipediaOpenAI Wikipedia SecondOpinionPerplexity
                    VideoDescriber VideoDescriberApp VideoDescriberOpenAI].to_h { |name| [name, "ChatOpenAI"] }.merge(
         %w[OpenAI Claude Gemini Grok Mistral DeepSeek Cohere Ollama].to_h { |provider| ["SecondOpinion#{provider}", "Chat#{provider}"] },
@@ -22,6 +20,10 @@ module Monadic
         %w[OpenAI Claude].to_h { |provider| ["LanguagePracticePlus#{provider}", "Chat#{provider}"] },
         { "LanguagePracticeMistralAI" => "ChatMistral" }
       ).freeze
+
+      # The removed apps whose provider was another than that of the app their
+      # name stands for now.
+      FORMER_PROVIDERS = { "SecondOpinionPerplexity" => "perplexity" }.freeze
 
       RENAMED = %w[OpenAI Claude Gemini Grok Mistral DeepSeek Cohere].to_h do |provider|
         ["ChatPlus#{provider}", "Chat#{provider}"]
@@ -37,26 +39,15 @@ module Monadic
         RENAMED.fetch(name.to_s, name)
       end
 
+      # The app a merged app's name stands for now; a removed app's name, and
+      # any other value, is returned as given.
+      def merged(name)
+        REMOVED.key?(name.to_s) ? name : current(name)
+      end
+
       # The name of an app with the names it took the place of.
       def with_former(name)
         [name.to_s, *FORMER.fetch(name.to_s, [])]
-      end
-
-      # A chat saved with a removed app (saved_name) takes the prompt of the
-      # app it now opens as, in its parameters and its system messages.
-      # Returns whether it did; other chats are left as they are.
-      def replace_removed_prompt!(saved_name, params, messages)
-        return false unless REMOVED.key?(saved_name.to_s)
-
-        prompt = prompt_of(current(saved_name)).to_s
-        params["initial_prompt"] = prompt if params
-        Array(messages).each do |message|
-          next unless message["role"] == "system"
-
-          message["text"] = prompt
-          message["html"] = prompt if message.key?("html")
-        end
-        true
       end
 
       # The prompt of a loaded app, or nil.

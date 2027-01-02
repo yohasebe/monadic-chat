@@ -141,7 +141,8 @@ function handleAIUserError(data) {
     'ai_user_requires_conversation': ['ui.messages.aiUserRequiresConversation', 'AI User requires an existing conversation. Please start a conversation first.'],
     'ai_user_requires_provider': ['ui.messages.aiUserRequiresProvider', 'Choose a provider for AI User first.'],
     'ai_user_busy': ['ui.messages.aiUserBusy', 'An AI User suggestion is already being written.'],
-    'chat_of_another_app': ['ui.messages.chatOfAnotherApp', "The page showed another app than this chat's, so nothing was sent. The chat is shown again; send it once more."]
+    'chat_of_another_app': ['ui.messages.chatOfAnotherApp', "The page showed another app than this chat's, so nothing was sent. The chat is shown again; send it once more."],
+    'chat_only_shown': ['ui.messages.chatOnlyShown', 'This chat can only be read: the app it was with is not there any more. To go on, start a new chat.']
   };
   const content = String(data.content || '');
   const text = known[content] ? getTranslation(known[content][0], known[content][1]) : content;

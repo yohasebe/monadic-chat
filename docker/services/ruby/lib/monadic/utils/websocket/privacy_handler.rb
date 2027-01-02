@@ -105,6 +105,7 @@ module WebSocketHelper
     # round-trips a full session (matches the historical local export shape).
     # `parameters` was assembled and remasked above, alongside the messages.
     monadic_state = privacy_export_monadic_state(session)
+    origin = Monadic::ChatOrigin.kept(session)
     masked_file = content_kind == "masked" && !remask.empty?
     # Dynamic-skill unlock state, so an imported session restores the skills the
     # model had acquired (reproducibility). This is the ACTIVE export path
@@ -122,6 +123,7 @@ module WebSocketHelper
       messages = privacy_mask_messages_everywhere(messages, remask)
       parameters = privacy_mask_everywhere(parameters, remask)
       monadic_state = privacy_mask_app_state(monadic_state, remask)
+      origin = privacy_mask_everywhere(origin, remask)
       progressive_tools = privacy_mask_everywhere(progressive_tools, remask)
     end
 
@@ -133,7 +135,7 @@ module WebSocketHelper
 
     if masked_file
       contents = { "messages" => messages, "parameters" => parameters, "monadic_state" => monadic_state,
-                   "progressive_tools" => progressive_tools,
+                   "progressive_tools" => progressive_tools, "origin" => origin,
                    "header" => header, "filename" => filename }
       left = remask.values.map(&:to_s).reject(&:empty?)
       leaked = privacy_file_strings(contents).any? { |text| outbound.holds_word?(text, left) }
@@ -158,7 +160,8 @@ module WebSocketHelper
       end
       payload = {
         "messages" => messages,
-        "parameters" => parameters
+        "parameters" => parameters,
+        "origin" => origin
       }
       payload["word_table"] = table_to_export if table_to_export
       payload["tainted"] = true if tainted
@@ -172,7 +175,7 @@ module WebSocketHelper
       )
       content = JSON.generate(envelope)
     else
-      payload = { "parameters" => parameters, "messages" => messages }
+      payload = { "parameters" => parameters, "messages" => messages, "origin" => origin }
       payload["word_table"] = table_to_export if table_to_export
       payload["tainted"] = true if tainted
       payload["marks_parsed"] = true

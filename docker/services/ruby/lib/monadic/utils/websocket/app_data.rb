@@ -188,7 +188,7 @@ module WebSocketHelper
     params = session[:parameters] || session["parameters"] || {}
     current_app_name = params["app_name"]
 
-    filtered_messages = Monadic::Workspace::TurnRange.visible(session[:messages], current_app_name)
+    filtered_messages = Monadic::Workspace::TurnRange.of(session, current_app_name)
 
     # Debug logging for message filtering (only when EXTRA_LOGGING is enabled)
     Monadic::Utils::ExtraLogger.log { "prepare_filtered_messages: #{session[:messages]&.size || 0} total → #{filtered_messages.size} filtered (app=#{current_app_name || 'NONE'})" }
@@ -219,6 +219,13 @@ module WebSocketHelper
     end
   end
   
+  # The settings of the session's chat as the page is given them, and whether
+  # the chat is only shown (Monadic::ChatOrigin).
+  def chat_settings(rack)
+    { "type" => "parameters", "content" => rack[:parameters] || {},
+      "shown_only" => Monadic::ChatOrigin.goes_on?(rack) ? nil : true }.compact
+  end
+
   # Push apps data to WebSocket
   # @param connection [Async::WebSocket::Connection] WebSocket connection
   # @param apps [Hash] Apps data
@@ -252,7 +259,7 @@ module WebSocketHelper
     sleep(0.05)
     # Always send parameters message, even if empty, to ensure new tabs start with clean state
     # This prevents tabs from inheriting old parameters from localStorage
-    send_or_broadcast({ "type" => "parameters", "content" => rack_session[:parameters] || {} }.to_json, ws_session_id)
+    send_or_broadcast(chat_settings(rack_session).to_json, ws_session_id)
 
     # Debug logging
     Monadic::Utils::ExtraLogger.log { "push_apps_data: Sent parameters message to session #{ws_session_id}" }

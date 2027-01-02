@@ -57,6 +57,9 @@ def privacy_synthesize_session(header, body, mode)
                  end
                  base
                end
+  # What the file says of the chat's origin, not what was filled in above.
+  said = body_params.is_a?(Hash) ? body_params : {}
+  origin = Monadic::ChatOrigin.of_file(body["origin"], { "app_name" => header["app_name"] || "Chat" }.merge(said.compact), messages)
   # The name the file was saved with: /load finds the app it stands for now
   # (Monadic::Utils::AppNames) and what changes with it.
   parameters["app_name"] = body_params.is_a?(Hash) && body_params["app_name"] || header["app_name"] || "Chat"
@@ -65,7 +68,8 @@ def privacy_synthesize_session(header, body, mode)
 
   result = {
     "parameters" => parameters,
-    "messages" => messages
+    "messages" => messages,
+    "origin" => origin
   }
   result["monadic_state"] = body["monadic_state"] if body["monadic_state"].is_a?(Hash)
   result["progressive_tools"] = body["progressive_tools"] if body["progressive_tools"].is_a?(Hash)
@@ -167,6 +171,7 @@ post "/load" do
         # We unwrap each into the standard { parameters, messages } shape so the
         # rest of /load processes them like any other import.
         privacy_terms_source = json_data
+        origin = nil
         if json_data.is_a?(Hash) && json_data["envelope"].is_a?(Hash) &&
            json_data["envelope"].dig("cipher", "algorithm") == "AES-256-GCM"
           passphrase = (params[:passphrase] || "").to_s
@@ -186,11 +191,13 @@ post "/load" do
           decrypted = JSON.parse(plaintext)
           privacy_terms_source = decrypted
           json_data = privacy_synthesize_session(json_data["header"], decrypted, "encrypted")
+          origin = json_data["origin"]
         elsif json_data.is_a?(Hash) && json_data["header"].is_a?(Hash) &&
               json_data["messages"].is_a?(Array) && !json_data.key?("parameters")
           # Legacy 3-mode privacy export (masked_only or restored plain).
           mode = json_data["registry"].is_a?(Hash) ? "restored" : "masked_only"
           json_data = privacy_synthesize_session(json_data["header"], json_data, mode)
+          origin = json_data["origin"]
         end
 
         # Validate required fields
@@ -222,7 +229,9 @@ post "/load" do
         # A file made with an app that has since been merged into another
         # or removed.
         saved_app = imported_params["app_name"]
-        imported_params["app_name"] = Monadic::Utils::AppNames.current(saved_app)
+        # Settings filled in above from the app there is now tell nothing of it.
+        imported[:origin] = origin || Monadic::ChatOrigin.of_file(json_data["origin"], imported_params, json_data["messages"].grep(Hash))
+        imported_params["app_name"] = Monadic::Utils::AppNames.merged(saved_app)
         imported_params["initiate_from_assistant"] = false
         imported_params["auto_speech"] = false
         imported[:parameters] = imported_params
@@ -299,7 +308,7 @@ post "/load" do
           # A "verify" field saved on an older message is kept as it is.
           message_obj.merge!(msg.slice(*Monadic::Workbench::Terminal::FIELDS))
           message_obj["verify"] = msg["verify"] if msg["verify"].is_a?(Hash)
-          message_obj["app_name"] = app_name if app_name
+          message_obj["app_name"] = msg["app_name"].is_a?(String) ? msg["app_name"] : app_name
           # Preserve token count if present in import (for accurate stats without recomputation)
           message_obj["tokens"] = msg["tokens"].to_i if msg.key?("tokens")
 
@@ -369,8 +378,6 @@ post "/load" do
           message_obj
         end.compact # Remove nil values from invalid messages
         Monadic::Workbench::Made.keep_of_one_chat!(imported[:messages])
-        Monadic::Utils::AppNames.replace_removed_prompt!(saved_app, imported_params, imported[:messages])
-        Monadic::OwnInstructions.restore!(imported_params, imported[:messages])
         Monadic::CommonGround.import!(imported[:messages])
 
         begin

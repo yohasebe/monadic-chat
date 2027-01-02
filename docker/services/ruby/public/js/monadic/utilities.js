@@ -400,37 +400,6 @@ function setBaseAppDescription(html) {
 
 window.setBaseAppDescription = setBaseAppDescription;
 
-// The provider a group's label stands for, also a label of before; one that
-// stands for none is only itself.
-function providerOfLabel(label) {
-  const provider = window.getProviderFromGroup(label);
-  return provider === "OpenAI" && !/openai/i.test(label) ? label : provider;
-}
-
-// Whether a chat's own app is there: one of its name, of the provider the chat
-// was with (the name of a removed app may stand for an app of another).
-window.hasAppOf = function({ app_name: name, group }) {
-  return !!apps[name] && (!group || providerOfLabel(apps[name].group) === providerOfLabel(group));
-};
-
-// The app a chat is opened in: its own; where that is not there any more, the
-// one of the same provider that is most like it. Null when there is none. The
-// provider is the one the chat names, or else its app's name (a chat of the
-// history names none); the model tells it only where neither does (a model of
-// OpenAI's can be one of Ollama's).
-window.appInPlaceOf = function({ app_name: name, model, group }) {
-  if (window.hasAppOf({ app_name: name, group })) return name;
-  const patterns = { OpenAI: /^(gpt-|o[13]|chatgpt-)/, Anthropic: /^claude-/, Google: /^(gemini|gemma)-/, Cohere: /^command-/,
-    Mistral: /^(mistral-|pixtral-|magistral-|ministral-|zai-glm-)/, DeepSeek: /^deepseek-/, xAI: /^grok-/, Meta: /^muse-/ };
-  const ofModel = Object.keys(patterns).find((provider) => patterns[provider].test(model || ""));
-  const suffix = /(?:OpenAI|Claude|Anthropic|Gemini|Google|Cohere|Mistral|DeepSeek|Grok|xAI|Meta|Ollama)$/i;
-  const label = group || (name.match(suffix) || [])[0] || ofModel;
-  const candidates = Object.keys(apps).filter((key) => label && providerOfLabel(apps[key].group) === providerOfLabel(label));
-  const plain = (text) => String(text || "").toLowerCase().replace(/ /g, "");
-  const kind = plain(name.replace(suffix, ""));
-  return candidates.find((key) => plain(key).includes(kind) || plain(apps[key].display_name).includes(kind)) || candidates[0] || null;
-};
-
 window.loadParams = function(params, calledFor = "changeApp") {
   const modelNonDefault = $id("model-non-default");
   $hide(modelNonDefault);

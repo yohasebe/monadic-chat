@@ -30,6 +30,9 @@ function standIn() {
   localStorage.setItem('stand-in:loads', Number(localStorage.getItem('stand-in:loads')) + 1);
   window.__sent = [];
   window.__standIn = { at, keep };
+  // The settings with whether the server only shows the chat (chat_settings).
+  const settingsOf = (content) => ({ type: 'parameters', content,
+    ...(at('messages', []).length && (at('only-shown', false) || !window.__list.content[content.app_name]) ? { shown_only: true } : {}) });
   const app = (name, model, more) => ({
     app_name: name, display_name: name, group: 'OpenAI', icon: '', description: name, model,
     models: JSON.stringify(window.__models), reasoning_effort: 'low', initial_prompt: `prompt of ${name}`,
@@ -56,7 +59,7 @@ function standIn() {
     if (between === 'an older answer') answer(socket, { app_name: 'ChatOpenAI', model: 'gone-model' });
     if (between === 'a change') window.broadcastParamsUpdate('tts_voice_change');
     await wait(at('settings-after', 50));
-    say({ type: 'parameters', content: session || at('session', {}) });
+    say(settingsOf(session || at('session', {})));
     if (between === 'another app chosen') setTimeout(() => {
       const apps = document.getElementById('apps');
       apps.value = 'OtherOpenAI';
@@ -78,7 +81,7 @@ function standIn() {
     const say = (message) => window.ws.onmessage({ data: JSON.stringify({ ...message, from_import: true }) });
     say(window.__list);
     await wait(200);
-    say({ type: 'parameters', content: settings });
+    say(settingsOf(settings));
     await wait(50);
     say({ type: 'past_messages', content: messages, again });
   };
@@ -105,7 +108,7 @@ function standIn() {
       say(window.__list);
       window.__change();
       await wait(200);
-      if (how !== 'fails early') say({ type: 'parameters', content: settings });
+      if (how !== 'fails early') say(settingsOf(settings));
       await wait(50);
       if (how === 'comes') say({ type: 'past_messages', content: messages });
       socket.onmessage({ data: JSON.stringify({ type: 'history_resumed', chat_id: said.chat_id, success: how === 'comes', error: 'history_failed' }) });
@@ -276,7 +279,7 @@ const CASES = {
     await pause(700);
     await page.evaluate((m) => window.__standIn.keep('messages', m), MESSAGES);
     await reload(page);
-    await page.evaluate((m) => { window.__sent = []; window.__before = document.getElementById('apps').value; return window.__takeIn({ app_name: 'GoneOpenAI', model: window.__models[1], reasoning_effort: 'high' }, m); }, MESSAGES);
+    await page.evaluate((m) => { window.__sent = []; window.__before = document.getElementById('apps').value; return window.__takeIn({ app_name: 'ChatOpenAI', model: window.__models[1], reasoning_effort: 'high' }, m); }, MESSAGES);
     await pause(1500);
     const asked = await page.evaluate(() => document.getElementById('appChangeConfirmation').open === true);
     return { asked, before: await page.evaluate(() => window.__before), ...await shown(page), models: await models(page), errors };
@@ -408,24 +411,6 @@ const CASES = {
     return { ...before, frames: await page.evaluate(() => window.__frames), asked, errors };
   },
   openedInOtherHalfway() { return CASES.openedInOther('fails early'); },
-  // Which app stands in for one that is gone.
-  async inPlace() {
-    const { page, errors } = await open();
-    const found = await page.evaluate(() => {
-      const chat = { app_name: 'ChatGone', model: 'gpt-oss:20b' };
-      const none = window.appInPlaceOf({ ...chat, group: 'Ollama' });
-      const byName = window.appInPlaceOf({ ...chat, app_name: 'ChatOllama' }); // as the history keeps it
-      const guessed = window.appInPlaceOf(chat);
-      apps.ChatLocal = { ...apps[guessed], group: 'Ollama' };
-      const own = window.appInPlaceOf({ ...chat, group: 'Ollama' });
-      apps.ChatClaude = { ...apps[guessed], group: 'Anthropic' };
-      apps.ChatGrok = { ...apps[guessed], group: 'xAI' };
-      const labels = { 'Claude': 'ChatClaude', 'xAI Grok': 'ChatGrok', 'Perplexity': 'ChatOpenAI', 'OpenAI': 'ChatOpenAI' };
-      return { none, byName, guessed: apps[guessed].group, own,
-        labels: Object.fromEntries(Object.entries(labels).map(([group, name]) => [group, window.appInPlaceOf({ app_name: name, group })])) };
-    });
-    return { found, errors };
-  },
   openedInAnother() { return CASES.opened('comes', 'ThirdOpenAI'); },
   // The request refused: a model chosen meanwhile is told after all.
   async refused() {
@@ -446,6 +431,7 @@ const CASES = {
   async takenInOther(settings = { app_name: 'ChatClaude', group: 'Anthropic', model: 'claude-gone' }, again = false) {
     const { page, errors } = await open((p) => p.evaluate((s, m) => {
       window.__sent = [];
+      window.__standIn.keep('only-shown', true);
       window.__takeIn(s, m);
     }, settings, MESSAGES));
     await pause(700);
@@ -468,9 +454,9 @@ const CASES = {
     await pause(200);
     return { pressed, ...await shown(page), errors };
   },
-  // The same where the app's name is there, of another provider.
-  takenInRenamed() { return CASES.takenInOther({ app_name: 'ChatOpenAI', group: 'Perplexity', model: 'sonar' }); },
-  renamedAgain() { return CASES.takenInOther({ app_name: 'ChatOpenAI', group: 'Perplexity', model: 'sonar' }, true); },
+  // The same where an app of that name is there.
+  takenInRenamed() { return CASES.takenInOther({ app_name: 'ChatOpenAI', model: 'sonar' }); },
+  renamedAgain() { return CASES.takenInOther({ app_name: 'ChatOpenAI', model: 'sonar' }, true); },
   // Settings that are 0 in the form, for a model whose default is another.
   async zeros() {
     const { page, errors } = await open();

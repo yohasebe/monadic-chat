@@ -13,7 +13,8 @@ RSpec.describe Monadic::Workspace::TurnRange do
   let(:last) { card("z", "user") }
   let(:cards) { [user, answer, last] }
   let(:chat) { Monadic::Workspace::Ids.generate(:chat) }
-  let(:rack) { { messages: cards, parameters: { "app_name" => "Chat" }, chat_id: chat, _ws_generation: 1 } }
+  let(:rack) { { messages: cards, parameters: { "app_name" => "Chat" }, chat_id: chat, _ws_generation: 1,
+                 Monadic::ChatOrigin::VERDICT => true } }
   let(:socket) { Class.new { include WebSocketHelper }.new }
   let(:sent) { [] }
 

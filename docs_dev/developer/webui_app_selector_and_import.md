@@ -13,7 +13,7 @@
 ## Import Processing Notes (UI Interaction)
 
 - A chat taken in (`from_import`: a file, the history) shows its app with the settings it was made with (`takeInSettings` in `ws-app-data-handlers.js`). The prompts are the app's present ones, except in an app with `allow_own_instructions`.
-- Where its app is not there, or is of another provider than the chat's `group` (`hasAppOf`), another of its provider takes its place (`appInPlaceOf` in `utilities.js`). With none, the chat is only shown (`window.sessionAppGone`): going on in the app shown asks first and begins a new chat, so that no chat reaches another provider. The provider is the chat's `group`, or else the one its app's name ends with (the history keeps no `group`); its model tells it only where there is neither. While a chat is being opened or fetched again, Start, Send, AI User and a live start do nothing (`asksForGoneApp`).
+- The server decides the app a chat goes on in, or that it is only shown (`shown_only`; see `ruby_service/chat_origin.md`). For one only shown, going on in the app shown asks first and begins a new chat (`window.sessionAppGone`). While a chat is being opened or fetched again, Start, Send, AI User and a live start do nothing (`asksForGoneApp`).
 - While a chat is taken in, `window.isProcessingImport` keeps Auto Speech and Start from assistant off; `handlePastMessages` clears it.
 - Common pitfalls:
   - If provider/group is carried over in params, incorrect labels/menus may be displayed on next app switch. In normal flow, `apps[appValue].group` is the source of truth and params.group is synced to it; the apps definition itself is never overwritten (only handled limitedly during import if necessary).

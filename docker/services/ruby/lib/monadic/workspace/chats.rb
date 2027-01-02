@@ -96,6 +96,7 @@ module Monadic
 
       def start_new!(session)
         session[SESSION_KEY] = Ids.generate(:chat)
+        session[:_chat_goes_on] = true if Array(session[:messages]).empty?
         notify(:started, session)
         session[SESSION_KEY]
       end
@@ -147,8 +148,9 @@ module Monadic
 
       # Objects built for one connection's session (they hold that session
       # inside): a reconnecting tab builds its own again when it needs them.
-      # _sts_span is of a Live conversation, which ends with its connection.
-      RUNTIME_KEYS = %w[_privacy_pipeline _substitution_pipeline _sts_span].freeze
+      # _sts_span is of a Live conversation, which ends with its connection;
+      # _chat_goes_on is settled again for each (Monadic::ChatOrigin).
+      RUNTIME_KEYS = %w[_privacy_pipeline _substitution_pipeline _sts_span _chat_goes_on].freeze
 
       # The rest of the chat's session, beside its messages and parameters,
       # as the tab keeps it between connections: data only. Keyed by symbol,

@@ -64,7 +64,7 @@ module Monadic
         return nil unless entry.is_a?(Hash)
 
         e = entry.transform_keys(&:to_s)
-        app = Monadic::Utils::AppNames.current(e['app'])
+        app = Monadic::Utils::AppNames.merged(e['app'])
         kind = e['kind']
         op = e['op']
         return nil unless app.is_a?(String) && APP.match?(app) && !RESERVED_APPS.include?(app)
@@ -126,7 +126,7 @@ module Monadic
 
         dropped = 0
         base = state.each_with_object({}) do |(app_key, entries), out|
-          app = Monadic::Utils::AppNames.current(app_key.to_s)
+          app = Monadic::Utils::AppNames.merged(app_key.to_s)
           next if RESERVED_APPS.include?(app)
           next dropped += 1 unless APP.match?(app) && entries.is_a?(Hash)
 

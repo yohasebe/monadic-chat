@@ -14,23 +14,22 @@ require_relative '../../../lib/monadic/turn_state/form'
 require_relative '../../../lib/monadic/utils/progressive_tool_manager'
 require_relative '../../support/app_probe'
 
-# A chat made with an app that was removed opens in the app that took its
-# place, without the prompt it was saved with: that prompt asks for tools the
-# app does not have.
+# A chat made with an app that was removed is listed under the app that took
+# its place, and goes on in the Chat of its provider, without the prompt it was
+# saved with: that prompt asks for tools Chat does not have.
 RSpec.describe 'A chat of a removed app' do
   let(:names) { Monadic::Utils::AppNames }
   let(:old_prompt) { 'You are Monadic Help Assistant. ALWAYS start by using find_help_topics.' }
   let(:chat_prompt) { 'You are a friendly assistant.' }
   let(:opinion_prompt) { 'You are an expert consultant. Use second_opinion_agent to verify answers.' }
-  # Each Second Opinion app, and the Chat its chats open in: Chat of its
-  # provider, or OpenAI's for a provider without a Chat.
+  # Each Second Opinion app, and the Chat its chats are listed under.
   let(:second_opinions) do
     { 'SecondOpinionOpenAI' => 'ChatOpenAI', 'SecondOpinionClaude' => 'ChatClaude', 'SecondOpinionGemini' => 'ChatGemini',
       'SecondOpinionGrok' => 'ChatGrok', 'SecondOpinionMistral' => 'ChatMistral', 'SecondOpinionDeepSeek' => 'ChatDeepSeek',
       'SecondOpinionCohere' => 'ChatCohere', 'SecondOpinionOllama' => 'ChatOllama', 'SecondOpinionPerplexity' => 'ChatOpenAI' }
   end
   let(:video_prompt) { 'You describe videos. Call analyze_video with the fps the user gives.' }
-  # Each name Video Describer had, and the Chat its chats open in.
+  # Each name Video Describer had, and the Chat its chats are listed under.
   let(:video_describers) do
     { 'VideoDescriberApp' => 'ChatOpenAI', 'VideoDescriberOpenAI' => 'ChatOpenAI', 'VideoDescriber' => 'ChatOpenAI',
       'VideoDescriberGemini' => 'ChatGemini', 'VideoDescriberGrok' => 'ChatGrok' }
@@ -39,7 +38,23 @@ RSpec.describe 'A chat of a removed app' do
     Dir.glob(File.expand_path('../../../apps/*/*.mdsl', __dir__)).flat_map { |f| File.read(f).scan(/^app "([^"]+)" do/) }.flatten
   end
   # The apps of every Chat, each with a prompt of its own.
-  let(:chats) { second_opinions.values.uniq.to_h { |name| [name, double(settings: { 'initial_prompt' => "Prompt of #{name}." })] } }
+  let(:chats) do
+    second_opinions.values.uniq.to_h do |name|
+      [name, double(settings: { 'initial_prompt' => "Prompt of #{name}.", 'provider' => name.delete_prefix('Chat') })]
+    end
+  end
+
+  before { allow(MonadicDSL::BuiltInApps).to receive(:include?) { |name| name.start_with?('Chat') } }
+
+  # The chat of the app as it is once it is put in a session: its app, its
+  # prompt, and its messages.
+  def settled(name, prompt)
+    session = { parameters: { 'app_name' => name, 'initial_prompt' => prompt }, chat_id: 'chat',
+                messages: [{ 'role' => 'system', 'text' => prompt, 'html' => prompt }, { 'role' => 'user', 'text' => 'hello', 'app_name' => name },
+                           { 'role' => 'system', 'text' => 'a later one' }] }
+    Monadic::ChatOrigin.settle!(session, from: :history)
+    [*session[:parameters].values_at('app_name', 'initial_prompt'), session[:messages].map { |m| m['text'] }, session[:messages][1]['app_name']]
+  end
 
   describe 'the names' do
     it 'reads Monadic Chat Help and Wikipedia as OpenAI Chat, which is an app' do
@@ -59,79 +74,60 @@ RSpec.describe 'A chat of a removed app' do
       expect(defined_apps.grep(/\ASecondOpinion/)).to eq([])
     end
 
-    it 'gives a Second Opinion chat the prompt of the Chat of its provider' do
+    it 'goes on in the Chat of its provider, with the prompt of that Chat, under its own name' do
       stub_const('APPS', chats)
-      second_opinions.each do |name, chat|
-        params = { 'initial_prompt' => opinion_prompt }
-        messages = [{ 'role' => 'system', 'text' => opinion_prompt }, { 'role' => 'user', 'text' => 'Check this answer.' }]
-        expect(names.replace_removed_prompt!(name, params, messages)).to be(true), name
-        expect(params['initial_prompt']).to eq("Prompt of #{chat}."), name
-        expect(messages.map { |m| m['text'] }).to eq(["Prompt of #{chat}.", 'Check this answer.']), name
+      insights = %w[WebInsight VisualWebExplorer].product(%w[OpenAI Claude Gemini Grok]).to_h { |app, provider| ["#{app}#{provider}", "Chat#{provider}"] }
+      second_opinions.except('SecondOpinionPerplexity').merge(video_describers, insights, 'MonadicHelpOpenAI' => 'ChatOpenAI').each do |name, chat|
+        expect(settled(name, 'The prompt it had.')).to eq([chat, "Prompt of #{chat}.", ["Prompt of #{chat}.", 'hello', 'a later one'], name]), name
       end
     end
 
-    it 'reads each Video Describer as Chat of its provider and gives it the prompt of that Chat' do
+    it 'is only shown, as it was, for a provider that has no Chat' do
       stub_const('APPS', chats)
+      expect(settled('SecondOpinionPerplexity', opinion_prompt))
+        .to eq(['SecondOpinionPerplexity', opinion_prompt, [opinion_prompt, 'hello', 'a later one'], 'SecondOpinionPerplexity'])
+    end
+
+    it 'reads each Video Describer as Chat of its provider' do
       video_describers.each do |name, chat|
         expect(names.current(name)).to eq(chat), name
         expect(names.with_former(chat)).to include(name)
-        params = { 'initial_prompt' => video_prompt }
-        messages = [{ 'role' => 'system', 'text' => video_prompt }, { 'role' => 'user', 'text' => 'What happens here?' }]
-        expect(names.replace_removed_prompt!(name, params, messages)).to be(true), name
-        expect(params['initial_prompt']).to eq("Prompt of #{chat}."), name
-        expect(messages.map { |m| m['text'] }).to eq(["Prompt of #{chat}.", 'What happens here?']), name
       end
       expect(defined_apps).to include(*video_describers.values)
       expect(defined_apps.grep(/\AVideoDescriber/)).to eq([])
     end
 
-    it 'reads the state a Second Opinion chat keeps as the Chat of its provider' do
+    it 'keeps the state and the tools of the removed app under its name: Chat does not have them' do
       entry = { 'data' => { 'topics' => ['a'] }, 'version' => 1, 'updated_at' => '2026-01-01T00:00:00Z' }
       form = Monadic::TurnState::Form
-      second_opinions.each do |name, chat|
+      second_opinions.each_key do |name|
         change = { 'app' => name, 'kind' => 'value', 'key' => 'context', 'op' => 'set', 'data' => { 'topics' => ['a'] } }
-        expect(form.clean_changes([change]).first['app']).to eq(chat), name
+        expect(form.clean_changes([change]).first['app']).to eq(name), name
         base, dropped = form.clean_base(name => { 'context' => entry })
-        expect([base.keys, dropped]).to eq([[chat], 0]), name
+        expect([base.keys, dropped]).to eq([[name], 0]), name
       end
       session = {}
       Monadic::Utils::ProgressiveToolManager.import_unlocked(session, { 'SecondOpinionClaude' => ['web_search'] })
-      expect(session[:progressive_tools].keys).to eq(['ChatClaude'])
+      expect(session[:progressive_tools].keys).to eq(['SecondOpinionClaude'])
     end
 
-    it 'reads each Web Insight, under its current and its earlier name, as Chat of its provider, with that prompt' do
-      stub_const('APPS', chats)
+    it 'reads each Web Insight, under its current and its earlier name, as Chat of its provider' do
       %w[OpenAI Claude Gemini Grok].each do |provider|
         chat = "Chat#{provider}"
         %W[WebInsight#{provider} VisualWebExplorer#{provider}].each do |name|
           expect(names.current(name)).to eq(chat), name
           expect(names.with_former(chat)).to include(name)
-          params = { 'initial_prompt' => 'Use capture_viewport_screenshots on the page.' }
-          messages = [{ 'role' => 'system', 'text' => params['initial_prompt'] }]
-          expect(names.replace_removed_prompt!(name, params, messages)).to be(true), name
-          expect([params['initial_prompt'], messages.first['text']]).to eq(["Prompt of #{chat}."] * 2), name
         end
       end
       expect(defined_apps).to include('ChatOpenAI', 'ChatClaude', 'ChatGemini', 'ChatGrok')
       expect(defined_apps.grep(/\A(WebInsight|VisualWebExplorer)/)).to eq([])
     end
 
-    it 'gives the prompt of the app the chat opens as, in its parameters and system messages, for a removed app only' do
-      stub_const('APPS', { 'ChatOpenAI' => double(settings: { 'initial_prompt' => chat_prompt }) })
-      params = { 'initial_prompt' => old_prompt }
-      messages = [{ 'role' => 'system', 'text' => old_prompt, 'html' => old_prompt },
-                  { 'role' => 'user', 'text' => 'How do I install help data?' }]
-      expect(names.replace_removed_prompt!('MonadicHelpOpenAI', params, messages)).to be true
-      expect(params['initial_prompt']).to eq(chat_prompt)
-      expect(messages.first).to include('text' => chat_prompt, 'html' => chat_prompt)
-      expect(messages.last['text']).to eq('How do I install help data?')
-
-      kept = { 'initial_prompt' => 'my own prompt' }
-      own = [{ 'role' => 'system', 'text' => 'my own prompt' }]
-      expect(names.replace_removed_prompt!('ChatPlusOpenAI', kept, own)).to be false
-      expect(names.replace_removed_prompt!('ChatOpenAI', kept, own)).to be false
-      expect(kept['initial_prompt']).to eq('my own prompt')
-      expect(own.first['text']).to eq('my own prompt')
+    it 'keeps the prompt of a chat whose app was merged or is there' do
+      stub_const('APPS', chats)
+      %w[ChatPlusOpenAI ChatOpenAI].each do |name|
+        expect(settled(name, 'my own prompt')).to eq(['ChatOpenAI', 'my own prompt', ['my own prompt', 'hello', 'a later one'], 'ChatOpenAI']), name
+      end
     end
   end
 
@@ -165,7 +161,7 @@ RSpec.describe 'A chat of a removed app' do
     end
 
     before do
-      stub_const('APPS', chats.merge('ChatOpenAI' => double(settings: { 'initial_prompt' => chat_prompt })))
+      stub_const('APPS', chats.merge('ChatOpenAI' => double(settings: { 'initial_prompt' => chat_prompt, 'provider' => 'OpenAI' })))
       allow(Monadic::History::Store).to receive(:default).and_return(store)
       allow(WebSocketHelper).to receive(:send_to_session)
       allow(Monadic::Utils::ContainerDependencies).to receive(:ensure_services_async)
@@ -202,14 +198,14 @@ RSpec.describe 'A chat of a removed app' do
       session = resume(chat_id)
       expect(session[:parameters]).to include('app_name' => 'ChatOpenAI', 'initial_prompt' => chat_prompt)
       expect(session[:messages].map { |m| [m['role'], m['text'], m['app_name']] }).to eq(
-        [['system', chat_prompt, 'ChatOpenAI'], ['user', 'Where is Help Data?', 'ChatOpenAI'],
-         ['assistant', 'In the Info panel.', 'ChatOpenAI']]
+        [['system', chat_prompt, 'ChatOpenAI'], ['user', 'Where is Help Data?', 'MonadicHelpOpenAI'],
+         ['assistant', 'In the Info panel.', 'MonadicHelpOpenAI']]
       )
       expect(session[:messages].to_json).not_to include('find_help_topics')
     end
 
     it 'lists a Second Opinion chat under the Chat of its provider and opens it as that Chat, with its prompt' do
-      %w[SecondOpinionClaude SecondOpinionGemini SecondOpinionPerplexity].each do |name|
+      %w[SecondOpinionClaude SecondOpinionGemini].each do |name|
         chat = second_opinions.fetch(name)
         prompt = chat == 'ChatOpenAI' ? chat_prompt : "Prompt of #{chat}."
         chat_id = keep(name, opinion_prompt)
@@ -218,9 +214,19 @@ RSpec.describe 'A chat of a removed app' do
         session = resume(chat_id)
         expect(session[:parameters]).to include('app_name' => chat, 'initial_prompt' => prompt), name
         expect(session[:messages].first.values_at('role', 'text', 'app_name')).to eq(['system', prompt, chat]), name
-        expect(session[:messages].map { |m| m['app_name'] }.uniq).to eq([chat]), name
+        expect(Monadic::Workspace::TurnRange.of(session).size).to eq(3), name
         expect(session[:messages].to_json).not_to include('second_opinion_agent')
       end
+    end
+
+    it 'lists a chat of a provider that has no Chat under that of OpenAI, and only shows it' do
+      chat_id = keep('SecondOpinionPerplexity', opinion_prompt)
+      expect(store.list(app_name: 'ChatOpenAI').map { |row| row['chat_id'] }).to include(chat_id)
+      session = resume(chat_id)
+      expect(Monadic::ChatOrigin.goes_on?(session)).to be(false)
+      expect(session[:messages].map { |m| [m['text'], m['app_name']] }).to eq(
+        [[opinion_prompt, 'SecondOpinionPerplexity'], ['Where is Help Data?', 'SecondOpinionPerplexity'], ['In the Info panel.', 'SecondOpinionPerplexity']]
+      )
     end
 
     it 'lists a Video Describer chat under the Chat of its provider and opens it as that Chat, with its prompt' do
@@ -232,7 +238,7 @@ RSpec.describe 'A chat of a removed app' do
 
         session = resume(chat_id)
         expect(session[:parameters]).to include('app_name' => chat, 'initial_prompt' => prompt), name
-        expect(session[:messages].map { |m| m['app_name'] }.uniq).to eq([chat]), name
+        expect(Monadic::Workspace::TurnRange.of(session).size).to eq(3), name
         expect(session[:messages].to_json).not_to include('analyze_video')
       end
     end
@@ -264,7 +270,8 @@ RSpec.describe 'A chat of a removed app' do
                                                 "HTTP_HOST" => "localhost:4567", "HTTP_ORIGIN" => "http://localhost:4567")
           reply = JSON.parse(res.body)
           staged = WebSocketHelper.take_import(tab, reply["import_token"])
-          { "reply_app" => reply["app_name"], "app" => staged[:parameters]["app_name"],
+          Monadic::ChatOrigin.settle!(staged, from: :file)
+          { "goes_on" => Monadic::ChatOrigin.goes_on?(staged), "app" => staged[:parameters]["app_name"],
             "prompt" => staged[:parameters]["initial_prompt"],
             "messages" => staged[:messages].map { |m| [m["role"], m["text"], m["app_name"]] } }
         end
@@ -285,6 +292,7 @@ RSpec.describe 'A chat of a removed app' do
           "help" => load_file.call({ "parameters" => { "app_name" => "MonadicHelpOpenAI", "initial_prompt" => old_prompt },
                                      "messages" => messages }, "tab-help"),
           "wikipedia" => load_file.call({ "header" => { "app_name" => "WikipediaOpenAI" }, "messages" => messages }, "tab-wiki"),
+          "shown" => load_file.call({ "header" => { "app_name" => "SecondOpinionPerplexity" }, "messages" => opinion_messages }, "tab-shown"),
           "merged" => load_file.call({ "parameters" => { "app_name" => "ChatPlusOpenAI", "initial_prompt" => "my own prompt" },
                                        "messages" => [{ "role" => "system", "text" => "my own prompt" },
                                                       { "role" => "user", "text" => "hello" }] }, "tab-merged")
@@ -302,17 +310,20 @@ RSpec.describe 'A chat of a removed app' do
       end
       chat_prompt = out['chat_prompt']
       expect(chat_prompt).to be_a(String).and(satisfy { |prompt| !prompt.empty? && !prompt.include?('find_help_topics') })
+      removed = { 'help' => 'MonadicHelpOpenAI', 'wikipedia' => 'WikipediaOpenAI', 'claude' => 'SecondOpinionClaude',
+                  'gemini' => 'SecondOpinionGemini', 'grok' => 'VideoDescriberGrok' }
       %w[help wikipedia].each do |kind|
-        expect(out[kind]).to include('reply_app' => 'ChatOpenAI', 'app' => 'ChatOpenAI', 'prompt' => chat_prompt), kind
-        expect(out[kind]['messages']).to eq([['system', chat_prompt, 'ChatOpenAI'], ['user', 'hello', 'ChatOpenAI']]), kind
+        expect(out[kind]).to include('app' => 'ChatOpenAI', 'prompt' => chat_prompt), kind
+        expect(out[kind]['messages']).to eq([['system', chat_prompt, 'ChatOpenAI'], ['user', 'hello', removed[kind]]]), kind
       end
       { 'claude' => 'ChatClaude', 'gemini' => 'ChatGemini', 'grok' => 'ChatGrok' }.each do |kind, chat|
         prompt = out["#{kind}_prompt"]
         expect(prompt).to be_a(String).and(satisfy { |text| !text.empty? && !text.match?(/second_opinion_agent|analyze_video/) })
-        expect(out[kind]).to include('reply_app' => chat, 'app' => chat, 'prompt' => prompt), kind
-        expect(out[kind]['messages']).to eq([['system', prompt, chat], ['user', 'hello', chat]]), kind
+        expect(out[kind]).to include('app' => chat, 'prompt' => prompt), kind
+        expect(out[kind]['messages']).to eq([['system', prompt, chat], ['user', 'hello', removed[kind]]]), kind
       end
-      expect(out['merged']).to include('app' => 'ChatOpenAI', 'prompt' => 'my own prompt')
+      expect(out['shown']).to include('goes_on' => false, 'app' => 'SecondOpinionPerplexity')
+      expect(out['merged']).to include('goes_on' => true, 'app' => 'ChatOpenAI', 'prompt' => 'my own prompt')
       expect(out['merged']['messages'].first[1]).to eq('my own prompt')
     end
   end

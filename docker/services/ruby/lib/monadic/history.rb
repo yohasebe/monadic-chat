@@ -3,6 +3,7 @@
 require_relative 'history/serializer'
 require_relative 'history/store'
 require_relative 'utils/privacy/taint'
+require_relative 'chat_origin'
 
 module Monadic
   # The conversation history, kept in the state folder. MONADIC_HISTORY=false
@@ -29,10 +30,13 @@ module Monadic
       chat_id = session[Monadic::Workspace::Chats::SESSION_KEY] || session[Monadic::Workspace::Chats::SESSION_KEY.to_s]
       return nil unless chat_id
       return nil unless Monadic::Utils::Privacy::Taint.allows?(session, :history)
+      return nil if Monadic::ChatOrigin.unsettled?(session)
 
       generation = session[:_ws_generation] || session['_ws_generation']
 
       payload = Serializer.payload(session)
+      return nil if Monadic::ChatOrigin.as_opened?(session, payload)
+
       unless payload
         store.clear(chat_id, tab: tab, generation: generation)
         return nil

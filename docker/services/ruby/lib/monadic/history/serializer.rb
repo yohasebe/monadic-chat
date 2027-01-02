@@ -18,6 +18,7 @@ require_relative '../turn_state/form'
 require_relative '../browser_press'
 require_relative '../second_opinion'
 require_relative '../own_instructions'
+require_relative '../chat_origin'
 require_relative '../common_ground'
 require_relative '../workspace/turn_range'
 require_relative '../workspace/erased_text'
@@ -31,7 +32,7 @@ module Monadic
     # 1Password references; the list is the main guard, the redactor a second.
     module Serializer
       FORMAT_VERSION = 1
-      MESSAGE_FIELDS = (%w[mid role text app_name continued_in lang request_id reply_to timestamp model] + Monadic::Workbench::Terminal::FIELDS).freeze
+      MESSAGE_FIELDS = (%w[mid role text app_name lang request_id reply_to timestamp model] + Monadic::Workbench::Terminal::FIELDS).freeze
       ATTACHMENT_FIELDS = %w[attachment_id purpose].freeze
       PARAMETER_FIELDS = %w[
         app_name model reasoning_effort context_size initial_prompt
@@ -55,6 +56,7 @@ module Monadic
           'format_version' => FORMAT_VERSION,
           'messages' => messages,
           'parameters' => pick(params, PARAMETER_FIELDS),
+          'origin' => Monadic::ChatOrigin.kept(session),
           'monadic_state' => Monadic::TurnState::Form.clean_base(value_of(session, :monadic_state)).first,
           'turn_state_schema' => Monadic::TurnState::Form::SCHEMA,
           'word_table' => Monadic::Utils::Privacy::Words.marked?(session) ? {} : nil

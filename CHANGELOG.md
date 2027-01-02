@@ -261,6 +261,7 @@
     - Monadic Chat starts, without the app, when the file of a custom app cannot be loaded
     - A chat stays when the page is reloaded after a change of app was cancelled, or when the connection is made again
     - A chat stays in its own app when the page shows another one
+    - A chat whose app is not there any more goes on in the Chat app of the same provider, with all its messages; one without such an app can only be read
     - Duplicating a browser tab no longer takes the chat away from the original tab; the copy starts empty
     - The border between the two columns tells a screen reader its width as drawn, also after the columns change width
   - For developers

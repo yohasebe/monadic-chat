@@ -124,6 +124,7 @@ function handlePastMessages(data) {
           numbers[index]
         );
         window.markCardEdited(userCard, msg);
+        if (window.SpokenCard) window.SpokenCard.draw(userCard, msg.spoken);
         if (userCard && typeof window.addAttachmentsToCard === 'function') {
           window.addAttachmentsToCard(userCard, msg.attachments);
         }
@@ -343,12 +344,14 @@ function handleEditSuccess(data) {
     if (taken && typeof taken.newText === "string") edited.text = taken.newText;
     if (data.edited_at) edited.edited_at = data.edited_at;
     // What was drawn from the earlier text.
-    if (changed) ["html", "content", "original_text", "thinking", "second_opinion", "second_opinion_result"].forEach((key) => delete edited[key]);
+    if (changed) ["html", "content", "original_text", "thinking", "second_opinion", "second_opinion_result", "spoken"].forEach((key) => delete edited[key]);
   });
   if (changed) {
     cardEl.querySelectorAll(".second-opinion-bar, .second-opinion-result").forEach((part) => part.remove());
     // An offer made on the earlier text is withdrawn (the server has done so).
     if (window.SecondOpinion) window.SecondOpinion.closeChips();
+    // What was typed is not what was said.
+    if (window.SpokenCard) window.SpokenCard.draw(cardEl, null);
   }
   window.markCardEdited(cardEl, data);
 

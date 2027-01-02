@@ -151,6 +151,7 @@
     - Gemini Transcribe 1 and Gemini Transcribe Live 1, which writes the text while you speak, are among the speech-to-text models
     - With a `META_API_KEY`, a second opinion in a chat and `monadic_confidence` of the MCP server can also ask Meta, after the other providers
     - Live Conversation runs on Meta: it searches the web and works on the work screen while it talks
+    - Language Practice shows the wave and the length of what you said; press `Show text` for the recognized text
     - GPT-6.2 Astra and GPT-6.2 Sol (OpenAI) and Gemini 4 Neon are in the model list
     - The AI draws pictures on the whiteboard with outlines that have a line color and a color inside, and they stay where it draws them
     - Diagrams the AI draws on the whiteboard have thin lines, lightly filled boxes and larger texts
@@ -271,6 +272,7 @@
     - Duplicating a browser tab no longer takes the chat away from the original tab; the copy starts empty
     - The border between the two columns tells a screen reader its width as drawn, also after the columns change width
   - For developers
+    - `user_speech_display "waveform"` in a speech-to-speech app's `features` shows the wave of the user's speech in place of its text
     - An app's `desk` block takes `help` and `wikipedia` to leave the manual or Wikipedia out
     - An app's `desk` block takes `second_opinion` to leave the second opinion out
     - An app's `desk` block takes `diagrams` to leave diagrams out

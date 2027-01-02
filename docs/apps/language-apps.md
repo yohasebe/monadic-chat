@@ -8,9 +8,10 @@ Apps for practicing, translating, and interpreting languages, with speech synthe
 
 Practice a language by talking with a teacher who hears your voice. It works as [Live Conversation](./chat-apps.md#live-conversation) does: press `Start`, speak, and press `End` to finish. The teacher asks which language you are learning, and whether you want a conversation or to repeat after the teacher.
 
-- **Corrections**: the teacher corrects one thing at a time, by voice, and lets you say it again.
+- **Corrections**: the teacher corrects one thing at a time, by voice, and lets you say it again. When you have said an example well, or after three tries, the teacher goes on to another. Ask to stay with an example to practice it longer.
 - **Explanations**: they are in the **Conversation Language**, or in the language of the interface when it is Automatic. You can ask a question in that language at any time; the language you practice stays the same.
-- **Pronunciation**: the teacher says what it heard and what to try, or that it could not tell. It gives no scores. The text of your speech is made automatically and can differ from what you said.
+- **Pronunciation**: the teacher says what it heard and what to try, or that it could not tell. It gives no scores.
+- **Your speech**: your cards show the wave and the length of what you said. The wave is no judgment of your pronunciation. It is saved in the history and in exports; your voice is not. `Show text` shows the text recognized automatically, which can differ from what you said.
 - **Asking in writing**: write a word or a sentence on the whiteboard of the [work screen](../basic-usage/web-interface.md#work-screen) and ask about it by voice. With GPT-Live this needs the `Tools` toggle.
 - **Summary**: ask for one, and the teacher saves the sentences to use next time as a file. This needs the `Tools` toggle.
 - **Pauses**: the app waits longer than Live Conversation before it takes your turn as finished. GPT-Live decides this by itself.

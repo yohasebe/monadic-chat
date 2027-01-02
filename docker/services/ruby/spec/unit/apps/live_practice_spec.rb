@@ -28,13 +28,14 @@ RSpec.describe 'The Language Practice apps' do
       let(:base) { settings_of("LiveConversation#{provider}") }
 
       it 'differ from Live Conversation in what the teacher is told, in the names and in the pause alone' do
-        own = %i[initial_prompt app_name display_name description icon sts_vad_silence_ms language_practice]
+        own = %i[initial_prompt app_name display_name description icon sts_vad_silence_ms language_practice user_speech_display]
         differing = (settings.keys | base.keys).map(&:to_sym).uniq.reject do |key|
           (settings[key] || settings[key.to_s]) == (base[key] || base[key.to_s])
         end
         expect(differing).to match_array(own)
         expect(settings[:display_name]).to eq('Language Practice')
         expect(settings[:language_practice]).to be(true)
+        expect(settings[:user_speech_display]).to eq('waveform')
         expect(settings[:sts_vad_silence_ms]).to be > base[:sts_vad_silence_ms]
       end
 
@@ -45,6 +46,23 @@ RSpec.describe 'The Language Practice apps' do
         expect(prompt).not_to include(LivePrompt::PAUSES)
         expect(prompt).not_to include("Follow the user's language")
       end
+    end
+  end
+
+  describe 'the practice of saying things after the teacher' do
+    it 'takes a mumbled try for none: no praise, and the example again' do
+      expect(LivePracticePrompt::PRACTICE).to match(/mumbled.*not been said yet.*do not praise it.*say it again/)
+      expect(LivePracticePrompt::PRONUNCIATION).to include('never praise what you did not hear clearly')
+    end
+
+    it 'goes on to a new example after a clear try, and after a set number of tries' do
+      expect(LivePracticePrompt::PRACTICE).to match(/heard every word clearly.*new example in the same turn/)
+      expect(LivePracticePrompt::PRACTICE).to match(/one example for three tries at most, those you could not hear included/)
+    end
+
+    it 'has a sound explained by what to do, and not in the spelling of another language' do
+      expect(LivePracticePrompt::PRONUNCIATION).to match(/where the tongue and the lips go/)
+      expect(LivePracticePrompt::PRONUNCIATION).to match(/never as the language of the explanation would say or spell it/)
     end
   end
 

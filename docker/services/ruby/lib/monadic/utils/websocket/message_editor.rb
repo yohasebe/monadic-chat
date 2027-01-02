@@ -26,7 +26,7 @@ require_relative '../../common_ground'
 require_relative '../../turn_state/notes'
 
 module WebSocketHelper
-  MADE_FROM_TEXT = ["original_text", "tokens", "html", "thinking",
+  MADE_FROM_TEXT = ["original_text", "tokens", "html", "thinking", "spoken",
                     Monadic::SecondOpinion::STATE_KEY, Monadic::SecondOpinion::RESULT_KEY].freeze
 
   def card_change_busy?(rack, thread, queue)

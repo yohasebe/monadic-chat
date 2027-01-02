@@ -342,6 +342,7 @@ document.addEventListener("DOMContentLoaded", async function () {
               msg.images || []
             );
             window.markCardEdited(cardElement, msg);
+            if (window.SpokenCard) window.SpokenCard.draw(cardElement, msg.spoken);
             const discourseEl = $id("discourse");
             if (discourseEl) discourseEl.appendChild(cardElement);
           } else {

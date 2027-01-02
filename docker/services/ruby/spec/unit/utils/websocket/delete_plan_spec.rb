@@ -288,6 +288,15 @@ RSpec.describe Monadic::Workspace::TurnRange do
     expect(cards).to be_empty
   end
 
+  it "takes the wave of what was said off a message that is typed over" do
+    user["spoken"] = { "levels" => [4], "seconds" => 1.0 }
+    socket.handle_edit_message(nil, request("u", message: "EDIT", content: user["text"]))
+    expect(user).to have_key("spoken")
+    socket.handle_edit_message(nil, request("u", message: "EDIT", content: "new"))
+    expect(user).to include("text" => "new")
+    expect(user).not_to have_key("spoken")
+  end
+
   it "protects the reply before changing text or images and allows editing its prompt" do
     edit = request("a", message: "EDIT", content: "new", images: ["new"])
     socket.handle_edit_message(nil, edit)

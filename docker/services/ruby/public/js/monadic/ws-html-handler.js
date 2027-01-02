@@ -509,6 +509,10 @@ function _handleUserRole(data) {
   }
   // Use the appendCard helper function
   window.appendCard("user", "<span class='text-secondary'><i class='fas fa-face-smile'></i></span> <span class='fw-bold fs-6 user-color'>User</span>", "<p>" + content_text + "</p>", data["content"]["lang"], data["content"]["mid"], true, images, data.turn_number);
+  if (window.SpokenCard && data["content"]["spoken"]) {
+    window.SpokenCard.draw($id(data["content"]["mid"]), data["content"]["spoken"]);
+    if (window.LiveConversation) window.LiveConversation.onUserSpoken(data["content"]["spoken"]);
+  }
   const userMsgEl = $id("message");
   if (userMsgEl) {
     $show(userMsgEl);

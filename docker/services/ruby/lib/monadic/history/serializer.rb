@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative '../utils/secret_redactor'
+require_relative '../utils/spoken_trace'
 require_relative '../utils/privacy/words'
 require_relative '../workbench/record'
 require_relative '../workbench/shown'
@@ -108,6 +109,9 @@ module Monadic
         out['attachments'] = refs unless refs.empty?
         # A user message whose reply was stopped (StoppedReplies): true only.
         out['reply_stopped'] = true if out['role'] == 'user' && (raw['reply_stopped'] || raw[:reply_stopped]) == true
+        # How loud and how long a spoken message was.
+        spoken = Monadic::Utils::SpokenTrace.clean(raw['spoken'] || raw[:spoken])
+        out['spoken'] = spoken if spoken && out['role'] == 'user'
         # A reply cut short, by Cancel or by speaking over it: true only.
         out['interrupted'] = true if out['role'] == 'assistant' && (raw['interrupted'] || raw[:interrupted]) == true
         edited = Monadic::Workspace::TurnRange.edited_at(raw['edited_at'] || raw[:edited_at])

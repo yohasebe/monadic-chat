@@ -20,10 +20,11 @@ function dockerCalls(name, more = []) {
     const script = [
       'docker_stub() {',
       `  echo "$*" >> "${log}"`,
-      `  [ "$1 $2" = "volume ls" ] && echo "local     ${VOLUME}"`,
+      `  [ "$1 $2" = "volume ls" ] && echo "${VOLUME}"`,
       '  return 0',
       '}',
       'DOCKER=docker_stub',
+      LINES.find((line) => line.startsWith('DATA_VOLUMES=')),
       'set_docker_compose() { :; }; remove_project_dangling_images() { :; }',
       fn('image_refs'), fn('remove_container'), fn('remove_volume'), fn('remove_data_volumes'), fn('remove_containers'),
       ...more,
@@ -51,6 +52,56 @@ describe('the volume of the Library', () => {
   test('is removed by the uninstall although an old image could not be', () => {
     const calls = dockerCalls('remove_containers && remove_data_volumes', ['remove_project_dangling_images() { return 1; }']);
     expect(calls).toContain(`volume rm ${VOLUME}`);
+  });
+
+  // The uninstall itself, to its exit status, with a docker that has one of
+  // each in files named kind:name.
+  const TEXT = fs.readFileSync(MONADIC_SH, 'utf8');
+  const ONE_OF_EACH = ['container:monadic-chat-ruby-container', `volume:${VOLUME}`, 'image:yohasebe-monadic-chat', 'image:ghcr.io-monadic-python'];
+  const uninstall = (fails) => {
+    const script = `
+      docker_stub() {
+        ${fails}
+        cd "$HOME"
+        case "$1 $2" in
+          "volume ls") ls | sed -n 's/^volume://p' ;;
+          "volume rm") rm -f "volume:$3" ;;
+          "ps -a"|"container ls") ls | sed -n 's/^container://p' ;;
+          "rm "*|"container rm") rm -f container:* ;;
+          "images "*) [ ! -e image:yohasebe-monadic-chat ] || echo yohasebe/monadic-chat:latest; [ ! -e image:ghcr.io-monadic-python ] || echo ghcr.io/yohasebe/monadic-python:latest ;;
+          "rmi -f") case "$3" in *python*) rm -f image:ghcr.io* ;; *) rm -f image:yohasebe* ;; esac ;;
+        esac
+      }
+      DOCKER=docker_stub; DATA_VOLUMES=${TEXT.match(/^DATA_VOLUMES=(.*)$/m)[1]}
+      set_docker_compose() { :; }; remove_project_dangling_images() { :; }; library_lock() { :; }; library_copy_idle() { :; }
+      ${['image_refs', 'remove_image', 'remove_container', 'remove_volume', 'remove_data_volumes', 'service_image_names', 'remove_service_images', 'nothing_left', 'remove_containers'].map(fn).join('\n')}
+      ${TEXT.match(/^remove\)\n([\s\S]*?)^ {2};;/m)[1]}
+      exit 0`;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'library-uninstall-'));
+    try {
+      ONE_OF_EACH.forEach((one) => fs.writeFileSync(path.join(dir, one), ''));
+      const run = spawnSync('bash', ['-c', script], { env: { PATH: process.env.PATH, HOME: dir }, encoding: 'utf8' });
+      return { status: run.status, said: run.stdout.match(/console\.remove\w+/g), left: fs.readdirSync(dir) };
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  test('the uninstall leaves nothing, and says so', () => {
+    expect(uninstall('')).toEqual({ status: 0, said: ['console.removed'], left: [] });
+  });
+
+  test.each([
+    ['container', '"rm "*|"container rm "*', ONE_OF_EACH[0]],
+    ['Library', '"volume rm "*', ONE_OF_EACH[1]],
+    ["app's own image", '"rmi -f yohasebe"*', ONE_OF_EACH[2]],
+    ["service's image", '"rmi -f ghcr"*', ONE_OF_EACH[3]]
+  ])('an uninstall that cannot remove the %s removes the rest, and does not say it is done', (_name, asked, left) => {
+    expect(uninstall(`case "$*" in ${asked}) return 1 ;; esac`)).toEqual({ status: 1, said: ['console.removeFailed'], left: [left] });
+  });
+
+  test.each(['"volume ls"*', 'images*', '"images --format"*', '"ps -a"*'])('an uninstall is not said to be done when docker does not answer %s', (asked) => {
+    expect(uninstall(`case "$*" in ${asked}) return 1 ;; esac`)).toMatchObject({ status: 1, said: ['console.removeFailed'] });
   });
 
   test('is removed by the uninstall alone', () => {

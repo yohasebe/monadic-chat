@@ -5,10 +5,12 @@
 //   - with the line: nothing is set here (null)
 //   - without it: the server did not start, and the status is Stopped, so
 //     Start can be pressed again
-// Every other command ends in the status its caller named.
+// An uninstall that failed or was refused leaves it Stopped. Every other
+// command ends in the status its caller named.
 const STARTS_SERVER = ['start', 'restart', 'build'];
 
 function statusAfterClose({ command, code, serverStarted, statusAfterCommand }) {
+  if (command === 'remove' && code !== 0) return 'Stopped';
   if (!STARTS_SERVER.includes(command)) return statusAfterCommand;
   if (!serverStarted) return 'Stopped';
   // A build that failed after the line (its last steps) is not running.

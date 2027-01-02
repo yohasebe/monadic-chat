@@ -879,18 +879,9 @@ function handleParametersMessage(data) {
     }
     }
 
-    // Update model display with Provider (Model) format
-    const modelSelectedEl = $id("model-selected");
-    if (modelSelectedEl) {
-      if (typeof modelSpec !== 'undefined' && modelSpec[model] && modelSpec[model].hasOwnProperty("reasoning_effort")) {
-        modelSelectedEl.textContent = `${provider} (${model} - ${modelSpec[model]["reasoning_effort"]})`;
-      } else {
-        modelSelectedEl.textContent = `${provider} (${model})`;
-      }
-    }
-
     const modelSelect = $id("model");
     if (modelSelect) modelSelect.value = model;
+    if (typeof window.showModelInUse === 'function') window.showModelInUse(provider, model);
 
     // Use display_name if available, otherwise fall back to app_name
     if (currentApp) {

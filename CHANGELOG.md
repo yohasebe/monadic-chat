@@ -257,6 +257,10 @@
     - The model and the reasoning effort you chose stay after a page reload
     - A chat opened from the history or a file keeps its reasoning effort
     - `Show Thinking` starts as each app sets it, whatever app was open before, and stays as you chose after a page reload
+    - The model's reasoning effort over the settings and in the information pane is that of the chat opened
+    - Going on with a chat that can only be read asks whether to start a new chat
+    - An application's name stays readable over the browser while you operate it
+    - The notice about text left out of read-aloud audio, and the tool lists in the information pane, are in the interface language
     - A temperature or penalty of 0 stays 0 when a chat is opened
     - The information pane always lists the tools of the app shown
     - Monadic Chat starts, without the app, when the file of a custom app cannot be loaded

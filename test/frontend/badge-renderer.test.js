@@ -76,6 +76,7 @@ describe('badge-renderer', () => {
         draw();
         const heading = document.querySelector('[aria-controls="tool-badges-always"]');
         expect(heading.textContent).toContain('Tools (Always) 1');
+        expect(heading.querySelector('[data-i18n]').dataset.i18n).toBe('ui.toolsAlways');
         expect(heading.getAttribute('aria-expanded')).toBe('false');
         expect(heading.hasAttribute('data-disclosure')).toBe(true);
         expect(list('always').classList.contains('show')).toBe(false);

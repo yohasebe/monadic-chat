@@ -955,17 +955,7 @@ document.addEventListener("DOMContentLoaded", function () {
           aiAssistantInfo.setAttribute("data-model", selectedModel);
         }
 
-        // Update model-selected text to follow the new multiline format
-        var modelSelectedEl = $id("model-selected");
-        if (modelSelectedEl) {
-          if (modelSpec[selectedModel] && modelSpec[selectedModel].hasOwnProperty("reasoning_effort")) {
-            var reasoningEffortEl = $id("reasoning-effort");
-            const reasoningEffort = reasoningEffortEl ? reasoningEffortEl.value : '';
-            modelSelectedEl.textContent = `${provider} (${selectedModel} - ${reasoningEffort})`;
-          } else {
-            modelSelectedEl.textContent = `${provider} (${selectedModel})`;
-          }
-        }
+        showModelInUse(provider, selectedModel);
 
         // Keep the AI User badge in sync. It is otherwise only set during a
         // one-shot init window (init + a 3s retry loop); if that window loses
@@ -1672,12 +1662,7 @@ document.addEventListener("DOMContentLoaded", function () {
       $hide($id("thinking-display-container"));
     }
 
-    // Update model-selected display text
-    if (modelSpec[selectedModel] && (modelSpec[selectedModel].hasOwnProperty("reasoning_effort") || modelSpec[selectedModel]["supports_thinking"])) {
-      { const el = $id("model-selected"); if (el) el.textContent = `${provider} (${selectedModel} - ${$id("reasoning-effort") ? $id("reasoning-effort").value : ''})`; }
-    } else {
-      { const el = $id("model-selected"); if (el) el.textContent = `${provider} (${selectedModel})`; }
-    }
+    showModelInUse(provider, selectedModel);
 
     if (typeof params === 'object') {
       params["model"] = selectedModel;
@@ -1701,10 +1686,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const currentApp = ($id("apps") || {}).value;
     const provider = getProviderFromGroup(apps[currentApp]["group"]);
     
-    if (modelSpec[selectedModel] && modelSpec[selectedModel].hasOwnProperty("reasoning_effort")) {
-      const reasoningEffort = ($id("reasoning-effort") || {}).value;
-      { const el = $id("model-selected"); if (el) el.textContent = `${provider} (${selectedModel} - ${reasoningEffort})`; }
-    }
+    showModelInUse(provider, selectedModel);
 
     if (typeof params === 'object') {
       params["reasoning_effort"] = ($id("reasoning-effort") || {}).value;
@@ -1756,7 +1738,7 @@ document.addEventListener("DOMContentLoaded", function () {
       updateAppSelectIcon(previousAppValue);
 
       // Show confirmation dialog
-      { const el = $id("appChangeConfirmation"); if (el) { el.dataset.newApp = selectedAppValue; window.MonadicDialog.of(el).open(); } }
+      askNewChat(selectedAppValue, false);
       return;
     }
 
@@ -1860,11 +1842,26 @@ document.addEventListener("DOMContentLoaded", function () {
   window.asksForGoneApp = function () {
     if (window.chatAwaited || (window.messagesAwaited && !window.settingsInSync && !window.sessionAppGone)) return true;
     if (!window.sessionAppGone) return false;
-    const dialog = $id("appChangeConfirmation");
-    dialog.dataset.newApp = $id("apps").value;
-    window.MonadicDialog.of(dialog).open();
+    askNewChat($id("apps").value, true);
     return true;
   };
+
+  // Asks before a new chat with the app begins: the app was changed, or the
+  // chat shown can only be read.
+  function askNewChat(app, readOnly) {
+    const dialog = $id("appChangeConfirmation");
+    if (!dialog) return;
+    dialog.dataset.newApp = app;
+    const say = (selector, word) => {
+      const el = dialog.querySelector(selector);
+      if (!el) return;
+      el.dataset.i18n = `ui.modals.${word}`;
+      if (typeof webUIi18n !== 'undefined') el.textContent = webUIi18n.t(el.dataset.i18n);
+    };
+    say('.modal-title [data-i18n]', readOnly ? 'readOnlyChat' : 'changeApp');
+    say('.modal-body [data-i18n]', readOnly ? 'readOnlyChatConfirmation' : 'appChangeConfirmation');
+    window.MonadicDialog.of(dialog).open();
+  }
 
   // Whether the form holds these settings of a session already.
   window.showsSettings = function (settings) {
@@ -2047,13 +2044,8 @@ document.addEventListener("DOMContentLoaded", function () {
       // Get provider from app group
       const provider = getProviderFromGroup(apps[appValue]["group"]);
       
-      if (modelSpec[model] && modelSpec[model].hasOwnProperty("reasoning_effort")) {
-        { const el = $id("model-selected"); if (el) el.textContent = `${provider} (${model} - ${$id("reasoning-effort") ? $id("reasoning-effort").value : ''})` };
-      } else {
-        { const el = $id("model-selected"); if (el) el.textContent = `${provider} (${model})`; }
-      }
-
       { const el = $id("model"); if (el) el.value = model; }
+      showModelInUse(provider, model);
 
       if (($id("model") || {}).value !== model) {
         // Try again after a delay
@@ -2095,11 +2087,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Get provider from app group
       const provider = getProviderFromGroup(apps[appValue]["group"]);
       
-      if (modelSpec[model] && modelSpec[model].hasOwnProperty("reasoning_effort")) {
-        { const el = $id("model-selected"); if (el) el.textContent = `${provider} (${model} - ${$id("reasoning-effort") ? $id("reasoning-effort").value : ''})` };
-      } else {
-        { const el = $id("model-selected"); if (el) el.textContent = `${provider} (${params["model"]})`; }
-      }
+      showModelInUse(provider, model);
 
       $show($id("model_and_file"));
       $show($id("model_parameters"));

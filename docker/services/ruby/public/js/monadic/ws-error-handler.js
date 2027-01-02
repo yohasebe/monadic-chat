@@ -106,7 +106,7 @@ function handleError(data) {
       const fallbacks = {
         'answer_still_running': STILL_RUNNING,
         'chat_of_another_app': "The page showed another app than this chat's, so nothing was sent. The chat is shown again; send it once more.",
-        'chat_only_shown': 'This chat can only be read: the app it was with is not there any more. To go on, start a new chat.',
+        'chat_only_shown': 'This chat can only be read: its app is not there any more, or it has messages of another provider. To go on, start a new chat.',
         'ai_user_requires_conversation': 'AI User requires an existing conversation. Please start a conversation first.',
         'message_not_found_for_editing': 'Message not found for editing',
         'voice_input_empty': 'Voice input is empty',

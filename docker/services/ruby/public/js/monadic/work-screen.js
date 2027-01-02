@@ -477,7 +477,7 @@
     [v.running.title, v.running.apart, v.running.reload, v.running.page, v.running.close].forEach(function(node) { node.hidden = !shown; });
     if (v.app) {
       v.running.name.textContent = v.app.name;
-      v.running.title.title = v.app.name;
+      v.running.title.title = `${v.app.name} (${v.running.apart.textContent})`;
       v.running.front.title = t('ui.workbench.appFront', 'Show the application') + ': ' + v.app.name;
       v.running.front.setAttribute('aria-label', v.running.front.title);
     }
@@ -1298,6 +1298,7 @@
     if (!v) return;
     v.status.textContent = t('ui.workbench.' + key, fallback);
     v.status.hidden = false;
+    v.status.classList.remove('is-read-out');
     if (v.noticeTimer) clearTimeout(v.noticeTimer);
     v.noticeTimer = setTimeout(function() {
       v.noticeTimer = null;
@@ -1346,7 +1347,10 @@
       v.end.hidden = !on;
       if (!on) v.image.style.cursor = '';
       var says = on ? t('ui.workbench.browserOperating', 'Operating (Esc to stop)') : '';
+      v.end.title = says;
       if (!v.noticeTimer && v.status.textContent !== says) v.status.textContent = says;
+      // Beside an application's name the status is only read out: Stop says it.
+      v.status.classList.toggle('is-read-out', on && !v.noticeTimer);
       drawChip(v);
     });
   }

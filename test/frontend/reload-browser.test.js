@@ -130,12 +130,19 @@ describe('Loading the page again', () => {
     tellsOnly(r.modelGone, 'ChatOpenAI', r.modelGone.models[0]);
   });
 
+  test('the effort named over the settings and in the information pane is that of the chat opened', () => {
+    expect(r.openedEffort.named).toEqual([['high', 'none', 'none)', ''], ['none', 'low', 'low)', 'low'], ['high', 'low', 'low)', 'low']]);
+    expect(r.openedEffort.spoken).toEqual({ kept: true, fixed: 'OpenAI (a-model)' });
+  });
+
   test('a chat in an app not there any more is kept until the user chooses another app', () => {
     const { appGone } = r;
     expect(appGone.before).toMatchObject({ app: 'ChatOpenAI', cards: 2, serverMessages: 3, begun: 0, sent: [], resets: 0 });
     expect(appGone.before.session.app_name).toBe('GoneApp');
     const asks = { asked: true, frames: [] };
     expect(appGone.pressed).toEqual({ start: asks, send: asks, ai_user: asks, 'the app shown': asks, last: true });
+    // What is asked: a new chat for one that can only be read, or a change of app.
+    expect(appGone.words).toEqual([...Array(4).fill('readOnlyChat readOnlyChatConfirmation'), 'changeApp appChangeConfirmation']);
     expect(appGone).toMatchObject({ app: 'OtherOpenAI', model: appGone.models[0], effort: 'low' });
     expect(appGone.session.app_name).toBe('OtherOpenAI');
   });
@@ -162,6 +169,7 @@ describe('Loading the page again', () => {
     expect(takenIn).toMatchObject({ app: 'OtherOpenAI', model: takenIn.models[1], effort: 'high', behavior: 'iteration', prompt: 'prompt of OtherOpenAI',
       cards: 2, serverMessages: 3, sent: [], resets: 0 });
     // Leaving it is asked first, though nothing was sent in this tab.
+    expect(takenIn.named).toEqual([`OpenAI (${takenIn.models[1]} - high)`, 'high']);
     expect(takenIn.askedBefore).toBe(false);
     expect(takenIn.asked).toBe('ThirdOpenAI');
     expect(takenIn.after).toMatchObject({ app: 'OtherOpenAI', cards: 2, serverMessages: 3, sent: [], resets: 0 });

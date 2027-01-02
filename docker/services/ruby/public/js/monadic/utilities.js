@@ -762,8 +762,25 @@ window.loadParams = function(params, calledFor = "changeApp") {
     if (initiateFinal) initiateFinal.checked = false;
   }
 
-  // (reverted) no deferred update here; proceedWithAppChange triggers model change as needed
+  const appShown = (typeof apps !== 'undefined' && apps) ? apps[params["app_name"]] : null;
+  if (model && appShown && typeof window.getProviderFromGroup === 'function') {
+    showModelInUse(window.getProviderFromGroup(appShown["group"]), model);
+  }
 }
+
+// Names the model in use, with its effort, in the info panel and over the
+// settings.
+function showModelInUse(provider, model) {
+  const el = $id("model-selected");
+  const select = $id("reasoning-effort");
+  const effort = select && !select.disabled && select.value !== 'disabled' ? select.value : '';
+  if (el) {
+    el.removeAttribute('data-i18n'); // no longer "Not selected", in any language
+    el.textContent = `${provider} (${model}${effort ? ` - ${effort}` : ''})`;
+  }
+  if (typeof window.updateConfigSummary === 'function') window.updateConfigSummary();
+}
+window.showModelInUse = showModelInUse;
 
 function resetParams() {
   // Use a local copy of originalParams to avoid reference issues
@@ -1113,15 +1130,7 @@ function doResetActions(resetToDefaultApp = false) {
     }
   }
 
-  const drModelSelected = $id("model-selected");
-  const drReasoningEffort = $id("reasoning-effort");
-  if (drModelSelected) {
-    if (modelSpec[model] && modelSpec[model].hasOwnProperty("reasoning_effort")) {
-      drModelSelected.textContent = provider + " (" + model + " - " + (drReasoningEffort ? drReasoningEffort.value : '') + ")";
-    } else {
-      drModelSelected.textContent = provider + " (" + model + ")";
-    }
-  }
+  showModelInUse(provider, model);
 
   const resetModalEl = $id("resetConfirmation");
   if (resetModalEl && window.MonadicDialog) window.MonadicDialog.of(resetModalEl).close('done');

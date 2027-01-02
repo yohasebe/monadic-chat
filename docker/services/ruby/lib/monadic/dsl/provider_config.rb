@@ -96,6 +96,19 @@ module MonadicDSL
       PROVIDER_INFO.select { |key, _| offered?(key) }
     end
 
+    # The key of a provider by any of its names, or nil for another name.
+    def self.key_for(name)
+      name = plain(name)
+      return name if PROVIDER_INFO.key?(name)
+
+      PROVIDER_INFO.find { |_, config| config[:aliases].any? { |other| plain(other) == name } }&.first
+    end
+
+    def self.plain(name)
+      name.to_s.downcase.gsub(/[\s\-]+/, "")
+    end
+    private_class_method :plain
+
     # Constructor
     def initialize(provider_name)
       @provider_name = provider_name.to_s.downcase.gsub(/[\s\-]+/, "")
@@ -142,18 +155,9 @@ module MonadicDSL
 
     # Find the provider configuration based on name or aliases
     def find_provider_config
-      # Direct match
-      PROVIDER_INFO.each do |key, config|
-        return config.merge(standard_key: key) if key == @provider_name
-      end
-
-      # Check aliases
-      PROVIDER_INFO.each do |key, config|
-        return config.merge(standard_key: key) if config[:aliases].include?(@provider_name)
-      end
-
+      key = self.class.key_for(@provider_name)
       # Default to OpenAI if no match
-      PROVIDER_INFO["openai"]
+      key ? PROVIDER_INFO[key].merge(standard_key: key) : PROVIDER_INFO["openai"]
     end
   end
 end

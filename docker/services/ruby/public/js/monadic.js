@@ -2807,9 +2807,9 @@ document.addEventListener("DOMContentLoaded", function () {
       window.WsPrivacyHandler.openExportDialog();
       return;
     }
-    // A chat with an additional system prompt is saved by the server only:
-    // the page does not hold what each message went with.
-    if (window.OwnInstructions && window.OwnInstructions.isAllowed()) {
+    // A chat with an additional system prompt, or one only shown, is saved by
+    // the server only: the page does not hold all that is kept with it.
+    if (window.chatOnlyShown || (window.OwnInstructions && window.OwnInstructions.isAllowed())) {
       const failed = typeof webUIi18n !== 'undefined' ? webUIi18n.t('ui.exportFailed') : 'The export failed. Try again.';
       if (typeof setAlert === 'function') setAlert(failed, 'error');
       return;

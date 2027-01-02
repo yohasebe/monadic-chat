@@ -158,6 +158,10 @@ module WebSocketHelper
       return
     end
 
+    # Before anything of the tab's chat is touched
+    Monadic::ChatOrigin.settle!(imported, from: :file)
+    Monadic::OwnInstructions.restore!(imported[:parameters], imported[:messages])
+
     stop_speech_for_new_chat(connection, session, "Import")
 
     # The page's language belongs to the tab, not to the file.
@@ -240,10 +244,10 @@ module WebSocketHelper
     Monadic::ChatApp.name!(session)
     apps_data = prepare_apps_data(session[:parameters]["ui_language"], session: session)
     app_name = session[:parameters]["app_name"]
-    shown = Monadic::Workspace::TurnRange.visible(session[:messages], app_name)
+    shown = Monadic::Workspace::TurnRange.of(session, app_name)
     send_to_client(connection, { "type" => "apps", "content" => apps_data, "version" => session[:version], "docker" => session[:docker], "from_import" => true }) unless apps_data.empty?
     sleep(0.2)
-    send_to_client(connection, { "type" => "parameters", "content" => session[:parameters], "from_import" => true }) unless session[:parameters].empty?
+    send_to_client(connection, chat_settings(session).merge("from_import" => true)) unless session[:parameters].empty?
     sleep(0.05)
     send_to_client(connection, Monadic::Workspace::TurnRange.history(shown).merge({ "from_import" => true, "again" => again || nil }.compact))
     # The app's state, as its notes page keeps it.
@@ -273,7 +277,6 @@ module WebSocketHelper
     return refuse_other_app(connection, session) if change == :refused
 
     incoming = Monadic::ChatApp.settings(incoming.transform_keys(&:to_s))
-    Monadic::ChatApp.continue!(session, incoming["app_name"])
 
     new_chat = change == :new_chat
     current_app = session[:parameters]["app_name"]

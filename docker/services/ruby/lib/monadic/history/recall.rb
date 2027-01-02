@@ -4,6 +4,7 @@ require_relative 'store'
 require_relative '../utils/secret_redactor'
 require_relative '../second_opinion/targets'
 require_relative '../dsl/built_in_apps'
+require_relative '../chat_origin'
 
 module Monadic
   module History
@@ -131,8 +132,11 @@ module Monadic
         said = Array(payload['messages']).select { |m| m.is_a?(Hash) && %w[user assistant].include?(m['role']) }
         return false if said.empty?
 
+        origin = Monadic::ChatOrigin.clean(payload['origin'])
+        return true if origin && Monadic::ChatOrigin.recorded(origin) == LOCAL
+
         names = said.map { |m| m['app_name'].to_s.empty? ? chat_app : m['app_name'] }
-        names << chat_app unless chat_app.empty?
+        names.concat([chat_app, origin&.fetch('app'), *origin&.fetch('continued', nil)].compact.reject(&:empty?))
         names.uniq.any? { |name| [nil, LOCAL].include?(provider_of(name)) }
       end
 

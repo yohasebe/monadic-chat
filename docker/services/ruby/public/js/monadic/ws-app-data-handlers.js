@@ -622,7 +622,7 @@ function handleAppsMessage(data) {
   if (pending) {
     window.pendingParameters = null;
     window.apps = apps;
-    handleParametersMessage({ content: pending });
+    handleParametersMessage(pending);
   } else {
     // Only reset params if we don't have pending parameters to load
     // AND if we're not in a loaded session (after import)
@@ -681,7 +681,7 @@ function setUpShownApp(settings) {
   // Settings that name an app are the session's also when their list has been
   // used up by others (two answers at once).
   const appsEl = $id("apps");
-  const shown = window.appAwaitingSettings || (settings["app_name"] && appsEl ? appsEl.value : null);
+  const shown = window.appAwaitingSettings || ((settings["app_name"] || window.chatOnlyShown) && appsEl ? appsEl.value : null);
   if (!shown) return false;
   // The page's own preparation is still going on; it comes back here.
   if (typeof window.proceedWithAppChange !== 'function') {
@@ -690,7 +690,7 @@ function setUpShownApp(settings) {
   }
   window.appAwaitingSettings = null;
   const named = settings["app_name"];
-  const known = !!named && window.hasAppOf(settings);
+  const known = !!named && !window.chatOnlyShown && !!window.apps[named];
   if (known) {
     const showsIt = window.initialAppLoaded && named === shown &&
       typeof window.showsSettings === 'function' && window.showsSettings(settings);
@@ -703,9 +703,9 @@ function setUpShownApp(settings) {
   window.initialAppLoaded = true;
   // Told of another app, the server would begin a new chat: with the session's
   // own not there any more, it is told once the user chooses one.
-  window.sessionAppGone = !!named && !known;
+  window.sessionAppGone = window.chatOnlyShown || (!!named && !known);
   window.settingsInSync = !window.sessionAppGone;
-  if (!named && typeof window.broadcastParamsUpdate === 'function') window.broadcastParamsUpdate('app_change');
+  if (!named && !window.chatOnlyShown && typeof window.broadcastParamsUpdate === 'function') window.broadcastParamsUpdate('app_change');
   return true;
 }
 
@@ -736,22 +736,22 @@ window.endAwaitedChat = function (halfway) {
   if (!asked || !asked.sent) window.initialLoadComplete = false;
 };
 
-// Shows the app of a chat taken in (an import, a chat from the history) with
-// the settings the chat was made with. The prompts are the app's present ones,
+// Shows the app of a chat taken in (an import, a chat from the history), the
+// one the server has it go on in, with the settings of the chat. The prompts are the app's present ones,
 // except in an app that shows its prompt read-only: there the chat's own.
 function takeInSettings(content) {
-  const own = window.appInPlaceOf(content);
-  const name = own || $id("apps").value;
+  const own = !window.chatOnlyShown && !!window.apps[content["app_name"]];
+  const name = own ? content["app_name"] : $id("apps").value;
   const settings = { ...content };
   delete settings["ai_user_initial_prompt"];
   if (![true, 'true'].includes(window.apps[name]["allow_own_instructions"])) delete settings["initial_prompt"];
   window.proceedWithAppChange(name, { settings });
   window.sessionBehavior = { app: name, name: content["behavior"] };
   window.initialAppLoaded = true;
-  // With no app of its provider, the chat is only shown: going on in the app
-  // shown would hand it to another provider, so that is asked first.
+  // With no app to go on in, the chat is only shown: going on in the app shown
+  // begins a new one, so that is asked first.
   window.sessionAppGone = !own;
-  window.settingsInSync = !!own;
+  window.settingsInSync = own;
   if (window.chatAwaited) window.awaitChat(); // what was held was of the app before
 }
 
@@ -764,8 +764,11 @@ function takeInSettings(content) {
 function handleParametersMessage(data) {
   const apps = window.apps || {};
 
+  // Whether the server only shows the chat these parameters are of.
+  if (data["from_param_update"] !== true) window.chatOnlyShown = data["shown_only"] === true;
+
   // A session with no settings yet: the app shown starts as it is defined.
-  if (!data["content"] || Object.keys(data["content"]).length === 0) {
+  if (!window.chatOnlyShown && (!data["content"] || Object.keys(data["content"]).length === 0)) {
     return setUpShownApp({}) ? undefined : 'skip';
   }
 
@@ -804,13 +807,13 @@ function handleParametersMessage(data) {
   const appsSelect = $id("apps");
   const appsOptionCount = appsSelect ? appsSelect.options.length : 0;
   if (!apps || Object.keys(apps).length === 0 || (appsSelect && appsOptionCount === 0)) {
-    window.pendingParameters = data["content"];
+    window.pendingParameters = data;
     return 'pending';
   }
 
   if (data["content"]["app_name"]) window.loadedApp = data["content"]["app_name"];
   if (!data["from_import"] && setUpShownApp(data["content"])) return;
-  if (data["from_import"] && data["content"]["app_name"]) {
+  if (data["from_import"] && (data["content"]["app_name"] || window.chatOnlyShown)) {
     takeInSettings(data["content"]);
     return;
   }

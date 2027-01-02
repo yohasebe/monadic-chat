@@ -668,7 +668,6 @@ describe('ws-app-data-handlers', () => {
     });
 
     it('sets isProcessingImport on import', () => {
-      window.appInPlaceOf = ({ app_name }) => app_name;
       const data = {
         content: { app_name: 'ChatOpenAI', model: 'gpt-4o' },
         from_import: true
@@ -684,7 +683,6 @@ describe('ws-app-data-handlers', () => {
     it("shows a chat taken in with its own settings, and with its prompt only where that is shown read-only", () => {
       window.apps = { ReadOnlyApp: { allow_own_instructions: true }, PlainApp: {} };
       const kept = { model: 'chat-model', reasoning_effort: 'high', behavior: 'iteration' };
-      window.appInPlaceOf = ({ app_name }) => app_name;
       const prompts = { initial_prompt: 'saved with the chat', ai_user_initial_prompt: 'saved too' };
       [['ReadOnlyApp', { initial_prompt: 'saved with the chat' }], ['PlainApp', {}]].forEach(([app_name, prompt]) => {
         window.proceedWithAppChange = jest.fn();
@@ -703,7 +701,48 @@ describe('ws-app-data-handlers', () => {
       const result = handlers.handleParametersMessage(data);
 
       expect(result).toBe('pending');
-      expect(window.pendingParameters).toEqual(data.content);
+      expect(window.pendingParameters).toEqual(data);
+    });
+
+    // Going on in the app shown asks first while sessionAppGone is set.
+    describe('of a chat that is only shown', () => {
+      const withApps = () => {
+        window.apps = { ChatOpenAI: {} };
+        document.getElementById('apps').replaceChildren(new Option('Chat', 'ChatOpenAI'));
+        window.proceedWithAppChange = jest.fn();
+        window.broadcastParamsUpdate = jest.fn();
+        window.sessionAppGone = false;
+        window.settingsInSync = true;
+      };
+
+      it.each([
+        ['with an app that is there', { content: { app_name: 'ChatOpenAI' } }],
+        ['that names no app', { content: { model: 'gpt-4o' } }],
+        ['without settings', { content: {} }],
+        ['taken in, without an app', { content: { model: 'gpt-4o' }, from_import: true }]
+      ])('asks before going on, %s', (_, data) => {
+        withApps();
+        window.appAwaitingSettings = 'ChatOpenAI';
+        handlers.handleParametersMessage({ ...data, shown_only: true });
+        expect([window.sessionAppGone, window.settingsInSync]).toEqual([true, false]);
+        expect(window.broadcastParamsUpdate).not.toHaveBeenCalled();
+
+        window.appAwaitingSettings = 'ChatOpenAI';
+        handlers.handleParametersMessage({ content: { app_name: 'ChatOpenAI' }, from_import: data.from_import });
+        expect([window.sessionAppGone, window.settingsInSync]).toEqual([false, true]);
+      });
+
+      it.each([
+        ['of a chat taken in', { content: { app_name: 'ChatOpenAI' }, from_import: true }],
+        ['without any setting', { content: {} }]
+      ])('asks also when its settings came before the list of apps, %s', (_, data) => {
+        window.apps = {};
+        handlers.handleParametersMessage({ ...data, shown_only: true });
+        const pending = window.pendingParameters;
+        withApps();
+        handlers.handleParametersMessage(pending);
+        expect([window.sessionAppGone, window.settingsInSync]).toEqual([true, false]);
+      });
     });
 
     it("shows the session's app when no list waits for the settings", () => {

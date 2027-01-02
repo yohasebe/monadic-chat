@@ -620,7 +620,7 @@ module Monadic
         data.each do |app_name, unlocked|
           names = Array(unlocked).map(&:to_s).reject(&:empty?)
           next if names.empty?
-          state = ensure_state(session, AppNames.current(app_name))
+          state = ensure_state(session, AppNames.merged(app_name))
           names.each { |n| state[:unlocked] << n unless state[:unlocked].include?(n) }
         end
       end

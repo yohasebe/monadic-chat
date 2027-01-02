@@ -31,6 +31,13 @@ module Monadic
         messages.select { |m| m["type"] != "search" && of_app?(m, app) }
       end
 
+      # The messages of the session's chat: all of one that is only shown.
+      def of(session, app = app_of(session))
+        return visible(session[:messages] || [], app) if Monadic::ChatOrigin.goes_on?(session)
+
+        session[:messages].reject { |m| m["type"] == "search" }
+      end
+
       def of_app?(message, app)
         message["app_name"] == app || (!app.nil? && message[Monadic::ChatApp::CONTINUED] == app)
       end
@@ -71,7 +78,7 @@ module Monadic
       def number_for(session, message, pending: false)
         return unless message.is_a?(Hash) && message["mid"]
 
-        cards = visible(session[:messages] || [], message["app_name"] || app_of(session))
+        cards = of(session, message["app_name"] || app_of(session))
         cards << message if pending
         each_number(cards) { |card, number| return number if card["mid"] == message["mid"] }
         nil
@@ -109,7 +116,7 @@ module Monadic
       def plan(session, mid)
         all = session[:messages] || []
         app = app_of(session)
-        shown = visible(all, app)
+        shown = of(session, app)
         counts = all.map { |m| m["mid"] }.tally
         return unless shown.all? { |m| (id = m["mid"]).is_a?(String) && !id.strip.empty? && counts[id] == 1 }
 

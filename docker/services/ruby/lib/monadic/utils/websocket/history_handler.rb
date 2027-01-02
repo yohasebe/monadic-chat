@@ -207,9 +207,16 @@ module WebSocketHelper
   end
 
   # The kept chat in place of the tab's current one. Only what the history
-  # keeps comes back; the app builds the rest (its tools, pipelines) anew.
+  # keeps comes back; the app builds the rest (its tools, pipelines) anew. It
+  # is made whole before the tab's chat is touched; should taking it in fail
+  # all the same, the tab has a new chat, and the history its own.
   private def put_history_chat(session, chat_id, payload)
     ui_language = session[:parameters] && session[:parameters]['ui_language']
+    chat = kept_chat(payload, ui_language)
+    settled = Monadic::ChatOrigin.settle!(chat, from: :history)
+    Monadic::OwnInstructions.restore!(chat[:parameters], chat[:messages])
+
+    touched = true
     Monadic::Workspace::Chats.replacing!(session)
     session[:messages] = []
     session[:parameters] = {}
@@ -219,23 +226,29 @@ module WebSocketHelper
     Monadic::Workspace::Chats.renew_epoch!(chat_id)
     Monadic::Workspace::Chats.resume!(session, chat_id)
     Monadic::Utils::Privacy::Words.restore!(session, payload.key?('word_table') ? payload['word_table'] || {} : nil)
-
-    params = (payload['parameters'] || {}).merge('initiate_from_assistant' => false, 'auto_speech' => false)
-    saved_app = params['app_name']
-    params['app_name'] = Monadic::Utils::AppNames.current(saved_app) if saved_app
-    params['ui_language'] ||= ui_language if ui_language
-    session[:parameters] = params
-    session[:messages] = Array(payload['messages']).map do |m|
-      m.merge('html' => m['text'], 'active' => true, 'app_name' => Monadic::Utils::AppNames.current(m['app_name'] || params['app_name']))
-    end
-    Monadic::Utils::AppNames.replace_removed_prompt!(saved_app, params, session[:messages])
-    Monadic::OwnInstructions.restore!(params, session[:messages])
+    chat.each { |key, value| session[key] = value }
     Monadic::Workbench::Terminal.replace_from_messages!(session)
+    Monadic::TurnState.changed!(chat_id) if defined?(Monadic::TurnState)
+    Monadic::ChatOrigin.opened!(session) unless settled == :own
+  rescue StandardError
+    if touched
+      session[:messages] = []
+      session[:parameters] = {}
+      Monadic::Workspace::Chats.begin_new!(session)
+    end
+    raise
+  end
+
+  # What a session holds of a chat of the history, as it was kept.
+  private def kept_chat(payload, ui_language)
+    params = (payload['parameters'] || {}).merge('initiate_from_assistant' => false, 'auto_speech' => false)
+    params['ui_language'] ||= ui_language if ui_language
+    messages = Array(payload['messages']).map { |m| m.merge('html' => m['text'], 'active' => true) }
     # The app state the chat began with (Monadic::TurnState::Form's base);
     # what its replies changed comes back with their messages.
     base, = Monadic::TurnState::Form.clean_base(payload['monadic_state'])
-    session[:monadic_state] = Monadic::TurnState::Form.to_session(base) if base
-    Monadic::TurnState.changed!(chat_id) if defined?(Monadic::TurnState)
+    { parameters: params, messages: messages, Monadic::ChatOrigin::KEY => payload['origin'],
+      monadic_state: base && Monadic::TurnState::Form.to_session(base) }.compact
   end
 
   private def history_chat_id(obj)

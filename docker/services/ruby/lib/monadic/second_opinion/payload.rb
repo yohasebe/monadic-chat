@@ -44,13 +44,13 @@ module Monadic
         raise Refused, 'the reply is not in this chat' unless reply_index
 
         reply = list[reply_index]
-        question_index = (reply_index - 1).downto(0).find { |i| usable?(list[i], reply['app_name']) && list[i]['role'] == 'user' }
+        question_index = (reply_index - 1).downto(0).find { |i| usable?(list[i], app_of(reply)) && list[i]['role'] == 'user' }
         raise Refused, 'the reply answers no message' unless question_index
 
         question = list[question_index]
         raise Refused, 'its text was removed' if [question, reply].any? { |m| Workspace::ErasedText.erased?(m) }
 
-        earlier = earlier_of(list, question_index, reply['app_name'])
+        earlier = earlier_of(list, question_index, app_of(reply))
         refuse_files!([reply, question, *earlier])
 
         fit(question['text'].to_s, reply['text'].to_s, earlier.map { |m| { 'role' => m['role'], 'text' => m['text'].to_s } },
@@ -65,7 +65,7 @@ module Monadic
         index = list.rindex { |m| m['role'] == 'user' && m['request_id'] == request_id }
         raise Refused, 'the message being answered is not in this chat' unless index
 
-        refuse_files!([list[index], *earlier_of(list, index, list[index]['app_name'])])
+        refuse_files!([list[index], *earlier_of(list, index, app_of(list[index]))])
       end
 
       def clean_focus(focus)
@@ -75,7 +75,13 @@ module Monadic
 
       def usable?(message, app_name)
         ROLES.include?(message['role']) && message['type'] != 'search' && message['active'] != false &&
-          message['app_name'] == app_name && !message['text'].to_s.strip.empty?
+          app_of(message) == app_name && !message['text'].to_s.strip.empty?
+      end
+
+      # The app whose chat a message is of: where the chat went on in another
+      # one, that one.
+      def app_of(message)
+        message[ChatApp::CONTINUED] || message['app_name']
       end
 
       def earlier_of(list, index, app_name)

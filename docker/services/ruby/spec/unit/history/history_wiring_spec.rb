@@ -344,7 +344,11 @@ RSpec.describe 'What the handlers write to the history' do
   end
 
   describe 'resuming a chat' do
-    before { allow(host).to receive(:prepare_apps_data).and_return({}) }
+    before do
+      allow(host).to receive(:prepare_apps_data).and_return({})
+      stub_const('APPS', { 'ChatOpenAI' => double(settings: { 'provider' => 'openai' }) })
+      allow(MonadicDSL::BuiltInApps).to receive(:include?) { |name| name == 'ChatOpenAI' }
+    end
 
     def resume_in(other_tab, session, chat_id)
       Thread.current[:websocket_session_id] = other_tab
@@ -410,6 +414,65 @@ RSpec.describe 'What the handlers write to the history' do
       messages, parameters = shown_again(kept)
       expect(parameters['app_name']).to eq('ChatOpenAI')
       expect(messages.map { |m| m['text'] }).to eq([marker, 'Good.'])
+    end
+
+    it 'leaves the kept chat of an app that is gone as it was until something is said in it' do
+      kept = chat_session(marker, generation: 1)
+      kept[:parameters]['app_name'] = 'GoneOpenAI'
+      kept[:messages].each { |m| m['app_name'] = 'GoneOpenAI' }
+      sync(kept)
+      row = -> { store.get(kept[:chat_id])['payload'] }
+      before = row.call
+      other_tab = "tab-#{SecureRandom.hex(4)}"
+      here = empty_tab_session(other_tab)
+      expect(resume_in(other_tab, here, kept[:chat_id])).to include('success' => true)
+      expect(here[:parameters]['app_name']).to eq('ChatOpenAI')
+      sync(here)
+      expect(row.call).to eq(before)
+
+      here[:messages] << { 'mid' => 'm2', 'role' => 'user', 'text' => 'Go on', 'app_name' => 'ChatOpenAI' }
+      sync(here)
+      expect(row.call['parameters']['app_name']).to eq('ChatOpenAI')
+      expect(row.call['messages'].last['text']).to eq('Go on')
+    end
+
+    it 'keeps the chat of the tab when another cannot be settled' do
+      kept = chat_session(marker, generation: 1)
+      sync(kept)
+      other_tab = "tab-#{SecureRandom.hex(4)}"
+      here = empty_tab_session(other_tab)
+      here[:messages] << { 'mid' => 'h1', 'role' => 'user', 'text' => 'words here', 'app_name' => 'ChatOpenAI' }
+      before = [here[:chat_id], here[:messages].map(&:dup)]
+      allow(Monadic::ChatOrigin).to receive(:settle!).and_raise('a fault')
+      expect(resume_in(other_tab, here, kept[:chat_id])['success']).not_to be(true)
+      expect([here[:chat_id], here[:messages]]).to eq(before)
+    end
+
+    # What fails while a chat is opened: before the tab's chat is touched, and after.
+    { Monadic::ChatOrigin => :settle!, Monadic::Workbench::Terminal => :replace_from_messages! }.each do |owner, step|
+      it "leaves the kept chat as it was when opening it fails at #{step}, also once the tab is back, and opens it the next time" do
+        kept = chat_session(marker, generation: 1)
+        kept[:parameters]['app_name'] = 'GoneOpenAI'
+        kept[:messages].each { |m| m['app_name'] = 'GoneOpenAI' }
+        kept[:monadic_state] = { 'GoneOpenAI' => { 'topic' => { 'data' => 'kept', 'version' => 1, 'updated_at' => '2026-01-01T00:00:00Z' } } }
+        sync(kept)
+        row = -> { store.get(kept[:chat_id])&.fetch('payload') }
+        before = row.call
+        expect(before).to have_key('monadic_state')
+        other_tab = "tab-#{SecureRandom.hex(4)}"
+        here = empty_tab_session(other_tab)
+        allow(owner).to receive(step).and_raise('a fault')
+        expect(resume_in(other_tab, here, kept[:chat_id])['success']).not_to be(true)
+        sync(here)
+        expect([here[:chat_id] == kept[:chat_id], row.call]).to eq([false, before])
+
+        allow(owner).to receive(step).and_call_original
+        expect(resume_in(other_tab, here, kept[:chat_id])).to include('success' => true)
+        here[:messages] << { 'mid' => 'm2', 'role' => 'user', 'text' => 'Go on', 'app_name' => 'ChatOpenAI' }
+        sync(here)
+        expect(row.call['messages'].last['text']).to eq('Go on')
+        expect(row.call['monadic_state']).to eq(before['monadic_state'])
+      end
     end
 
     it 'takes the chat from the tab that had it: work begun for it before is no longer admitted' do

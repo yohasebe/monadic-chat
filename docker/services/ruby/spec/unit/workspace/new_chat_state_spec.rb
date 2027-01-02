@@ -211,12 +211,12 @@ RSpec.describe 'What a new chat keeps from the session' do
       expect(WebSocketHelper.fetch_session_state(tab)[:chat_state][:monadic_state]['App']['topic']).to eq('kept')
     end
 
-    it 'leaves out the pipelines built for the old session' do
+    it 'leaves out the pipelines built for the old session, and whether its chat goes on' do
       save_as({ messages: [], parameters: {}, chat_id: ids.generate(:chat), _privacy_session_enabled: true,
-                _privacy_pipeline: Object.new, _substitution_pipeline: Object.new })
+                _privacy_pipeline: Object.new, _substitution_pipeline: Object.new, _chat_goes_on: true })
       saved = WebSocketHelper.fetch_session_state(tab)[:chat_state]
       expect(saved.keys.map(&:to_s)).to include('_privacy_session_enabled')
-      expect(saved.keys.map(&:to_s)).not_to include('_privacy_pipeline', '_substitution_pipeline')
+      expect(saved.keys.map(&:to_s)).not_to include('_privacy_pipeline', '_substitution_pipeline', '_chat_goes_on')
     end
   end
 
@@ -281,6 +281,63 @@ RSpec.describe 'What a new chat keeps from the session' do
 
       expect(answered).to eq(['ChatOpenAI'])
       expect(written.select { |m| m['type'] == 'error' }).to match([include('content' => 'chat_of_another_app', 'not_accepted' => true)])
+    end
+  end
+
+  # The real connection handler given everything that reaches a provider, in
+  # the chat of an app that is not there any more.
+  describe 'the chat of an app that is gone' do
+    let(:reaching) do
+      { 'hello' => :handle_ws_streaming, 'AI_USER_QUERY' => :handle_ws_ai_user_query, 'SAMPLE' => :handle_ws_sample,
+        'TTS' => :handle_ws_tts, 'PLAY_TTS' => :handle_ws_play_tts, 'AUDIO' => :handle_audio_message,
+        'AUDIO_CHUNK' => :route_audio_event, 'STS_START' => :route_sts_control, 'UPDATE_PARAMS' => :handle_ws_update_params }
+    end
+
+    def reached_in(app, with: { 'ChatOpenAI' => 'openai' })
+      host = Class.new { include WebSocketHelper }.new
+      %i[handle_load_message teardown_sts_session send_chat_to_page].each { |name| allow(host).to receive(name) }
+      reached = []
+      reaching.each_value { |handler| allow(host).to receive(handler) { reached << handler && nil } }
+      stub_const('APPS', with.transform_values { |provider| double(settings: { provider: provider, 'model' => 'm' }) })
+      allow(MonadicDSL::BuiltInApps).to receive(:include?).and_return(true)
+      tab = "tab-#{SecureRandom.hex(4)}"
+      WebSocketHelper.update_session_state(tab, messages: [{ 'role' => 'user', 'text' => 'hello', 'app_name' => app }],
+                                                parameters: { 'app_name' => app }, chat_id: ids.generate(:chat))
+      reads = [*reaching.keys, *said_after].map { |message| { 'message' => message }.to_json }
+      socket = double('connection', flush: nil, write: nil)
+      allow(socket).to receive(:read) { reads.shift }
+      allow(Monadic::Utils::SocketProof).to receive(:open) { |_env, _access, &block| block.call(socket, Monadic::Utils::BrowserAccess::Proof.new(:app, nil)) }
+      host.handle_websocket_connection({ 'QUERY_STRING' => "tab_id=#{tab}" }, session: real_session({}))
+      reached
+    end
+
+    let(:said_after) { [] }
+
+    it 'reaches no provider when it is only shown, and all it asks for when it goes on' do
+      expect(reached_in('GoneClaude')).to eq([])
+      expect(reached_in('GoneOpenAI')).to match_array(reaching.values)
+    end
+
+    context 'with messages nobody knows' do
+      let(:said_after) { %w[WORKBENCH_LATER A_LATER_ONE] }
+
+      it 'reaches no provider with them when it is only shown' do
+        expect(reached_in('GoneClaude')).to eq([])
+        expect(reached_in('GoneOpenAI').count(:handle_ws_streaming)).to eq(3)
+      end
+    end
+
+    it 'reaches no provider when its settling failed' do
+      allow(Monadic::ChatOrigin).to receive(:goes_on_in).and_raise('a fault')
+      expect(reached_in('GoneOpenAI')).to eq([])
+    end
+
+    context 'with a new chat after' do
+      let(:said_after) { ['RESET', 'hello'] }
+
+      it 'takes messages again' do
+        expect(reached_in('GoneClaude')).to eq([:handle_ws_streaming])
+      end
     end
   end
 

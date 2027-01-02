@@ -60,13 +60,6 @@ RSpec.describe "Streaming across a chat change" do
     host.send(:handle_ws_html, nil, { "type" => "HTML" }, session, nil, queue)
   end
 
-  it "takes the messages of an app that is gone into the chat that goes on" do
-    session[:parameters]["app_name"] = "Gone"
-    session[:messages] << { "role" => "user", "text" => "before", "app_name" => "Gone" }
-    run_turn(fake_app)
-    expect(Monadic::Workspace::TurnRange.visible(session[:messages], "FakeApp").map { |m| m["text"] }).to include("before")
-  end
-
   it "leaves the chat of an app that is gone as it was when the message is not accepted" do
     session[:parameters]["app_name"] = "Gone"
     session[:messages] << { "role" => "user", "text" => "before", "app_name" => "Gone" }

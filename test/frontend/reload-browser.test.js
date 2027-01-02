@@ -197,13 +197,6 @@ describe('Loading the page again', () => {
     expect(result.frames.filter((message) => message !== 'HISTORY_LIST')).toEqual(['HISTORY_RESUME', ...asksAgain]);
   });
 
-  test('the app in place of one that is gone is of the provider the chat names', () => {
-    expect(r.inPlace.found).toEqual({
-      none: null, byName: null, guessed: 'OpenAI', own: 'ChatLocal',
-      labels: { 'Claude': 'ChatClaude', 'xAI Grok': 'ChatGrok', 'Perplexity': null, 'OpenAI': 'ChatOpenAI' }
-    });
-  });
-
   test('a model chosen while opening a chat is refused is told to the server after', () => {
     const { refused } = r;
     expect(refused).toMatchObject({ app: 'ChatOpenAI', model: refused.models[1], serverMessages: 3, begun: 0, resets: 0 });
@@ -212,7 +205,7 @@ describe('Loading the page again', () => {
 
   test.each([
     ['takenInOther', 'ChatClaude'], ['takenInRenamed', 'ChatOpenAI'], ['renamedAgain', 'ChatOpenAI']
-  ])('a chat of a provider with no app here is shown, and going on asks first (%s)', (name, app) => {
+  ])('a chat the server only shows is shown, and going on asks first (%s)', (name, app) => {
     const takenInOther = r[name];
     const asks = { asked: true, frames: [] };
     expect(takenInOther.pressed).toEqual({ start: asks, send: asks, ai_user: asks });
@@ -224,7 +217,7 @@ describe('Loading the page again', () => {
     expect(r.zeros.fields).toEqual({ byDefault: true, number: 0, text: 0 });
   });
 
-  test('a chat taken in whose app is not there any more is shown in one of its provider, with nothing asked or sent', () => {
+  test('a chat taken in is shown in the app the server has it go on in, with nothing asked or sent', () => {
     const { takenInGone } = r;
     expect(takenInGone).toMatchObject({ before: 'OtherOpenAI', asked: false, app: 'ChatOpenAI', model: takenInGone.models[1], effort: 'high', cards: 2, serverMessages: 3, sent: [], resets: 0 });
   });

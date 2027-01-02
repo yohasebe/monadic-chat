@@ -4,6 +4,7 @@ require "timeout"
 require_relative "../error_formatter"
 require_relative "../gemini_transcription"
 require_relative "../error_pattern_detector"
+require_relative "../spoken_trace"
 require_relative "../../workbench/caller"
 require_relative "../../adapters/tool_run"
 require_relative "../../library/readings"
@@ -982,9 +983,28 @@ module WebSocketHelper
   # The terminal of a live session's chat runs the session's own run_code.
   Monadic::Workbench::Terminal.live = ->(sess) { WebSocketHelper.sts_session_capable?(sess) }
 
+  # The levels of the user's voice, where the app shows them.
+  def sts_spoken(state)
+    state[:spoken] = Monadic::Utils::SpokenTrace.for(sts_app_settings) || false if state[:spoken].nil?
+    state[:spoken] || nil
+  end
+
+  # The utterance a user message was made of, on the message. More of it
+  # that comes for the same message is joined to it.
+  def sts_keep_spoken(state, message)
+    trace = sts_spoken(state)
+    return unless trace
+
+    key = Monadic::Utils::SpokenTrace::KEY
+    message[key] = Monadic::Utils::SpokenTrace.join(message[key], trace.take)
+  end
+
   def handle_sts_audio_chunk(_connection, obj)
     live = WebSocketHelper.sts_live_of(session)
-    return live.audio(obj["content"]) if live
+    if live
+      sts_spoken(session[:_sts])&.hear(obj["content"])
+      return live.audio(obj["content"])
+    end
 
     state = ensure_sts_state!(obj)
     return unless state
@@ -992,6 +1012,7 @@ module WebSocketHelper
     queue = state[:cmd_queue]
     return unless queue
 
+    sts_spoken(state)&.hear(obj["content"])
     queue.enqueue([:append, obj["content"].to_s])
   end
 
@@ -1361,6 +1382,9 @@ module WebSocketHelper
   # What the turn of a folded message made, showed, drew and read stays
   # with the message it folds into (the keys sts_keep_turn_records writes).
   def sts_fold_records(into, from, sess)
+    spoken = Monadic::Utils::SpokenTrace
+    joined = spoken.join(into[spoken::KEY], from[spoken::KEY])
+    into[spoken::KEY] = joined if joined
     Monadic::Workbench::Terminal.fold_reply!(sess, into, from)
     workbench = Monadic::Workbench
     readings = Monadic::Library::Readings
@@ -2878,16 +2902,16 @@ module WebSocketHelper
   # Grow-only in-place update of a turn's already-final user message (xAI
   # repeated cumulative completed). Mirrors the interrupted-card refresh:
   # canon text and the client card update together, position preserved.
-  def sts_grow_user_message(turn, final, ws_session_id)
+  def sts_grow_user_message(state, turn, final, ws_session_id)
     msg = turn[:user_msg_ref]
     text = final.to_s.strip
     return if text.empty? || text.length <= msg["text"].to_s.length
 
     msg["text"] = text
+    sts_keep_spoken(state, msg)
     sts_sync_session_state!(ws_session_id)
-    send_or_broadcast({ "type" => "sts_card_text",
-                        "mid" => msg["mid"],
-                        "content" => text }.to_json, ws_session_id)
+    send_or_broadcast({ "type" => "sts_card_text", "mid" => msg["mid"], "content" => text,
+                        "spoken" => msg["spoken"] }.compact.to_json, ws_session_id)
     # Keep the plain stt consumers in sync too (status line, temp-card
     # removal on the client).
     send_or_broadcast({ "type" => "stt", "content" => text, "logprob" => nil }.to_json, ws_session_id)
@@ -2896,7 +2920,7 @@ module WebSocketHelper
   # A turn whose user message is in several items: each item's text (the
   # latest, which may grow), joined in the order they came. Returns as
   # sts_grow_user_message does.
-  def sts_add_to_user_message(turn, item_id, final, ws_session_id)
+  def sts_add_to_user_message(state, turn, item_id, final, ws_session_id)
     msg = turn[:user_msg_ref]
     texts = (turn[:item_texts] ||= { turn[:item_id] => msg["text"].to_s })
     text = final.to_s.strip
@@ -2905,8 +2929,10 @@ module WebSocketHelper
     texts[item_id] = text
     joined = texts.values.reject(&:empty?).join(" ")
     msg["text"] = joined
+    sts_keep_spoken(state, msg)
     sts_sync_session_state!(ws_session_id)
-    send_or_broadcast({ "type" => "sts_card_text", "mid" => msg["mid"], "content" => joined }.to_json, ws_session_id)
+    send_or_broadcast({ "type" => "sts_card_text", "mid" => msg["mid"], "content" => joined,
+                        "spoken" => msg["spoken"] }.compact.to_json, ws_session_id)
     send_or_broadcast({ "type" => "stt", "content" => joined, "logprob" => nil }.to_json, ws_session_id)
   end
 
@@ -2942,10 +2968,10 @@ module WebSocketHelper
       # meaning commits each pause): the turn's user message holds each.
       if iid && (turn[:item_texts] || (state[:items] || {})[iid].equal?(turn) && iid != turn[:item_id])
         turn[:user_partial].clear
-        return sts_add_to_user_message(turn, iid, final, ws_session_id)
+        return sts_add_to_user_message(state, turn, iid, final, ws_session_id)
       end
       if iid && turn[:item_id] && iid == turn[:item_id]
-        return sts_grow_user_message(turn, final, ws_session_id)
+        return sts_grow_user_message(state, turn, final, ws_session_id)
       end
 
       # Fresh utterance on a spent turn: open its own turn and fall through
@@ -2979,6 +3005,7 @@ module WebSocketHelper
       user_message_data["request_id"] = turn[:desk_request] if turn && turn[:desk_request]
       own = Monadic::OwnInstructions.clean(state[:own_instructions])
       user_message_data[Monadic::OwnInstructions::KEY] = own if own
+      sts_keep_spoken(state, user_message_data)
       session[:messages] ||= []
       session[:messages] << user_message_data
       # Deliver the user card so the utterance shows up in the timeline: in

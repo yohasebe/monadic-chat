@@ -16064,7 +16064,7 @@ LivePracticeGemini:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 1551bd392faf61658cbf9a290bb6203968f3c7a5a15097d59cfe70756ab45953
+  system_prompt: d2c49aa596a22c3a9a66247a9e70c14c0456c188f466da713a2a0dddb81f4f4a
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -16340,7 +16340,7 @@ LivePracticeGrok:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 1551bd392faf61658cbf9a290bb6203968f3c7a5a15097d59cfe70756ab45953
+  system_prompt: d2c49aa596a22c3a9a66247a9e70c14c0456c188f466da713a2a0dddb81f4f4a
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -16575,7 +16575,7 @@ LivePracticeMeta:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 1551bd392faf61658cbf9a290bb6203968f3c7a5a15097d59cfe70756ab45953
+  system_prompt: d2c49aa596a22c3a9a66247a9e70c14c0456c188f466da713a2a0dddb81f4f4a
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:
@@ -16821,7 +16821,7 @@ LivePracticeOpenAI:
   - press_in_browser
   - scroll_browser
   - browser_history
-  system_prompt: 1551bd392faf61658cbf9a290bb6203968f3c7a5a15097d59cfe70756ab45953
+  system_prompt: d2c49aa596a22c3a9a66247a9e70c14c0456c188f466da713a2a0dddb81f4f4a
   observation: 2a3da6d2e203847f8fa45a7373f7c8b5328d2dee77a3589694a51a8ba0d77d7c
   live:
     openai/tools:

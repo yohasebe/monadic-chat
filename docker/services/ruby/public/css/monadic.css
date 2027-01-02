@@ -6181,6 +6181,50 @@ body.side-pane-resizing {
 #lc-wave {
   color: var(--pal-accent-text);
 }
+/* How the user spoke, in place of the words recognized in it. */
+.spoken-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm) var(--spacing-md);
+}
+.spoken-wave {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  white-space: nowrap;
+}
+.spoken-wave > .fa-microphone,
+.spoken-bars {
+  color: var(--pal-accent-text);
+}
+.spoken-bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.spoken-bars > i {
+  flex: 1 1 0;
+  min-width: 1px;
+  border-radius: var(--radius-mark);
+  background: currentcolor;
+}
+.spoken-text-button {
+  min-height: 0;
+  padding: 0;
+  font-weight: normal;
+}
+/* The words, until they are asked for or edited. */
+.card.spoken:not(.spoken-open) .card-text:not(:has(textarea)) {
+  display: none;
+}
+.card.spoken .spoken-row + .card-text {
+  margin-top: var(--spacing-sm);
+}
 /* The buttons under a work screen item (Save as, Reload, ...), apart. */
 .workbench-actions {
   display: flex;

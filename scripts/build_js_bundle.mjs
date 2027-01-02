@@ -62,6 +62,7 @@ const FILES = [
   "js/monadic/version-utils.js",
   "js/monadic/cards.js",
   "js/monadic/card-renderer.js",
+  "js/monadic/spoken-card.js",
   "js/monadic/session_state.js",
   "js/monadic/model_utils.js",
   "js/monadic/model-capabilities.js",

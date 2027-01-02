@@ -23,6 +23,7 @@ All in `docker/services/ruby/public/js/monadic/` unless noted:
 - `monadic-ws.js`, `monadic-fetch.js` - Sending over WebSocket and HTTP
 - `utilities.js`, `ui-utilities.js`, `dom-helpers.js` - Parameters, UI helpers, DOM helpers (`$id`, `$show`, …)
 - `card-renderer.js`, `markdown-renderer.js` - Message cards and rendering
+- `spoken-card.js` - The wave of a spoken message in place of its recognized text (levels from `lib/monadic/utils/spoken_trace.rb`)
 - `model_spec.js`, `model_utils.js` - Model capabilities (SSOT) and model list logic
 - `../monadic.js` - Page setup and event wiring
 - `../i18n/translations.js` - UI strings

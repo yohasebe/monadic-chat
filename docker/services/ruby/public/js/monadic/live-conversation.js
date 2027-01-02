@@ -469,12 +469,30 @@
   // Badges live ON the zone entry so promotion to prev carries them along.
   let liveToolPending = []; // [{name, status}]
 
+  // Whether the app shows how the user spoke in place of the words
+  // recognized in it.
+  function showsWave() {
+    return !!(currentAppConfig && currentAppConfig.user_speech_display === 'waveform' && window.SpokenCard);
+  }
+
+  // The utterance whose card came: its wave goes on the zone that has it.
+  function onUserSpoken(spoken) {
+    const entry = [liveCurrent, livePrev].find((zone) => zone.role === 'user');
+    if (!entry) return;
+    entry.spoken = spoken;
+    if (liveViewWanted()) renderLiveView();
+  }
+
   function renderZone(zone, entry, highlightChar) {
     const roleEl = zone.querySelector('.lc-live-role');
     const textEl = zone.querySelector('.lc-live-text');
     if (roleEl) renderRole(roleEl, entry.role);
     // The zone takes the colors of its role's card.
     if (entry.role) { zone.dataset.role = entry.role; } else { delete zone.dataset.role; }
+    if (textEl && entry.role === 'user' && showsWave()) {
+      textEl.replaceChildren(window.SpokenCard.wave(entry.spoken));
+      return;
+    }
     if (textEl) {
       // Paragraph split: same "\n\n" semantics as the folded card.
       // The CURRENT zone may also carry the speech-highlight span.
@@ -1105,6 +1123,7 @@
   function ensureUserTemp() {
     if (userTempEl && userTempEl.isConnected) return userTempEl;
     if (liveViewWanted()) return null; // live view renders user speech itself
+    if (showsWave()) return null; // its words are not shown
     const discourse = $id('discourse');
     if (!discourse) return null;
     userTempEl = document.createElement('div');
@@ -1409,6 +1428,7 @@
     if (!card) return;
     const body = card.querySelector('.card-text');
     if (!body) return;
+    if (data.spoken && window.SpokenCard) window.SpokenCard.draw(card, data.spoken);
     const hasTools = Array.isArray(data.tools_used) && data.tools_used.length > 0;
     const shown = Array.isArray(data.workbench_shown) ? data.workbench_shown : null;
     // The text before the lines the card keeps under it (the files shown on
@@ -1704,6 +1724,7 @@
     onStsSession: onStsSession,
     onCardText: onCardText,
     onCardAppended: onCardAppended,
+    onUserSpoken: onUserSpoken,
     onAssistantFragment: onAssistantFragment,
     onToolCall: onToolCall,
     onCodeRun: onCodeRun,

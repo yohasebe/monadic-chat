@@ -338,6 +338,9 @@ module WebSocketHelper
       kept['reply_stopped'] = true if m['role'] == 'user' && m['reply_stopped'] == true
       edited = Monadic::Workspace::TurnRange.edited_at(m['edited_at'])
       kept['edited_at'] = edited if edited
+      # How loud and how long an utterance was, in its checked form only.
+      spoken = Monadic::Utils::SpokenTrace.clean(m['spoken'] || m[:spoken])
+      kept['spoken'] = spoken if spoken && m['role'] == 'user'
       # What the reply made (the workbench's record), in its checked form only.
       artifacts = Monadic::Workbench::Record.clean(kept.delete('artifacts') || kept.delete(:artifacts))
       kept = kept.merge('artifacts' => artifacts) if artifacts

@@ -329,6 +329,8 @@ post "/load" do
           message_obj["reply_stopped"] = true if message_obj["role"] == "user" && msg["reply_stopped"] == true
           edited = Monadic::Workspace::TurnRange.edited_at(msg["edited_at"])
           message_obj["edited_at"] = edited if edited
+          spoken = Monadic::Utils::SpokenTrace.clean(msg["spoken"])
+          message_obj["spoken"] = spoken if spoken && message_obj["role"] == "user"
           # The user's own instructions it was sent with; what does not fit
           # is left out below.
           own_key = Monadic::OwnInstructions::KEY

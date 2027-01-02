@@ -1643,6 +1643,13 @@ A classic indeed.")
       expect(msgs[2]).not_to have_key('interrupted')
     end
 
+    it 'joins how the user spoke in the messages it folds' do
+      harness.session[:messages] = [{ 'role' => 'user', 'text' => 'The', 'spoken' => { 'levels' => [3], 'seconds' => 1.0 } },
+                                    { 'role' => 'user', 'text' => 'Odyssey', 'spoken' => { 'levels' => [8], 'seconds' => 2.0 } }]
+      harness.send(:sts_merge_conversation_fragments!, harness.session, { canon_start: 0 })
+      expect(harness.session[:messages].map { |m| m['spoken'] }).to eq([{ 'levels' => [3, 8], 'seconds' => 3.0 }])
+    end
+
     it 'never rewrites messages before the span (loaded history is sacred)' do
       harness.session[:messages] = [
         { 'role' => 'user', 'text' => 'old A' },
@@ -2279,6 +2286,19 @@ RSpec.describe 'xAI dialect in the reader' do
     expect(user_msgs.first['text']).to eq('Nothing special so far. So good.')
     update = sent.find { |m| m['type'] == 'sts_card_text' }
     expect(update['content']).to eq('Nothing special so far. So good.')
+  end
+
+  it 'puts how loud and how long the user spoke on their message, and adds what comes for the same one' do
+    trace = Monadic::Utils::SpokenTrace.for(user_speech_display: 'waveform')
+    allow(trace).to receive(:take).and_return({ 'levels' => [4], 'seconds' => 1.0 }, { 'levels' => [7], 'seconds' => 2.0 })
+    said = ->(text) { { type: 'conversation.item.input_audio_transcription.completed', item_id: 'i1', transcript: text } }
+    run_reader([{ type: 'input_audio_buffer.speech_started' }, said.call('Nothing'), said.call('Nothing special')],
+               base_state.merge(spoken: trace))
+
+    whole = { 'levels' => [4, 7], 'seconds' => 3.0 }
+    expect(harness.session[:messages].find { |m| m['role'] == 'user' }['spoken']).to eq(whole)
+    expect(sent.find { |m| m['type'] == 'html' }['content']).to have_key('spoken')
+    expect(sent.find { |m| m['type'] == 'sts_card_text' }['spoken']).to eq(whole)
   end
 
   # OpenAI: a continuation utterance whose speech_started went missing

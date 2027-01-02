@@ -229,6 +229,7 @@ module WebSocketHelper
     if user
       own = Monadic::OwnInstructions.clean(state[:own_instructions])
       message[Monadic::OwnInstructions::KEY] = own if own
+      sts_keep_spoken(state, message)
       sts_live_note_said(state, message)
     else
       message["lang"] = detect_language(text)

@@ -269,6 +269,25 @@ RSpec.describe 'A live conversation with no turns' do
     expect(harness.session[span_key]).to be_nil
   end
 
+  it 'puts how loud and how long the user spoke on their message, in an app that shows it' do
+    loud = [([16_000, -16_000] * 12_000).pack('s<*')].pack('m0')
+    [{ 'user_speech_display' => 'waveform' }, {}].each do |settings|
+      allow(harness).to receive(:sts_app_settings).and_return(settings)
+      Async do
+        conn = begun
+        harness.handle_sts_audio_chunk(nil, { 'content' => loud })
+        say(conn, :user, 'Guten Morgen', 0, 1000)
+        wait_until { sent.any? { |m| m['type'] == 'stt_partial' } }
+        harness.handle_sts_stop(nil, {})
+        closed
+      end
+      card = sent.reverse.find { |m| m['type'] == 'html' }['content']
+      expect(card['text']).to eq('Guten Morgen')
+      expect(card['spoken']).to eq(settings.empty? ? nil : { 'levels' => [9] * 10, 'seconds' => 1.0 })
+      sent.clear
+    end
+  end
+
   it 'ends the conversation when it is taken down, tells the page, and is not made again' do
     Async do
       conn = begun

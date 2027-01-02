@@ -303,6 +303,8 @@ function markCardErased(card) {
     if (tip) tip.dispose();
     part.remove();
   });
+  // The wave of what was said goes too, and with it the style that hides the text.
+  if (window.SpokenCard) window.SpokenCard.draw(card, null);
   const text = document.createElement('div');
   text.className = 'card-text';
   const line = text.appendChild(document.createElement('p'));

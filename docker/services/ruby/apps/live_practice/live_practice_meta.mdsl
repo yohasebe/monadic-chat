@@ -41,6 +41,8 @@ app "LivePracticeMeta" do
     allow_own_instructions true
     # The language chosen for the conversation is the one of the explanations.
     language_practice true
+    # The text of a learner's speech is often not what was said.
+    user_speech_display "waveform"
     # A learner stops to look for words: the longest silence the provider
     # takes ends the turn.
     sts_vad_silence_ms 1000

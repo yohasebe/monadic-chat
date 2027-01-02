@@ -24,7 +24,6 @@ README.md
 Rakefile
 eslint.config.mjs
 jest.config.js
-notarize.js
 package.json
 package-lock.json
 

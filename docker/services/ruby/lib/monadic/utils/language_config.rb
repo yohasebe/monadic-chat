@@ -80,6 +80,12 @@ module Monadic
           end
         end
 
+        # The language of the page until it says its own
+        def interface_language
+          said = ENV["UI_LANGUAGE"].to_s
+          said.empty? ? "en" : said
+        end
+
         # Get list of all languages for selector
         def all_languages
           LANGUAGES.map do |code, names|

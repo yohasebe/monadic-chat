@@ -261,6 +261,7 @@
     - Going on with a chat that can only be read asks whether to start a new chat
     - An application's name stays readable over the browser while you operate it
     - The notice about text left out of read-aloud audio, and the tool lists in the information pane, are in the interface language
+    - An app's description is in the interface language when the page is first opened
     - A temperature or penalty of 0 stays 0 when a chat is opened
     - The information pane always lists the tools of the app shown
     - Monadic Chat starts, without the app, when the file of a custom app cannot be loaded

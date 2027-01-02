@@ -58,8 +58,7 @@ get "/" do
   session[:version] = Monadic::VERSION
   session[:docker] = Monadic::Utils::Environment.in_container?
 
-  # Get UI language from environment variable (set by Electron app)
-  @ui_language = ENV['UI_LANGUAGE'] || 'en'
+  @ui_language = Monadic::Utils::LanguageConfig.interface_language
 
   # Pass DEBUG_MODE to template for conditional local documentation link
   @debug_mode = CONFIG["DEBUG_MODE"] || false

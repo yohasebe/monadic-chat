@@ -35,7 +35,7 @@
 
 Cohere では、AI はホワイトボードを見るだけで、描きません。
 
-組み込みのアプリのうち、Voice Interpreter では、表のツールは使えず、翻訳のための独自のツールだけを使います。Live Conversation と Language Practice はセカンドオピニオンを外し、ほかは **ツール** のスイッチがオンの間に使えます。ただし、GPT-Live と Meta では、マニュアル、Wikipedia、動画と音声も外れます（[Live Conversation](../apps/chat-apps.md#live-conversation)を参照）。Image Generator、Video Generator、Music Generator、AutoForge はセカンドオピニオンを外しています。ほかのアプリでは、表のすべてが使えます。動画と音声は、OpenAI、Claude、Gemini、Grok で動くアプリで、その提供元の API キーがあるときだけ使えます。設定は、どのアプリでもこれをさらに絞ります。**Wikipedia（会話の中で）** がオフの間は Wikipedia が、**セカンドオピニオン（会話の中で）** がオフの間はセカンドオピニオンが外れ、書庫と Web 検索は「一般」の **AI が使える情報源** のスイッチに従います。アプリは、コードの実行や図の作成など、独自のツールを加えます（[ツールグループ](../advanced-topics/tool-groups.md)を参照）。外れたツールは AI に示されず、呼び出しても断られます。
+組み込みのアプリのうち、Voice Interpreter では、表のツールは使えず、翻訳のための独自のツールだけを使います。Live Conversation と Language Practice はセカンドオピニオンを外し、ほかは **ツール** のスイッチがオンの間に使えます。ただし、GPT-Live と Meta では、マニュアル、Wikipedia、動画と音声も外れます（[Live Conversation](../apps/chat-apps.md#live-conversation)を参照）。Image Generator、Video Generator、Music Generator、AutoForge はセカンドオピニオンを外しています。ほかのアプリでは、表のすべてが使えます。動画と音声は、OpenAI、Claude、Gemini、Grok で動くアプリで、その提供元の API キーがあるときだけ使えます。設定は、どのアプリでもこれをさらに絞ります。**Wikipedia** がオフの間は Wikipedia が、**セカンドオピニオン** がオフの間はセカンドオピニオンが外れ、書庫と Web 検索は「一般」の **AI が使える情報源** のスイッチに従います。アプリは、コードの実行や図の作成など、独自のツールを加えます（[ツールグループ](../advanced-topics/tool-groups.md)を参照）。外れたツールは AI に示されず、呼び出しても断られます。
 
 ## 語を伏せている会話 :id=hidden-words
 
@@ -149,4 +149,4 @@ AI は、自分の回答について、API キーを設定したほかの提供�
 
 送るもの（Monadic Chat が会話から組み立てます。AI が書くのではありません）：返答、それが答えたメッセージ、それより前の文のメッセージ 6 件まで、AI が確かめてほしい点。合わせて 20,000 文字までです。システムプロンプト、ツールの結果、ファイル、画像、作業画面にあるものは送りません。画像や添付ファイルのあるやりとりには、セカンドオピニオンを提案しません。
 
-語を伏せている会話、Live Conversation、`desk` ブロックで外しているアプリ、設定（一般）の **セカンドオピニオン（会話の中で）** がオフの間は、提案されません。
+語を伏せている会話、Live Conversation、`desk` ブロックで外しているアプリ、設定（一般）の **セカンドオピニオン** がオフの間は、提案されません。

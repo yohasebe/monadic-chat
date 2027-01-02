@@ -18,13 +18,13 @@
   <use href="#i-solid-microphone-alt" x="240.7" y="42.0" width="12.8" height="17" fill="#2a2e33"/>
   <text x="262.4" y="57.0" font-size="17" fill="#2a2e33" font-weight="700">Voice &amp; Audio</text>
   <text x="240.7" y="91.0" font-size="13" fill="#2a2e33" font-weight="600">TTS Dictionary File Path</text>
+  <use href="#i-solid-info-circle" x="457.7" y="80.0" width="13.0" height="13" fill="#58616b"/>
   <rect x="240.7" y="100.0" width="278.8" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
   <rect x="527.4" y="100.0" width="113.2" height="28" rx="4" fill="#dadee2"/>
   <text x="584.0" y="118.0" font-size="13" fill="#2a2e33" text-anchor="middle">Select File</text>
-  <rect x="240.7" y="136.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <text x="240.7" y="173.0" font-size="13" fill="#2a2e33" font-weight="600">Auto TTS Max Bytes</text>
-  <rect x="240.7" y="182.0" width="120.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
-  <rect x="240.7" y="218.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
+  <text x="240.7" y="157.0" font-size="13" fill="#2a2e33" font-weight="600">Auto TTS Max Bytes</text>
+  <use href="#i-solid-info-circle" x="405.4" y="146.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="240.7" y="166.0" width="120.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
   <line x1="216.7" y1="20" x2="216.7" y2="372.0" stroke="#dadee2"/>
   <use href="#i-solid-sliders-h" x="43.0" y="40.0" width="14.0" height="14" fill="#58616b"/>
   <text x="70.0" y="52.0" font-size="13" fill="#2a2e33">General</text>

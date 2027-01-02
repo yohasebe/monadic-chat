@@ -1067,15 +1067,20 @@ def settings_parts(category):
         checks = re.findall(r'<input type="checkbox"[^>]*>\s*<label\b[^>]*?(?:data-i18n="([^"]+)")?>([^<]*)</label>', chunk)
         actions = re.findall(r'class="[^"]*\baction-btn\b[^"]*"[^>]*>\s*' + APP_ICON + r'></i>\s*<span data-i18n="([^"]+)">', chunk)
         if not name and '<small' in chunk:
-            groups.append({'kind': 'remark', 'key': None, 'text': '', 'extra': None, 'note': True})
+            groups.append({'kind': 'remark', 'key': None, 'text': '', 'extra': None, 'info': False, 'note': True})
             continue
         if not name:
             raise SystemExit('app/settings.html: a setting of %s has no name the figure can read' % category)
         extra = None
+        # Beside a name: the button of its explanation. Under it: a remark.
+        above = chunk.split('type="checkbox"')[0] if checks else chunk
+        info, note = 'setting-info' in above, 'text-muted' in above
+        rows = [('setting-info' in row, 'text-muted' in row) for row in chunk.split('type="checkbox"')[1:]]
         if checks and chunk.index('type="checkbox"') < chunk.index('<label'):
             kind = 'checkbox'
+            info, note = rows[0]
         elif checks:
-            kind, extra = 'checks', checks
+            kind, extra = 'checks', [check + row for check, row in zip(checks, rows)]
         elif actions:
             kind, extra = 'actions', actions
         elif 'action-status-badge' in chunk:
@@ -1091,7 +1096,7 @@ def settings_parts(category):
         else:
             kind = 'note'
         groups.append({'kind': kind, 'key': name.group(1), 'text': name.group(2), 'extra': extra,
-                       'note': '<small' in chunk})
+                       'info': info, 'note': note})
     return items, footer, groups
 
 
@@ -1111,15 +1116,22 @@ def settings_window(category):
         cx_icon = figure.icon(chosen[1], chosen[2], cx, cy, 17, ink)
         figure.text(cx + cx_icon + 9, cy + 15, label(words, chosen[3]), 17, ink, '700')
         cy += 38
+        def info_button(left, top):
+            figure.icon('fas', 'fa-info-circle', left + 8, top, TEXT, quiet)
+
         for group in groups:
             text = label(words, group['key']) if group['key'] else group['text']
             if group['kind'] == 'remark':
                 pass
             elif group['kind'] == 'checkbox':
                 figure.checkbox(cx, cy - 4, text)
+                if group['info']:
+                    info_button(cx + 20 + text_width(text), cy + 3)
                 cy += 26
             else:
                 figure.text(cx, cy + 11, text, TEXT, ink, '600')
+                if group['info']:
+                    info_button(cx + text_width(text, TEXT, '600'), cy)
                 cy += 20
                 if group['kind'] == 'file':
                     button = label(words, group['extra'])
@@ -1148,9 +1160,15 @@ def settings_window(category):
                     if group['note']:
                         figure.lines(cx, cy + 2, [wide * 0.72])
                         cy += 18
-                    for key, plain_text in group['extra']:
-                        figure.checkbox(cx, cy - 4, label(words, key) if key else plain_text)
+                    for key, plain_text, info, note in group['extra']:
+                        name = label(words, key) if key else plain_text
+                        figure.checkbox(cx, cy - 4, name)
+                        if info:
+                            info_button(cx + 20 + text_width(name), cy + 3)
                         cy += 24
+                        if note:
+                            figure.lines(cx, cy - 2, [wide * 0.72])
+                            cy += 14
                     cy -= BUTTON_HEIGHT + 4
                 elif group['kind'] == 'actions':
                     ax = cx

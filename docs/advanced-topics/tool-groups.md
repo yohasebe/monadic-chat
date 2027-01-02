@@ -154,7 +154,7 @@ The search tools of this group return results through Tavily. A provider's own w
 **Apps using this**: Every app, unless its `desk` sets `help false` (Voice Interpreter does). See [The Manual and Wikipedia in Apps](../basic-usage/basic-apps.md#manual-and-wikipedia)
 
 #### Wikipedia (2 tools)
-**Requires**: **Wikipedia, in chats** on under **Sources the AI can use** in Settings
+**Requires**: **Wikipedia** on under **Sources the AI can use** in Settings
 
 - Search Wikipedia in a language edition (English unless another is given)
 - Read an article as plain text, a part at a time

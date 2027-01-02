@@ -20,16 +20,16 @@
   <text x="292.5" y="57.0" font-size="17" fill="#2a2e33" font-weight="700">サービス</text>
   <rect x="266.5" y="83.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
   <text x="286.5" y="94.7" font-size="13" fill="#2a2e33">MCPサーバーを有効化</text>
-  <rect x="266.5" y="108.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <text x="266.5" y="145.0" font-size="13" fill="#2a2e33" font-weight="600">MCPサーバーポート</text>
-  <rect x="266.5" y="154.0" width="120.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
-  <rect x="266.5" y="190.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <text x="266.5" y="227.0" font-size="13" fill="#2a2e33" font-weight="600">MCPサーバーのトークン</text>
-  <rect x="266.5" y="236.0" width="362.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
-  <circle cx="280.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="290.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="300.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="310.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="320.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="330.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="340.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="350.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="360.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="370.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="380.5" cy="250.0" r="2.6" fill="#58616b"/><circle cx="390.5" cy="250.0" r="2.6" fill="#58616b"/>
-  <rect x="636.5" y="236.0" width="30.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
-  <use href="#i-solid-eye" x="644.0" y="243.5" width="14.6" height="13" fill="#58616b"/>
-  <rect x="266.5" y="272.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
+  <use href="#i-solid-info-circle" x="422.3" y="83.0" width="13.0" height="13" fill="#58616b"/>
+  <text x="266.5" y="129.0" font-size="13" fill="#2a2e33" font-weight="600">MCPサーバーポート</text>
+  <use href="#i-solid-info-circle" x="391.7" y="118.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="266.5" y="138.0" width="120.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
+  <text x="266.5" y="195.0" font-size="13" fill="#2a2e33" font-weight="600">MCPサーバーのトークン</text>
+  <use href="#i-solid-info-circle" x="417.7" y="184.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="266.5" y="204.0" width="362.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
+  <circle cx="280.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="290.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="300.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="310.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="320.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="330.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="340.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="350.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="360.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="370.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="380.5" cy="218.0" r="2.6" fill="#58616b"/><circle cx="390.5" cy="218.0" r="2.6" fill="#58616b"/>
+  <rect x="636.5" y="204.0" width="30.0" height="28.0" rx="5" fill="#ffffff" stroke="#ced4da"/>
+  <use href="#i-solid-eye" x="644.0" y="211.5" width="14.6" height="13" fill="#58616b"/>
   <line x1="242.5" y1="20" x2="242.5" y2="372.0" stroke="#dadee2"/>
   <use href="#i-solid-sliders-h" x="43.0" y="40.0" width="14.0" height="14" fill="#58616b"/>
   <text x="70.0" y="52.0" font-size="13" fill="#2a2e33">一般</text>

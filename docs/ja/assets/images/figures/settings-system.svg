@@ -19,16 +19,16 @@
   <text x="296.8" y="57.0" font-size="17" fill="#2a2e33" font-weight="700">システム</text>
   <rect x="266.5" y="83.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
   <text x="286.5" y="94.7" font-size="13" fill="#2a2e33">ログイン時に起動</text>
-  <rect x="266.5" y="108.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <rect x="266.5" y="137.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
-  <text x="286.5" y="148.7" font-size="13" fill="#2a2e33">メニューバーモード</text>
-  <rect x="266.5" y="162.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <rect x="266.5" y="191.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
-  <text x="286.5" y="202.7" font-size="13" fill="#2a2e33">裏で届いた返事を通知</text>
-  <rect x="266.5" y="216.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
-  <rect x="266.5" y="245.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
-  <text x="286.5" y="256.7" font-size="13" fill="#2a2e33">追加ログ</text>
-  <rect x="266.5" y="270.0" width="288.0" height="8" rx="4" fill="#dadee2"/>
+  <use href="#i-solid-info-circle" x="398.5" y="83.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="266.5" y="121.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
+  <text x="286.5" y="132.7" font-size="13" fill="#2a2e33">メニューバーモード</text>
+  <use href="#i-solid-info-circle" x="411.5" y="121.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="266.5" y="159.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
+  <text x="286.5" y="170.7" font-size="13" fill="#2a2e33">裏で届いた返事を通知</text>
+  <use href="#i-solid-info-circle" x="424.5" y="159.0" width="13.0" height="13" fill="#58616b"/>
+  <rect x="266.5" y="197.0" width="14" height="14" rx="3" fill="#ffffff" stroke="#ced4da"/>
+  <text x="286.5" y="208.7" font-size="13" fill="#2a2e33">追加ログ</text>
+  <use href="#i-solid-info-circle" x="346.5" y="197.0" width="13.0" height="13" fill="#58616b"/>
   <line x1="242.5" y1="20" x2="242.5" y2="372.0" stroke="#dadee2"/>
   <use href="#i-solid-sliders-h" x="43.0" y="40.0" width="14.0" height="14" fill="#58616b"/>
   <text x="70.0" y="52.0" font-size="13" fill="#2a2e33">一般</text>

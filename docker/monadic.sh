@@ -2317,11 +2317,15 @@ remove_containers() {
   # ↑ remove legacy containers
 
   remove_project_dangling_images
+  # An image that cannot be removed does not stop what follows.
+  return 0
+}
+
+# The data of the Library (and of older versions). Uninstall only:
+# remove_containers is shared with the rebuild paths, which keep the data.
+remove_data_volumes() {
   remove_volume monadic-chat-qdrant-data
   remove_volume monadic-chat-embeddings-models
-  # Legacy: remove_volume calls are idempotent and ignore missing volumes,
-  # so this still cleans up after users upgrading from older PGVector-based
-  # installs.
   remove_volume monadic-chat-pgvector-data
 }
 
@@ -2772,6 +2776,7 @@ down)
   ;;
 remove)
   remove_containers &&
+  remove_data_volumes &&
   remove_service_images &&
   echo "[HTML]: <p data-i18n-key='console.removed'>Containers and images have been removed successfully.</p><p data-i18n-key='console.readyToUninstall'>Now you can quit Monadic Chat and uninstall the app safely.</p>"
   ;;

@@ -197,6 +197,7 @@
     - Chat on OpenAI reads a text file on the work screen aloud into an audio file when you ask for one
     - The AI puts the transcript of a video or recording it analyzed on the work screen and shows it as subtitles on the video; it can analyze a part of a file and look at the frame a video shows where you paused it
   - Fixed
+    - `Build All`, and a start that has to build everything again, keep the Library's data
     - With OpenAI, xAI Grok and Cohere, code or a command that contains the word `null` reaches the tool it is meant for: files are written and changed, and code is run
     - A tool does not run when the reply was cut off in the middle of what it was to be given
     - What DeepSeek writes before it uses a tool is no longer shown twice when it writes the call in its text

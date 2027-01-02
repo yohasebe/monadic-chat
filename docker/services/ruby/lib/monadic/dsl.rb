@@ -564,7 +564,13 @@ module MonadicDSL
 
     convert_to_class(state)
     BuiltInApps.defined!(state.name)
-    WAITING.delete(state.name)&.each { |waiting_name, waiting_block| app(waiting_name, &waiting_block) }
+    # One that fails is left out alone: this app and the others are whole.
+    WAITING.delete(state.name)&.each do |waiting_name, waiting_block|
+      app(waiting_name, &waiting_block)
+    rescue StandardError, ScriptError => e
+      warn "Warning: Failed to load app '#{waiting_name}' (based on #{state.name}): #{e.message}"
+      ($MONADIC_LOADING_ERRORS ||= []) << { app: waiting_name, file: "#{waiting_name}.mdsl", error: e.message }
+    end
     state
   end
   

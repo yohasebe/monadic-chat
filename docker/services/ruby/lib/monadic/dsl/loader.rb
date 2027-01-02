@@ -6,7 +6,7 @@ module MonadicDSL
   class Loader
     def self.load(file)
       new(file).load
-    rescue => e
+    rescue StandardError, ScriptError => e
       # Log the error but continue processing
       app_name = File.basename(file, ".*")
       error_message = "Warning: Failed to load app '#{app_name}' (#{file}): #{e.message}"
@@ -33,8 +33,11 @@ module MonadicDSL
       if dsl_file?
         begin
           load_dsl
-        rescue => e
+        rescue StandardError, ScriptError => e
           warn "Warning: Failed to process DSL in #{@file}: #{e.message}"
+          # Only a Ruby file can be read in the other way.
+          raise if File.extname(@file) == '.mdsl'
+
           load_traditional
         end
       else
